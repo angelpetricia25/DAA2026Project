@@ -1,0 +1,150 @@
+/* ABOUT PAGE */
+
+.about-container {
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+/* HERO SECTION */
+
+.about-hero {
+    text-align: center;
+    padding: 65px 30px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #5936a8, #9164ff);
+    color: white;
+    margin-bottom: 35px;
+}
+
+.about-hero h1 {
+    font-size: 38px;
+    margin-bottom: 18px;
+}
+
+.about-hero p {
+    max-width: 750px;
+    margin: auto;
+    line-height: 1.8;
+    font-size: 17px;
+}
+
+/* CONTENT CARDS */
+
+.about-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    transition: 0.3s;
+}
+
+.about-card:hover {
+    transform: translateY(-4px);
+    border-color: #9164ff;
+}
+
+.about-card h2 {
+    color: #b99aff;
+    margin-bottom: 18px;
+    font-size: 24px;
+}
+
+.about-card p,
+.about-card li {
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.about-card ul,
+.about-card ol {
+    padding-left: 25px;
+}
+
+.about-card li {
+    margin-bottom: 10px;
+}
+
+/* ALGORITHM GRID */
+
+.algorithm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.algorithm-box {
+    padding: 22px;
+    background: rgba(145, 100, 255, 0.12);
+    border-radius: 12px;
+    border: 1px solid rgba(145, 100, 255, 0.25);
+    transition: 0.3s;
+}
+
+.algorithm-box:hover {
+    background: rgba(145, 100, 255, 0.22);
+    transform: scale(1.02);
+}
+
+.algorithm-box h3 {
+    color: #b99aff;
+    margin-bottom: 12px;
+}
+
+/* TECHNOLOGIES */
+
+.tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.tech-list span {
+    padding: 12px 22px;
+    background: #5936a8;
+    color: white;
+    border-radius: 25px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.tech-list span:hover {
+    background: #9164ff;
+    transform: translateY(-3px);
+}
+
+/* FOOTER */
+
+.about-footer {
+    text-align: center;
+    padding: 30px 10px;
+    line-height: 1.8;
+    opacity: 0.8;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .about-container {
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .about-hero h1 {
+        font-size: 28px;
+    }
+
+    .about-hero p {
+        font-size: 15px;
+    }
+
+    .algorithm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .about-card {
+        padding: 20px;
+    }
+}

@@ -1,3 +1,7 @@
+# DAA2026Project
+Team Learning Project
+
+Kindly upload the files and clearly mention the PRN of the team memebers
 # ⚡ Algorithm Explorer – Smart College Fest Budget Optimizer
 
 ## 📌 Project Overview

@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Shopping Budget Optimizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <nav>
+        <h2>🛍️ Smart Shopping Optimizer</h2>
+        <a href="#home">Home</a>
+        <a href="#optimizer">Optimizer</a>
+        <a href="#algorithms">Algorithms</a>
+        <a href="#comparison">Comparison</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <p class="tag">SMART SHOPPING • SMART DECISIONS</p>
+    <h1>Shop Smarter.<br><span>Stay Within Budget.</span></h1>
+    <p>Find the best combination of products using four different algorithms.</p>
+    <a class="main-btn" href="#optimizer">Start Optimizing</a>
+</section>
+
+<section class="section" id="optimizer">
+    <h2>Shopping Budget Optimizer</h2>
+    <p class="subtitle">Enter your budget and run the algorithms.</p>
+
+    <div class="budget-box">
+        <label for="budget">Enter Your Budget (₹)</label>
+        <input type="number" id="budget" value="5000" min="0">
+        <button onclick="runAllAlgorithms()">Run All Algorithms</button>
+    </div>
+
+    <h3>Available Products</h3>
+    <div id="productList" class="product-grid"></div>
+
+    <div id="results" class="results hidden">
+        <h2>Algorithm Results</h2>
+        <div id="resultCards" class="result-grid"></div>
+    </div>
+</section>
+
+<section class="section algorithm-section" id="algorithms">
+    <h2>How Each Algorithm Works</h2>
+    <p class="subtitle">Select an algorithm to understand its actual working.</p>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showAlgorithm('brute')">Brute Force</button>
+        <button class="tab" onclick="showAlgorithm('divide')">Divide & Conquer</button>
+        <button class="tab" onclick="showAlgorithm('dp')">Dynamic Programming</button>
+        <button class="tab" onclick="showAlgorithm('greedy')">Greedy</button>
+    </div>
+
+    <div class="working-card">
+        <h3 id="algorithmTitle">Brute Force Algorithm</h3>
+        <p id="algorithmDefinition"></p>
+
+        <div class="complexity">
+            <div>
+                <small>TIME COMPLEXITY</small>
+                <h3 id="timeComplexity">O(n × 2ⁿ)</h3>
+            </div>
+            <div>
+                <small>SPACE COMPLEXITY</small>
+                <h3 id="spaceComplexity">O(n)</h3>
+            </div>
+            <div>
+                <small>OPTIMAL SOLUTION</small>
+                <h3 id="optimality">Yes</h3>
+            </div>
+        </div>
+
+        <h3>Step-by-Step Working</h3>
+        <div id="workingSteps" class="steps"></div>
+
+        <h3>Actual Algorithm Output</h3>
+        <div id="algorithmOutput" class="algorithm-output">
+            Run all algorithms above to see their working and output.
+        </div>
+    </div>
+</section>
+
+<section class="section" id="comparison">
+    <h2>Algorithm Comparison</h2>
+    <p class="subtitle">Compare the performance of all four algorithms.</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                    <th>Optimal</th>
+                    <th>Total Value</th>
+                </tr>
+            </thead>
+            <tbody id="comparisonBody">
+                <tr><td colspan="5">Run the algorithms to see the comparison.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<footer>
+    <h3>Smart Shopping Budget Optimizer</h3>
+    <p>Designed using Brute Force, Divide and Conquer, Dynamic Programming and Greedy Algorithms.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

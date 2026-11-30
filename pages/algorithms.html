@@ -59,9 +59,7 @@
             width: 100%;
             min-width: 650px;
         }
-
     </style>
-
 </head>
 
 <body>
@@ -69,7 +67,6 @@
     <!-- NAVBAR -->
 
     <nav class="navbar">
-
         <div class="logo">⚡ Algorithm Explorer</div>
 
         <div class="nav-links">
@@ -79,14 +76,11 @@
             <a href="playground.html">Playground</a>
             <a href="about.html">About</a>
         </div>
-
     </nav>
-
 
     <!-- HEADER -->
 
     <header class="page-header">
-
         <span>ALGORITHM LAB</span>
 
         <h1>Explore Different Algorithms</h1>
@@ -95,9 +89,7 @@
             Solve the same college fest budget problem
             using four different algorithmic approaches.
         </p>
-
     </header>
-
 
     <!-- ALGORITHM TABS -->
 
@@ -125,9 +117,7 @@
 
     </section>
 
-
     <main class="algorithm-container">
-
 
         <!-- BRUTE FORCE -->
 
@@ -147,7 +137,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>How Does It Work?</h3>
@@ -161,7 +150,6 @@
                 </ol>
 
             </section>
-
 
             <section class="content-card">
 
@@ -185,7 +173,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>Run Brute Force Algorithm</h3>
@@ -199,8 +186,6 @@
             </section>
 
         </section>
-
-
 
         <!-- DIVIDE AND CONQUER -->
 
@@ -220,7 +205,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>How Does It Work?</h3>
@@ -235,7 +219,6 @@
                 </ol>
 
             </section>
-
 
             <section class="content-card">
 
@@ -259,7 +242,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>Run Divide & Conquer Algorithm</h3>
@@ -273,8 +255,6 @@
             </section>
 
         </section>
-
-
 
         <!-- DYNAMIC PROGRAMMING -->
 
@@ -294,7 +274,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>How Does It Work?</h3>
@@ -308,7 +287,6 @@
                 </ol>
 
             </section>
-
 
             <section class="content-card">
 
@@ -335,7 +313,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>Run Dynamic Programming</h3>
@@ -344,16 +321,12 @@
 
                 <button class="run-btn"
                     onclick="runDynamicProgramming()">
-
                     ▶ Run Dynamic Programming
-
                 </button>
 
             </section>
 
         </section>
-
-
 
         <!-- GREEDY ALGORITHM -->
 
@@ -374,7 +347,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>How Does It Work?</h3>
@@ -388,7 +360,6 @@
                 </ol>
 
             </section>
-
 
             <section class="content-card">
 
@@ -418,7 +389,6 @@
 
             </section>
 
-
             <section class="content-card">
 
                 <h3>Run Greedy Algorithm</h3>
@@ -432,8 +402,6 @@
             </section>
 
         </section>
-
-
 
         <!-- COMMON RESULTS -->
 
@@ -480,8 +448,6 @@
 
         </section>
 
-
-
         <!-- ALGORITHM COMPARISON -->
 
         <section class="content-card comparison-section">
@@ -500,7 +466,6 @@
             <div id="comparisonResults"></div>
 
         </section>
-
 
         <!-- ALGORITHM ANALYSIS SUMMARY -->
 
@@ -564,10 +529,7 @@
 
         </section>
 
-
     </main>
-
-
 
     <!-- FOOTER -->
 
@@ -575,13 +537,11 @@
         © 2026 Algorithm Explorer | Smart College Fest Budget Optimizer
     </footer>
 
+    <!-- CORRECT JAVASCRIPT FILE PATHS -->
 
-
-    <!-- JAVASCRIPT FILES -->
-
-    <script src="../js/bruteForce.js"></script>
-    <script src="../js/divideConquer.js"></script>
-    <script src="../js/dynamicProgramming.js"></script>
+    <script src="../js/bruteforce.js"></script>
+    <script src="../js/divideconquer.js"></script>
+    <script src="../js/dynamicprogramming.js"></script>
     <script src="../js/greedy.js"></script>
 
     <script>
@@ -605,15 +565,12 @@
             document.getElementById("resultSection").hidden = true;
 
             document.querySelectorAll(".tab").forEach(function(tab) {
-
                 tab.classList.remove("active");
-
             });
 
             button.classList.add("active");
 
         }
-
 
 
         // COMPARE ALL FOUR ALGORITHMS
@@ -644,13 +601,11 @@
 
             ];
 
-
             const output =
                 document.getElementById("comparisonResults");
 
             const resultSection =
                 document.getElementById("resultSection");
-
 
             for (const algorithm of algorithms) {
 
@@ -665,14 +620,11 @@
 
             }
 
-
             const rows = [];
-
 
             algorithms.forEach(function(algorithm) {
 
                 algorithm.run();
-
 
                 rows.push({
 
@@ -697,8 +649,6 @@
 
             });
 
-
-
             let tableHTML = `
 
                 <div class="comparison-table-wrapper">
@@ -721,7 +671,6 @@
                         <tbody>
 
             `;
-
 
             rows.forEach(function(row) {
 
@@ -747,7 +696,6 @@
 
             });
 
-
             tableHTML += `
 
                         </tbody>
@@ -765,7 +713,6 @@
                 </p>
 
             `;
-
 
             output.innerHTML = tableHTML;
 

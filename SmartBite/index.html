@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartBite | Food Delivery Optimization</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header>
+        <nav class="navbar">
+
+            <div class="logo">
+                🍔 SmartBite
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Algorithms</a></li>
+                <li><a href="#optimizer">Optimizer</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#comparison">Comparison</a></li>
+            </ul>
+
+        </nav>
+    </header>
+
+
+    <!-- HOME SECTION -->
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <h1>Smart Food Delivery Route Optimization</h1>
+
+            <p>
+                Discover efficient delivery routes using four different
+                algorithmic approaches. Compare their performance,
+                reduce travel distance and improve delivery efficiency.
+            </p>
+
+            <a href="#optimizer" class="hero-btn">
+                Start Optimizing
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+
+    <section class="section" id="about">
+
+        <h2>About the Project</h2>
+
+        <p class="section-description">
+
+            Food delivery companies handle multiple customer orders
+            every day. Finding an efficient delivery route is important
+            to reduce travel distance, delivery time and transportation costs.
+
+            SmartBite solves this real-world route optimization problem
+            by comparing four different algorithmic techniques.
+
+            The objective is to start from a restaurant, visit every
+            customer exactly once and return to the restaurant while
+            minimizing the total delivery distance.
+
+        </p>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="section features" id="features">
+
+        <h2>Our Algorithms</h2>
+
+        <p class="section-description">
+            Explore four algorithmic approaches to solve
+            the Travelling Salesperson Problem (TSP).
+        </p>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🔍</div>
+
+                <h3>Brute Force</h3>
+
+                <p>
+                    Checks every possible delivery route
+                    and finds the minimum-distance route.
+                </p>
+
+                <span>O(n!)</span>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">⚡</div>
+
+                <h3>Greedy</h3>
+
+                <p>
+                    Selects the nearest unvisited customer
+                    at every step.
+                </p>
+
+                <span>O(n²)</span>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🧠</div>
+
+                <h3>Dynamic Programming</h3>
+
+                <p>
+                    Uses previously calculated subproblem
+                    results to find an optimal delivery route.
+                </p>
+
+                <span>O(n² × 2ⁿ)</span>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">📊</div>
+
+                <h3>Divide and Conquer</h3>
+
+                <p>
+                    Divides customers into smaller groups
+                    and combines their routes using a heuristic.
+                </p>
+
+                <span>O(n log n)</span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- OPTIMIZER SECTION -->
+
+    <section class="section optimizer" id="optimizer">
+
+        <h2>Delivery Route Optimizer</h2>
+
+        <p class="section-description">
+
+            Enter your restaurant details and customer distances
+            to calculate the most efficient delivery route.
+
+        </p>
+
+
+        <!-- INPUT DETAILS -->
+
+        <div class="input-container">
+
+            <div class="input-group">
+
+                <label for="restaurantName">
+                    Restaurant Name
+                </label>
+
+                <input
+                    type="text"
+                    id="restaurantName"
+                    placeholder="Enter restaurant name"
+                    value="SmartBite Restaurant"
+                >
+
+            </div>
+
+
+            <div class="input-group">
+
+                <label for="customerCount">
+                    Number of Customers
+                </label>
+
+                <input
+                    type="number"
+                    id="customerCount"
+                    min="2"
+                    max="9"
+                    value="4"
+                >
+
+            </div>
+
+
+            <button
+                class="primary-btn"
+                onclick="generateInputs()">
+
+                Generate Distance Matrix
+
+            </button>
+
+        </div>
+
+
+        <!-- ERROR MESSAGE -->
+
+        <div id="errorMessage" class="error-message"></div>
+
+
+        <!-- DISTANCE MATRIX -->
+
+        <div id="matrixArea" class="matrix-area">
+
+            <p class="empty-message">
+                Enter the number of customers and click
+                Generate Distance Matrix.
+            </p>
+
+        </div>
+
+
+        <!-- ALGORITHM SELECTION -->
+
+        <div class="algorithm-selection">
+
+            <label for="algorithm">
+                Select Algorithm
+            </label>
+
+            <select id="algorithm">
+
+                <option value="brute">Brute Force</option>
+
+                <option value="greedy">Greedy</option>
+
+                <option value="dp">Dynamic Programming</option>
+
+                <option value="divide">Divide and Conquer</option>
+
+                <option value="all">Compare All Algorithms</option>
+
+            </select>
+
+
+            <button
+                class="primary-btn optimize-btn"
+                onclick="optimizeRoute()">
+
+                Optimize Route
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ALGORITHM EXPLANATION -->
+
+    <section id="algorithm-explanation">
+
+        <h2>How the Algorithm Works</h2>
+
+        <p class="section-description">
+            Understand the selected algorithm through its
+            working steps and complexity analysis.
+        </p>
+
+        <div id="algorithmExplanation">
+
+            <p>
+                Select an algorithm and optimize your route
+                to see its explanation.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULTS SECTION -->
+
+    <section class="section results-section" id="results">
+
+        <h2>Delivery Optimization Results</h2>
+
+        <p class="section-description">
+            Compare the delivery routes and performance
+            of the selected algorithms.
+        </p>
+
+        <div id="result"></div>
+
+    </section>
+
+<!-- ROUTE VISUALIZATION -->
+
+<div class="route-visualization-section">
+
+    <h3>Delivery Route Visualization</h3>
+
+    <p>
+        Visual representation of the optimized delivery route.
+    </p>
+
+    <div id="routeVisualization"></div>
+
+</div>
+
+    <!-- ALGORITHM PERFORMANCE COMPARISON -->
+
+<section class="section comparison-section" id="comparison">
+
+    <h2>Algorithm Performance Comparison</h2>
+
+    <p class="section-description">
+        Compare the four algorithms based on their approach,
+        efficiency, complexity and ability to find the shortest route.
+    </p>
+
+    <!-- ALGORITHM CARDS -->
+
+    <div class="comparison-grid">
+
+        <div class="comparison-card">
+            <div class="comparison-icon">🔍</div>
+            <h3>Brute Force</h3>
+            <p>
+                Examines every possible delivery route and
+                selects the route with minimum distance.
+            </p>
+            <span class="complexity">O(n!)</span>
+            <span class="optimal-badge">Optimal Solution</span>
+        </div>
+
+        <div class="comparison-card">
+            <div class="comparison-icon">⚡</div>
+            <h3>Greedy</h3>
+            <p>
+                Selects the nearest unvisited customer at
+                every step to build a delivery route.
+            </p>
+            <span class="complexity">O(n²)</span>
+            <span class="heuristic-badge">Not Guaranteed Optimal</span>
+        </div>
+
+        <div class="comparison-card">
+            <div class="comparison-icon">🧠</div>
+            <h3>Dynamic Programming</h3>
+            <p>
+                Stores previously calculated results to
+                avoid repeated calculations and find an optimal route.
+            </p>
+            <span class="complexity">O(n² × 2ⁿ)</span>
+            <span class="optimal-badge">Optimal Solution</span>
+        </div>
+
+        <div class="comparison-card">
+            <div class="comparison-icon">📊</div>
+            <h3>Divide and Conquer</h3>
+            <p>
+                Divides customers into smaller groups and
+                combines their routes using a heuristic.
+            </p>
+            <span class="complexity">O(n log n)</span>
+            <span class="heuristic-badge">Not Guaranteed Optimal</span>
+        </div>
+
+    </div>
+
+
+    <!-- COMPLEXITY COMPARISON TABLE -->
+
+    <div class="complexity-table-container">
+
+        <h3>Complexity Analysis</h3>
+
+        <table class="complexity-table">
+
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                    <th>Optimal Solution</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Brute Force</td>
+                    <td>O(n!)</td>
+                    <td>O(n)</td>
+                    <td><span class="yes">Yes</span></td>
+                </tr>
+
+                <tr>
+                    <td>Greedy</td>
+                    <td>O(n²)</td>
+                    <td>O(n)</td>
+                    <td><span class="no">No</span></td>
+                </tr>
+
+                <tr>
+                    <td>Dynamic Programming</td>
+                    <td>O(n² × 2ⁿ)</td>
+                    <td>O(n × 2ⁿ)</td>
+                    <td><span class="yes">Yes</span></td>
+                </tr>
+
+                <tr>
+                    <td>Divide and Conquer</td>
+                    <td>O(n log n)</td>
+                    <td>O(n log n)</td>
+                    <td><span class="no">No</span></td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 SmartBite |
+            Food Delivery Route Optimization System
+        </p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT FILES -->
+
+    <script src="bruteForce.js"></script>
+    <script src="greedy.js"></script>
+    <script src="dynamicProgramming.js"></script>
+    <script src="divideConquer.js"></script>
+    <script src="main.js"></script>
+
+</body>
+
+</html>

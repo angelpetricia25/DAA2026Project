@@ -1,0 +1,1282 @@
+/* =========================================
+   SMARTBITE - MODERN FOOD TECH DESIGN
+========================================= */
+
+:root {
+    --primary: #f45b25;
+    --primary-dark: #d94316;
+    --primary-light: #fff0e8;
+    --cream: #fffaf5;
+    --white: #ffffff;
+    --dark: #252525;
+    --text: #444444;
+    --muted: #777777;
+    --border: #eee2d9;
+    --success: #168653;
+    --shadow: 0 12px 35px rgba(55, 35, 20, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    background: var(--cream);
+    color: var(--dark);
+    line-height: 1.7;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+::selection {
+    background: var(--primary);
+    color: white;
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 3px 20px rgba(0, 0, 0, 0.06);
+}
+
+.navbar {
+    max-width: 1400px;
+    margin: auto;
+    padding: 17px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -1px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    list-style: none;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    transition: 0.25s;
+    position: relative;
+}
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: 0.25s;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+    min-height: 590px;
+    position: relative;
+
+    background:
+        linear-gradient(
+            100deg,
+            rgba(25, 20, 17, 0.88),
+            rgba(25, 20, 17, 0.48)
+        ),
+        url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1800&q=85");
+
+    background-size: cover;
+    background-position: center;
+
+    display: flex;
+    align-items: center;
+    padding: 80px 10%;
+    color: white;
+}
+
+.hero-content {
+    max-width: 850px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.13;
+    letter-spacing: -1.5px;
+    margin-bottom: 25px;
+}
+
+.hero p {
+    max-width: 700px;
+    font-size: 18px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 35px;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    padding: 15px 32px;
+    border-radius: 9px;
+    font-weight: 750;
+    box-shadow: 0 8px 22px rgba(244, 91, 37, 0.28);
+    transition: 0.3s;
+}
+
+.hero-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(244, 91, 37, 0.35);
+}
+
+
+/* =========================================
+   COMMON SECTIONS
+========================================= */
+
+.section {
+    padding: 85px 8%;
+    text-align: center;
+}
+
+.section h2,
+#algorithm-explanation > h2 {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 15px;
+    letter-spacing: -0.7px;
+}
+
+.section h2::after,
+#algorithm-explanation > h2::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 5px;
+    margin: 13px auto 0;
+}
+
+.section-description {
+    max-width: 850px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+
+/* =========================================
+   ABOUT SECTION
+========================================= */
+
+#about {
+    background: white;
+}
+
+#about .section-description {
+    max-width: 950px;
+    font-size: 17px;
+}
+
+
+/* =========================================
+   ALGORITHM CARDS
+========================================= */
+
+.features {
+    background: #fff1e8;
+}
+
+.feature-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    margin-top: 48px;
+}
+
+.feature-card {
+    background: white;
+    padding: 35px 25px;
+    border-radius: 17px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-9px);
+    box-shadow: 0 18px 40px rgba(244, 91, 37, 0.13);
+}
+
+.feature-card:hover::before {
+    transform: scaleX(1);
+}
+
+.feature-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    font-size: 36px;
+}
+
+.feature-card h3 {
+    color: var(--dark);
+    font-size: 20px;
+    margin-bottom: 14px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 75px;
+    margin-bottom: 20px;
+}
+
+.feature-card span {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   OPTIMIZER SECTION
+========================================= */
+
+.optimizer {
+    background: white;
+}
+
+.input-container {
+    max-width: 1000px;
+    margin: 45px auto 30px;
+    padding: 35px;
+    background: #fffaf6;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: end;
+    gap: 25px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 9px;
+}
+
+.input-group label,
+.algorithm-selection label {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--dark);
+}
+
+.input-group input {
+    width: 240px;
+    padding: 14px 16px;
+    border: 1px solid #dfd5ce;
+    border-radius: 9px;
+    background: white;
+    outline: none;
+    transition: 0.25s;
+}
+
+.input-group input:focus,
+.algorithm-selection select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(244, 91, 37, 0.10);
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 750;
+    transition: 0.25s;
+    box-shadow: 0 5px 15px rgba(244, 91, 37, 0.18);
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(244, 91, 37, 0.25);
+}
+
+.primary-btn:active {
+    transform: scale(0.97);
+}
+
+.optimize-btn {
+    padding: 15px 34px;
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.error-message {
+    display: none;
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 15px 20px;
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #ffcaca;
+    border-radius: 10px;
+    font-weight: 650;
+}
+
+
+/* =========================================
+   DISTANCE MATRIX
+========================================= */
+
+.matrix-area {
+    max-width: 1100px;
+    margin: 45px auto;
+    overflow-x: auto;
+    padding: 5px;
+}
+
+.matrix-area h3 {
+    font-size: 23px;
+    color: var(--dark);
+    margin-bottom: 12px;
+}
+
+.distance-table {
+    width: 100%;
+    min-width: 570px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.distance-table th {
+    background: #302b29;
+    color: white;
+    padding: 16px 12px;
+    font-size: 13px;
+}
+
+.distance-table th:first-child {
+    background: var(--primary);
+}
+
+.distance-table td {
+    padding: 12px;
+    border: 1px solid #f0e9e4;
+}
+
+.distance-table input {
+    width: 90px;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #e4d9d1;
+    border-radius: 7px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.distance-table input:focus {
+    border-color: var(--primary);
+    background: #fffaf6;
+}
+
+.distance-table input:disabled {
+    background: #f2f2f2;
+    font-weight: bold;
+    color: #999;
+}
+
+.empty-message {
+    color: var(--muted);
+    margin: 30px;
+}
+
+
+/* =========================================
+   ALGORITHM SELECTION
+========================================= */
+
+.algorithm-selection {
+    margin: 40px auto 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.algorithm-selection select {
+    min-width: 260px;
+    padding: 14px 18px;
+    background: white;
+    border: 1px solid #dfd5ce;
+    border-radius: 9px;
+    outline: none;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   ALGORITHM EXPLANATION
+========================================= */
+
+#algorithm-explanation {
+    padding: 80px 8%;
+    background: #fff1e8;
+    text-align: center;
+}
+
+#algorithmExplanation {
+    max-width: 1050px;
+    margin: 40px auto;
+    text-align: left;
+}
+
+.algorithm-explanation-card {
+    background: white;
+    padding: 35px;
+    margin: 25px 0;
+    border-radius: 17px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: 0.25s;
+}
+
+.algorithm-explanation-card:hover {
+    transform: translateY(-3px);
+}
+
+.algorithm-explanation-card h3 {
+    font-size: 24px;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+}
+
+.algorithm-explanation-card h4 {
+    color: var(--dark);
+    font-size: 17px;
+    margin: 28px 0 14px;
+}
+
+.algorithm-explanation-card p {
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.algorithm-explanation-card ol {
+    padding-left: 25px;
+}
+
+.algorithm-explanation-card li {
+    padding: 8px 0;
+    color: var(--text);
+    line-height: 1.7;
+}
+
+.complexity-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.complexity-box {
+    flex: 1;
+    min-width: 190px;
+    padding: 22px;
+    background: var(--primary-light);
+    border: 1px solid #ffdfcd;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.complexity-box strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.complexity-box p {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-top: 9px;
+}
+
+
+/* =========================================
+   RESULTS SECTION
+========================================= */
+
+.results-section {
+    background: white;
+}
+
+#result {
+    margin-top: 45px;
+}
+
+#result h2 {
+    margin: 50px 0 25px;
+    font-size: 27px;
+    color: var(--dark);
+}
+
+.comparison-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 23px;
+    text-align: left;
+}
+
+.comparison-card {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: 0.3s;
+}
+
+.comparison-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.09);
+}
+
+.comparison-card h3 {
+    font-size: 21px;
+    color: var(--primary-dark);
+    padding-bottom: 15px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.comparison-card p {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 13px;
+}
+
+.comparison-card p strong {
+    color: var(--dark);
+}
+
+.route-text {
+    background: var(--primary-light);
+    border-radius: 9px;
+    padding: 12px;
+    color: var(--primary-dark) !important;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.best-badge {
+    display: inline-block;
+    margin-top: 10px;
+    background: #e4f7eb;
+    color: var(--success);
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   CHARTS
+========================================= */
+
+.chart-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 32px;
+    background: #fffaf6;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+.chart-row {
+    margin-bottom: 27px;
+}
+
+.chart-row:last-child {
+    margin-bottom: 0;
+}
+
+.chart-row p {
+    font-weight: 750;
+    font-size: 14px;
+    margin-bottom: 10px;
+    color: var(--dark);
+}
+
+.chart-background {
+    width: 100%;
+    height: 38px;
+    background: #eee9e5;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.chart-bar {
+    height: 38px;
+    background: linear-gradient(90deg, #ff9a62, #f45b25);
+    color: white;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    border-radius: 8px;
+    min-width: 70px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 750;
+    transition: width 0.7s ease;
+}
+
+
+/* =========================================
+   ROUTE VISUALIZATION
+========================================= */
+
+.route-visualization-section {
+    max-width: 1050px;
+    margin: 45px auto;
+    padding: 35px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.route-visualization-section h3 {
+    font-size: 24px;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.route-visualization-section p {
+    color: var(--muted);
+}
+
+#routeVisualization {
+    margin-top: 25px;
+    padding: 20px;
+    overflow-x: auto;
+    background: #fffaf6;
+    border-radius: 12px;
+}
+
+#routeVisualization svg {
+    width: 100%;
+    max-width: 850px;
+    height: auto;
+    display: block;
+    margin: auto;
+}
+
+
+/* =========================================
+   COMPARISON SECTION
+========================================= */
+
+#comparison {
+    background: #fff1e8;
+}
+
+.comparison-section {
+    background: white;
+}
+
+#comparisonResults {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    text-align: left;
+    overflow-x: auto;
+}
+
+#comparisonResults table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#comparisonResults th {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+}
+
+#comparisonResults td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+    background: #24211f;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 14px;
+}
+
+footer p {
+    color: #d5d0cc;
+}
+
+
+/* =========================================
+   ACCESSIBILITY AND INTERACTIONS
+========================================= */
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(244, 91, 37, 0.35);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .navbar {
+        padding: 16px 5%;
+    }
+
+    .nav-links {
+        gap: 17px;
+    }
+
+    .section {
+        padding: 70px 5%;
+    }
+
+    .hero {
+        padding: 70px 7%;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .nav-links {
+        gap: 12px 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .hero {
+        min-height: 450px;
+        padding: 60px 7%;
+        text-align: center;
+        background-position: center;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .section {
+        padding: 60px 6%;
+    }
+
+    .section h2,
+    #algorithm-explanation > h2 {
+        font-size: 28px;
+    }
+
+    .input-container {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 24px;
+    }
+
+    .input-group input {
+        width: 100%;
+    }
+
+    .algorithm-selection {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .algorithm-selection select {
+        width: 100%;
+    }
+
+    .algorithm-explanation-card {
+        padding: 23px;
+    }
+
+    .complexity-container {
+        flex-direction: column;
+    }
+
+    .chart-container {
+        padding: 20px;
+    }
+
+    .route-visualization-section {
+        padding: 20px;
+    }
+
+    #routeVisualization {
+        padding: 10px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .logo {
+        font-size: 24px;
+    }
+
+    .hero h1 {
+        font-size: 31px;
+    }
+
+    .feature-container {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-container {
+        grid-template-columns: 1fr;
+    }
+
+}
+/* =====================================
+   ALGORITHM PERFORMANCE COMPARISON
+===================================== */
+
+.comparison-section {
+    background: #fffaf5;
+    padding: 80px 6%;
+}
+
+.comparison-section h2 {
+    color: #ff5722;
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-top: 45px;
+}
+
+.comparison-card {
+    background: white;
+    padding: 28px 22px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+    border: 1px solid #f1e5dc;
+    transition: 0.3s ease;
+}
+
+.comparison-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 28px rgba(255, 87, 34, 0.15);
+}
+
+.comparison-icon {
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.comparison-card h3 {
+    color: #292929;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.comparison-card p {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100px;
+}
+
+.complexity {
+    display: block;
+    color: #ff5722;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 18px 0;
+}
+
+.optimal-badge,
+.heuristic-badge {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.optimal-badge {
+    background: #e3f7e9;
+    color: #218838;
+}
+
+.heuristic-badge {
+    background: #fff0df;
+    color: #d96b00;
+}
+
+/* COMPLEXITY TABLE */
+
+.complexity-table-container {
+    background: white;
+    margin-top: 55px;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+
+.complexity-table-container h3 {
+    text-align: center;
+    color: #ff5722;
+    font-size: 25px;
+    margin-bottom: 25px;
+}
+
+.complexity-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.complexity-table th {
+    background: #ff5722;
+    color: white;
+    padding: 17px 12px;
+}
+
+.complexity-table td {
+    padding: 17px 12px;
+    border-bottom: 1px solid #eee;
+    color: #444;
+}
+
+.complexity-table tbody tr:hover {
+    background: #fff5ee;
+}
+
+.yes {
+    color: #218838;
+    font-weight: bold;
+}
+
+.no {
+    color: #d96b00;
+    font-weight: bold;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+    .comparison-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .comparison-section h2 {
+        font-size: 28px;
+    }
+
+    .complexity-table-container {
+        padding: 15px;
+    }
+}
+/* INTERMEDIATE RESULTS */
+
+.intermediate-results {
+    background: white;
+    padding: 30px;
+    margin: 40px 0;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+}
+
+.intermediate-results h2 {
+    color: #ff5722;
+    margin-bottom: 15px;
+}
+
+.intermediate-results p {
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+/* =========================================
+   FIX DELIVERY OPTIMIZATION RESULT BOXES
+========================================= */
+
+#result .comparison-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+#result .comparison-card {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+    margin: 0;
+    text-align: center;
+}
+
+#result .comparison-card h3 {
+    font-size: 18px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+#result .comparison-card p {
+    min-height: 0 !important;
+    height: auto !important;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 12px !important;
+}
+
+#result .comparison-card .route-text {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 10px;
+    margin-bottom: 12px !important;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#result .comparison-card .best-badge {
+    margin-top: 5px;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+@media (max-width: 1000px) {
+    #result .comparison-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    #result .comparison-container {
+        grid-template-columns: 1fr;
+    }
+}
+/* =================================
+   OVERALL BEST DISTANCE BANNER
+================================= */
+
+.overall-best-banner {
+
+    background: linear-gradient(135deg, #fff3df, #ffe0b2);
+
+    border: 2px solid #e76f00;
+
+    border-radius: 15px;
+
+    padding: 25px;
+
+    text-align: center;
+
+    margin-bottom: 30px;
+
+}
+
+.overall-best-banner h2 {
+
+    color: #b45309;
+
+    margin-bottom: 12px;
+
+}
+
+.best-distance-value {
+
+    font-size: 38px;
+
+    font-weight: bold;
+
+    color: #e76f00;
+
+    margin: 15px 0;
+
+}
+
+.best-algorithm-list {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-top: 15px;
+
+}
+
+.best-algorithm-tag {
+
+    background: #e76f00;
+
+    color: white;
+
+    padding: 9px 16px;
+
+    border-radius: 20px;
+
+    font-weight: bold;
+
+    font-size: 14px;
+
+}

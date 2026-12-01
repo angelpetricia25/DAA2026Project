@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Algorithm Explorer | Coin Change</title>
+  <meta name="description" content="Coin change solved four ways: brute force, greedy, dynamic programming and backtracking, with live step-by-step execution, operation counts and timings.">
+  <link rel="stylesheet" href="css/style.css?v=dp-worked-20261130">
+</head>
+<body>
+<main class="wrap">
+
+  <header>
+    <div class="brand">◈ Algorithm Explorer</div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#input">Try it</a>
+      <a href="#results">Results</a>
+      <a href="#explore">Step by step</a>
+      <a href="#compare">Compare</a>
+    </nav>
+    <span class="pill">DAA • Interactive Project</span>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Real-world problem solving</div>
+    <h1>Coin Change, explained with <span>4 algorithms.</span></h1>
+    <p class="intro">A shopkeeper must return an exact amount using the fewest coins possible, with an unlimited supply of each coin. See how Brute Force, Greedy, Dynamic Programming and Backtracking solve the same problem, how much work each one does, and when Greedy fails.</p>
+  </section>
+
+  <!-- INPUT -->
+  <section class="panel" id="input" aria-labelledby="input-title">
+    <h2 id="input-title">Try it · Enter the problem</h2>
+    <form id="form" novalidate>
+      <div class="grid">
+        <div>
+          <label for="amount">Amount to make</label>
+          <input id="amount" type="text" inputmode="numeric" autocomplete="off" value="11" aria-describedby="amount-hint">
+          <p class="hint" id="amount-hint">The total amount you want to make. Enter a whole number from 1 to 100.</p>
+        </div>
+        <div>
+          <label for="denoms">Coin denominations (comma-separated)</label>
+          <input id="denoms" type="text" autocomplete="off" value="1, 5, 6, 9" placeholder="1, 5, 6, 9" aria-describedby="denoms-hint">
+          <p class="hint" id="denoms-hint">Enter values separated by commas, e.g. 1, 5, 6, 9. You can reuse each coin unlimited times. Use 1 to 6 different whole numbers from 1 to 1000.</p>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <div>
+          <label for="preset">Example inputs (each one shows a different behaviour)</label>
+          <select id="preset"></select>
+        </div>
+        <button type="button" class="secondary" id="load-preset">Load example</button>
+      </div>
+      <p class="hint" id="preset-note"></p>
+
+      <div class="actions">
+        <button type="submit" id="run">Calculate results</button>
+        <button type="button" class="secondary" id="random">Random input</button>
+        <button type="button" class="ghost" id="clear">Clear</button>
+        <label class="check"><input type="checkbox" id="auto" checked> Re-run automatically when I edit</label>
+      </div>
+      <p class="stale hidden" id="stale" role="status">The input changed. Press <strong>Calculate results</strong> to update.</p>
+      <div id="error" class="error-box hidden" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- SUMMARY + SIDE-BY-SIDE CARDS -->
+  <section class="panel summary" id="results" aria-labelledby="results-title">
+    <div class="panel-head">
+      <h2 id="results-title">Your results · Compare the answers</h2>
+      <span class="muted" id="results-input"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <h3 style="margin-top:22px">What this run shows</h3>
+    <ul id="summary"></ul>
+  </section>
+
+  <!-- ONE ALGORITHM IN DETAIL -->
+  <section class="panel" id="explore" aria-labelledby="explore-title">
+    <h2 id="explore-title">Watch one algorithm step by step</h2>
+<section class="beginner compare-lesson" id="learn" aria-labelledby="learn-title">
+    <div class="eyebrow">Start here · No coding experience needed</div>
+    <h2 id="learn-title">What is the Coin Change Problem?</h2>
+    <p>Imagine you are a shopkeeper returning 11 rupees. You have unlimited coins worth 1, 5, 6 and 9 (these are imaginary denominations for learning). You must return exactly 11, using as few coins as possible.</p>
+    <div class="learn-grid">
+      <article class="learn-card"><h3>One possible answer</h3><div class="example-coins"><span class="coin">9</span> + <span class="coin">1</span> + <span class="coin">1</span> = 11</div><p>Correct amount, but uses 3 coins.</p></article>
+      <article class="learn-card optimal"><h3>Better answer</h3><div class="example-coins"><span class="coin">6</span> + <span class="coin">5</span> = 11</div><p>Only 2 coins. No single coin is worth 11, so this is optimal.</p></article>
+    </div>
+    <h3>Three words to know</h3>
+    <dl class="learn-glossary"><div><dt>Denomination</dt><dd>The value of one coin, such as 5.</dd></div><div><dt>Target</dt><dd>The exact amount we want to make.</dd></div><div><dt>Optimal</dt><dd>The correct answer with the fewest coins.</dd></div></dl>
+    <p><strong>How to explore:</strong> Enter coins and a target, then calculate and select an algorithm. The tables show every method's idea with your own input. Use the step player if you want to watch decisions one at a time.</p>
+    
+  </section>
+    <div class="tabs" role="tablist" aria-label="Algorithm">
+      <button role="tab" id="tab-brute" class="c-brute" data-algo="bruteForce" aria-selected="true" aria-controls="algo-panel">Brute Force</button>
+      <button role="tab" id="tab-greedy" class="c-greedy" data-algo="greedy" aria-selected="false" aria-controls="algo-panel" tabindex="-1">Greedy</button>
+      <button role="tab" id="tab-dp" class="c-dp" data-algo="dynamicProgramming" aria-selected="false" aria-controls="algo-panel" tabindex="-1">Dynamic Programming</button>
+      <button role="tab" id="tab-bt" class="c-bt" data-algo="backtracking" aria-selected="false" aria-controls="algo-panel" tabindex="-1">Backtracking</button>
+    </div>
+
+    <div id="algo-panel" role="tabpanel" aria-labelledby="tab-brute">
+      <h3 id="algo-title"></h3>
+      <p id="algo-desc"></p>
+
+      <div class="stats-grid">
+        <div class="stat"><span class="muted">Coins used</span><strong id="s-count">—</strong><span class="sub" id="s-verdict"></span></div>
+        <div class="stat"><span class="muted">Execution time</span><strong id="s-time">—</strong><span class="sub" id="s-runs"></span></div>
+        <div class="stat"><span class="muted" id="s-states-label">States explored</span><strong id="s-states">—</strong><span class="sub">counted while it ran</span></div>
+        <div class="stat"><span class="muted" id="s-ops-label">Basic operations</span><strong id="s-ops">—</strong><span class="sub">counted while it ran</span></div>
+      </div>
+
+      <h4 class="label">Coins selected</h4>
+      <div id="s-coins" class="coins-line" aria-live="polite"></div>
+
+      <div class="grid" style="margin-top:16px">
+        <div>
+          <h4 class="label">How it works</h4>
+          <ol class="steps" id="algo-steps"></ol>
+        </div>
+        <div>
+          <div class="grid">
+            <div class="stat"><span class="muted">Time complexity</span><strong id="s-tc" style="font-size:1.05rem"></strong><span class="sub" id="s-tc-note"></span></div>
+            <div class="stat"><span class="muted">Space complexity</span><strong id="s-sc" style="font-size:1.05rem"></strong><span class="sub" id="s-sc-note"></span></div>
+          </div>
+          <div id="algo-callout"></div>
+        </div>
+      </div>
+
+<div id="selected-lesson" class="compare-lesson"><h3>Understand the idea — no coding needed</h3><article data-lesson="bruteForce" class="learn-card c-brute"><h3>01 · Brute Force</h3><p><strong>Try everything.</strong> Check every possible combination and remember the best exact match.</p><p>Example: eleven 1s works, two 5s and a 1 is better, and 6 + 5 is best.</p><details><summary>Simple pseudocode</summary><pre>best = infinity
+for each possible combination:
+    if total equals target:
+        best = min(best, coin count)
+return best</pre><p>A loop means repeat an action. The condition checks whether a combination is valid.</p></details></article>
+<article data-lesson="greedy" hidden class="learn-card c-greedy"><h3>02 · Greedy</h3><p><strong>Take the biggest coin that fits.</strong> Never undo a choice.</p><p>Example: 11 − 9 = 2; 2 − 1 = 1; 1 − 1 = 0. Three coins, even though two are possible.</p><details><summary>Simple pseudocode</summary><pre>remaining = target
+for coin from largest to smallest:
+    while coin fits:
+        take coin
+        remaining = remaining - coin
+return coins if remaining is zero</pre><p>A while loop repeats only while its condition is true. Greedy can fail.</p></details></article>
+<article data-lesson="dynamicProgramming" hidden class="learn-card c-dp"><h3>03 · Dynamic Programming</h3><p><strong>Remember smaller answers.</strong> Build a table instead of solving the same smaller problem repeatedly.</p><p>Example: making 5 needs one coin; adding a 6 makes 11 with two coins. Compare all choices and keep the minimum.</p><details><summary>Simple pseudocode</summary><pre>best[0] = 0
+all other best values = infinity
+for a from 1 to target:
+    for each coin that fits:
+        best[a] = min(best[a],
+                      1 + best[a - coin])
+return best[target]</pre><p>An array stores values by position. best[5] means the fewest coins for amount 5. Infinity means not possible yet.</p></details></article>
+<article data-lesson="backtracking" hidden class="learn-card c-bt"><h3>04 · Backtracking</h3><p><strong>Try, return, try again.</strong> Explore choices, undo them, and skip branches that cannot improve the best answer.</p><p>Example: try 9 + 1 + 1, then return and try without 9. Find 6 + 5 instead.</p><details><summary>Simple pseudocode</summary><pre>search(coin index, remaining, count):
+    if remaining is zero:
+        update best
+        return
+    if no coins remain or cannot improve:
+        return
+    for each possible count of this coin:
+        search(next coin, new remaining,
+               new count)</pre><p>Recursion means a function calls itself on a smaller choice. Returning lets it try the next choice. Pruning means safely skipping an unhelpful branch.</p></details></article></div>
+<div id="compare-dry-runs"></div>
+      <!-- Interactive step player -->
+      <div class="player" id="player">
+        <div class="player-controls">
+          <button type="button" class="secondary" id="p-first" aria-label="First step">⏮ First</button>
+          <button type="button" class="secondary" id="p-prev" aria-label="Previous step">◀ Back</button>
+          <button type="button" id="p-play">▶ Play</button>
+          <button type="button" class="secondary" id="p-next" aria-label="Next step">Next ▶</button>
+          <button type="button" class="secondary" id="p-last" aria-label="Last step">Last ⏭</button>
+          <label class="hidden" for="p-speed">Speed</label>
+          <select id="p-speed" aria-label="Playback speed">
+            <option value="1200">Slow</option>
+            <option value="650" selected>Normal</option>
+            <option value="250">Fast</option>
+          </select>
+          <span class="step-count" id="p-count">Step 0 / 0</span>
+        </div>
+        <div class="progress"><span id="p-progress"></span></div>
+        <div class="narration" id="p-text" aria-live="polite"></div>
+        <div class="hand" id="p-hand"></div>
+        <div id="p-extra"></div>
+        <ol class="step-list" id="p-list" aria-label="All recorded steps (click one to jump to it)"></ol>
+        <p class="muted" id="p-note" style="margin-top:8px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="panel" id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">Performance comparison: all four approaches</h2>
+    <p>Compare the measured results. For detailed explanations, select an algorithm in the Step by step section.</p>
+    <p class="muted">Same input for every method. "States" and "operations" are counted inside each algorithm while it runs. Each method counts a different kind of work, so the label under every number says what was counted.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Approach</th>
+            <th scope="col">Coins selected</th>
+            <th scope="col">Total coins</th>
+            <th scope="col">Fewest possible?</th>
+            <th scope="col">States explored</th>
+            <th scope="col">Basic operations</th>
+            <th scope="col">Time (ms)</th>
+            <th scope="col">Time complexity</th>
+            <th scope="col">Space complexity</th>
+          </tr>
+        </thead>
+        <tbody id="compare-body"></tbody>
+      </table>
+    </div>
+    <div class="charts" id="charts"></div>
+
+    <div class="compare-learning">
+  <section class="beginner compare-lesson" id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">Practice examples</h2>
+    <p>Enter these examples in the input section. Predict the answer first, then check the result and dry-run tables.</p>
+    <div class="learn-grid">
+      <article class="learn-card"><h3>Easy · Coins 1, 2, 5; target 7</h3><details><summary>Reveal answer</summary><p>5 + 2 = 7, two coins. All four methods agree.</p></details></article>
+      <article class="learn-card"><h3>Greedy fails · Coins 3, 4; target 6</h3><details><summary>Reveal answer</summary><p>Greedy takes 4 and cannot make 2. The optimal answer is 3 + 3.</p></details></article>
+      <article class="learn-card"><h3>Impossible · Coins 2, 4; target 7</h3><details><summary>Reveal answer</summary><p>No solution: adding even numbers can never produce an odd number.</p></details></article>
+      <article class="learn-card"><h3>Concept check · Why is DP efficient?</h3><details><summary>Reveal answer</summary><p>It stores solutions for smaller amounts and reuses them. The implemented 1D DP needs O(A × K) time and O(A) space, where A is target and K is the number of denominations.</p></details></article>
+    </div>
+    <h3 class="learn-subhead">Understand the performance words</h3><dl class="learn-glossary"><div><dt>Time complexity</dt><dd>How the amount of work grows when input gets bigger.</dd></div><div><dt>Space complexity</dt><dd>How much extra memory the algorithm needs as input grows.</dd></div><div><dt>Execution time</dt><dd>Measured time on your device. It can change each run.</dd></div></dl>
+  </section>
+    </div>
+    <p class="muted" style="margin-top:12px">Times are real <code>performance.now()</code> measurements in your browser, averaged over repeated runs (the number of runs is shown). They change a little every time and depend on your device. The operation counts are exact and the same every time.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="method-title">
+    <h2 id="method-title">Methodology &amp; limitations</h2>
+    <p>All four approaches receive exactly the same amount and denominations, and each one runs its own code (see <code>js/algorithms.js</code>). Brute force, dynamic programming and backtracking are <strong>exact</strong> methods: each guarantees the fewest coins, so whenever a solution exists they must report the same coin count. They are allowed to list different coins when several answers are equally short. Greedy is a fast heuristic and may use more coins, or fail to make change at all.</p>
+    <p>Brute force really checks every combination, so the page refuses to run it when that would mean more than 5,000,000 combinations, and says so instead of guessing. The amount is limited to 100 and the number of coins to 6 so every method finishes quickly in the browser.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="team-title">
+    <h2 id="team-title">Project Team · Sai University</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Team Member</th><th scope="col">PRN</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+        <tr><td>S. Akhil Eswar Reddy</td><td>250200369</td><td>Group Head</td></tr>
+        <tr><td>G. Ram Sai</td><td>250200206</td><td>Team Member</td></tr>
+        <tr><td>K. Vikhil</td><td>250200131</td><td>Team Member</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>Algorithm Explorer • DAA Project • HTML, CSS and JavaScript, runs entirely in your browser</footer>
+</main>
+
+<script src="js/algorithms.js"></script>
+<script src="js/app.js?v=bottom-up-tabulation-20261130"></script>
+</body>
+</html>

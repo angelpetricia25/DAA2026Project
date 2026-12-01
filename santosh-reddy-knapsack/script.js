@@ -1,90 +1,96 @@
 
+// ==========================================
+// 0/1 KNAPSACK ALGORITHM EXPLORER
+// ==========================================
+
 let items = [];
 let capacity = 0;
 let algorithmResults = {};
+let selectedAlgorithm = "brute";
+
+// ==========================================
+// ALGORITHM INFORMATION
+// ==========================================
 
 const algorithmDetails = {
     brute: {
-        title: "1. Brute Force Algorithm",
+        title: "Brute Force Algorithm",
+        time: "O(n × 2^n)",
+        space: "O(n)",
         explanation: `
-            <p><b>How it works:</b></p>
             <ol>
-                <li>Generate every possible combination of items.</li>
-                <li>Calculate the total weight and value of each combination.</li>
-                <li>Ignore combinations exceeding the bag capacity.</li>
-                <li>Choose the valid combination with maximum value.</li>
+                <li>Generate all possible combinations of items.</li>
+                <li>Calculate the total weight and value.</li>
+                <li>Ignore combinations exceeding capacity.</li>
+                <li>Select the combination with maximum value.</li>
             </ol>
-        `,
-        time: "O(2^n × n)",
-        space: "O(n)"
+        `
     },
 
     greedy: {
-        title: "2. Greedy Algorithm",
-        explanation: `
-            <p><b>How it works:</b></p>
-            <ol>
-                <li>Calculate the value-to-weight ratio of every item.</li>
-                <li>Sort items in descending order of their ratio.</li>
-                <li>Select the highest-ratio item if it fits.</li>
-                <li>Continue until no more items can be added.</li>
-            </ol>
-            <p>Note: Greedy is a heuristic for 0/1 Knapsack.
-            It does not always produce the optimal answer.</p>
-        `,
+        title: "Greedy Algorithm",
         time: "O(n log n)",
-        space: "O(n)"
+        space: "O(n)",
+        explanation: `
+            <ol>
+                <li>Calculate the value-to-weight ratio.</li>
+                <li>Sort items by their ratio.</li>
+                <li>Select the highest-ratio item if it fits.</li>
+                <li>Continue until no more items fit.</li>
+            </ol>
+            <p><b>Note:</b> Greedy does not always give the optimal
+            solution for 0/1 Knapsack.</p>
+        `
     },
 
     dp: {
-        title: "3. Dynamic Programming",
-        explanation: `
-            <p><b>How it works:</b></p>
-            <ol>
-                <li>Create a table to store the best value for each capacity.</li>
-                <li>Process items one by one.</li>
-                <li>For each item, decide whether to include or exclude it.</li>
-                <li>Store the maximum possible value in the table.</li>
-                <li>Trace the table to find the selected items.</li>
-            </ol>
-        `,
+        title: "Dynamic Programming",
         time: "O(n × W)",
-        space: "O(n × W)"
+        space: "O(n × W)",
+        explanation: `
+            <ol>
+                <li>Create a DP table.</li>
+                <li>Process items one by one.</li>
+                <li>Compare including and excluding each item.</li>
+                <li>Store the maximum achievable value.</li>
+                <li>Trace the table to find selected items.</li>
+            </ol>
+        `
     },
 
     backtracking: {
-        title: "4. Backtracking Algorithm",
+        title: "Backtracking Algorithm",
+        time: "O(2^n)",
+        space: "O(n)",
         explanation: `
-            <p><b>How it works:</b></p>
             <ol>
                 <li>Start with an empty bag.</li>
-                <li>Consider including the current item.</li>
-                <li>Explore the branch where the item is excluded.</li>
-                <li>Stop exploring a branch if its weight exceeds capacity.</li>
-                <li>Keep the best valid combination found.</li>
+                <li>Explore including the current item.</li>
+                <li>Explore excluding the current item.</li>
+                <li>Stop a branch if capacity is exceeded.</li>
+                <li>Keep the best valid solution.</li>
             </ol>
-        `,
-        time: "O(2^n)",
-        space: "O(n)"
+        `
     }
 };
 
-
+// ==========================================
 // BRUTE FORCE ALGORITHM
+// ==========================================
+
 function bruteForce() {
-    let n = items.length;
     let bestValue = 0;
     let bestWeight = 0;
     let bestItems = [];
 
-    let combinations = 2 ** n;
+    let totalCombinations = 2 ** items.length;
 
-    for (let mask = 0; mask < combinations; mask++) {
+    for (let mask = 0; mask < totalCombinations; mask++) {
         let totalWeight = 0;
         let totalValue = 0;
         let selected = [];
 
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < items.length; i++) {
             if ((mask & (1 << i)) !== 0) {
                 totalWeight += items[i].weight;
                 totalValue += items[i].value;
@@ -106,12 +112,13 @@ function bruteForce() {
     };
 }
 
-
+// ==========================================
 // GREEDY ALGORITHM
+// ==========================================
+
 function greedyAlgorithm() {
-    let sortedItems = items.map((item, index) => ({
+    let sortedItems = items.map(item => ({
         ...item,
-        originalIndex: index,
         ratio: item.value / item.weight
     }));
 
@@ -136,10 +143,13 @@ function greedyAlgorithm() {
     };
 }
 
-
+// ==========================================
 // DYNAMIC PROGRAMMING ALGORITHM
+// ==========================================
+
 function dynamicProgramming() {
     let n = items.length;
+
     let dp = Array.from(
         { length: n + 1 },
         () => Array(capacity + 1).fill(0)
@@ -162,8 +172,8 @@ function dynamicProgramming() {
     }
 
     let selected = [];
-    let w = capacity;
     let totalWeight = 0;
+    let w = capacity;
 
     for (let i = n; i > 0; i--) {
         if (dp[i][w] !== dp[i - 1][w]) {
@@ -182,8 +192,10 @@ function dynamicProgramming() {
     };
 }
 
-
+// ==========================================
 // BACKTRACKING ALGORITHM
+// ==========================================
+
 function backtracking() {
     let bestValue = 0;
     let bestWeight = 0;
@@ -229,88 +241,244 @@ function backtracking() {
     };
 }
 
+// ==========================================
+// HTML ESCAPING
+// ==========================================
 
-// INPUT VALIDATION
-function readInput() {
-    let capacityInput = document.getElementById("capacity").value;
-    let itemsInput = document.getElementById("items").value;
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
 
-    let error = document.getElementById("error");
-    error.textContent = "";
+// ==========================================
+// DISPLAY ITEMS TABLE
+// ==========================================
 
-    if (capacityInput.trim() === "" ||
-        itemsInput.trim() === "") {
-        error.textContent = "Please enter bag capacity and items.";
+function displayItems() {
+    const table = document.getElementById("itemsTable");
+
+    if (!table) return;
+
+    const rows = items.map((item, index) => `
+        <tr>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${item.weight}</td>
+            <td>${item.value}</td>
+            <td>
+                <button type="button"
+                    class="remove-item-btn"
+                    data-index="${index}">
+                    Remove
+                </button>
+            </td>
+        </tr>
+    `).join("");
+
+    table.innerHTML = `
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Weight</th>
+                <th>Value</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rows || `
+                <tr>
+                    <td colspan="4">No items added yet.</td>
+                </tr>
+            `}
+        </tbody>
+    `;
+}
+
+// ==========================================
+// ADD ITEM
+// ==========================================
+
+function addItem() {
+    const nameInput = document.getElementById("itemName");
+    const weightInput = document.getElementById("itemWeight");
+    const valueInput = document.getElementById("itemValue");
+    const message = document.getElementById("validationResult");
+
+    if (!nameInput || !weightInput || !valueInput) return;
+
+    const name = nameInput.value.trim();
+    const weight = Number(weightInput.value);
+    const value = Number(valueInput.value);
+
+    if (!name || weightInput.value.trim() === "" ||
+        valueInput.value.trim() === "") {
+        message.textContent = "Please enter all item details.";
+        return;
+    }
+
+    if (!Number.isSafeInteger(weight) || weight <= 0) {
+        message.textContent = "Weight must be a positive whole number.";
+        return;
+    }
+
+    if (!Number.isSafeInteger(value) || value < 0) {
+        message.textContent = "Value must be a non-negative whole number.";
+        return;
+    }
+
+    if (items.length >= 20) {
+        message.textContent = "Maximum 20 items are allowed.";
+        return;
+    }
+
+    items.push({ name, weight, value });
+
+    nameInput.value = "";
+    weightInput.value = "";
+    valueInput.value = "";
+
+    message.textContent = "Item added successfully!";
+
+    displayItems();
+    resetResults();
+}
+
+// ==========================================
+// REMOVE ITEM
+// ==========================================
+
+function removeItem(index) {
+    items.splice(index, 1);
+    displayItems();
+    resetResults();
+}
+
+// ==========================================
+// VALIDATE INPUTS
+// ==========================================
+
+function validateInputs() {
+    const capacityInput = document.getElementById("capacity");
+    const message = document.getElementById("validationResult");
+
+    if (!capacityInput || !message) return false;
+
+    const input = capacityInput.value.trim();
+
+    if (input === "") {
+        message.textContent = "Please enter bag capacity.";
         return false;
     }
 
-    let newCapacity = Number(capacityInput);
+    const newCapacity = Number(input);
 
-    if (!Number.isSafeInteger(newCapacity) || newCapacity <= 0) {
-        error.textContent =
-            "Capacity must be a positive whole number.";
+    if (!Number.isSafeInteger(newCapacity) ||
+        newCapacity <= 0 || newCapacity > 10000) {
+        message.textContent =
+            "Capacity must be a whole number between 1 and 10000.";
         return false;
     }
 
-    if (newCapacity > 10000) {
-        error.textContent =
-            "Capacity must not exceed 10000.";
+    if (items.length === 0) {
+        message.textContent = "Please add at least one item.";
         return false;
-    }
-
-    let lines = itemsInput.trim().split("\n");
-    let newItems = [];
-
-    if (lines.length > 20) {
-        error.textContent =
-            "Please enter a maximum of 20 items.";
-        return false;
-    }
-
-    for (let i = 0; i < lines.length; i++) {
-        let parts = lines[i].split(",");
-
-        if (parts.length !== 3) {
-            error.textContent =
-                "Invalid format on line " + (i + 1) +
-                ". Use: Name, Weight, Value.";
-            return false;
-        }
-
-        let name = parts[0].trim();
-        let weight = Number(parts[1].trim());
-        let value = Number(parts[2].trim());
-
-        if (name === "" ||
-            !Number.isSafeInteger(weight) ||
-            !Number.isSafeInteger(value) ||
-            weight <= 0 ||
-            value < 0) {
-
-            error.textContent =
-                "Invalid item on line " + (i + 1) +
-                ". Enter a name, positive whole weight and non-negative whole value.";
-
-            return false;
-        }
-
-        newItems.push({
-            name: name,
-            weight: weight,
-            value: value
-        });
     }
 
     capacity = newCapacity;
-    items = newItems;
 
+    message.textContent = "Input validation successful!";
     return true;
 }
 
+// ==========================================
+// DISPLAY ALGORITHM RESULT
+// ==========================================
 
-// SOLVE ALL FOUR ALGORITHMS
-function solveProblem() {
-    if (!readInput()) {
+function displayResult(type) {
+    const answer = algorithmResults[type];
+    const details = algorithmDetails[type];
+
+    const output = document.getElementById("algorithmResult");
+
+    if (!output || !answer || !details) return;
+
+    const selectedHTML = answer.selected.length > 0
+        ? answer.selected.map(item => `
+            <li>
+                ${escapeHTML(item.name)}
+                — Weight: ${item.weight},
+                Value: ${item.value}
+            </li>
+        `).join("")
+        : "<li>No items selected.</li>";
+
+    output.innerHTML = `
+        <h3>${details.title}</h3>
+
+        <h4>How it works</h4>
+        ${details.explanation}
+
+        <p><b>Time Complexity:</b> ${details.time}</p>
+        <p><b>Space Complexity:</b> ${details.space}</p>
+
+        <hr>
+
+        <h3>Result</h3>
+
+        <p><b>Maximum Total Value:</b> ${answer.value}</p>
+        <p><b>Total Weight:</b> ${answer.weight}</p>
+        <p><b>Bag Capacity:</b> ${capacity}</p>
+
+        <h4>Selected Items</h4>
+        <ul>${selectedHTML}</ul>
+    `;
+}
+
+// ==========================================
+// DISPLAY COMPARISON TABLE
+// ==========================================
+
+function displayComparison() {
+    const table = document.getElementById("comparisonTable");
+
+    if (!table) return;
+
+    const types = ["brute", "greedy", "dp", "backtracking"];
+
+    table.innerHTML = `
+        <thead>
+            <tr>
+                <th>Algorithm</th>
+                <th>Maximum Value</th>
+                <th>Total Weight</th>
+                <th>Time Complexity</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${types.map(type => `
+                <tr>
+                    <td>${algorithmDetails[type].title}</td>
+                    <td>${algorithmResults[type].value}</td>
+                    <td>${algorithmResults[type].weight}</td>
+                    <td>${algorithmDetails[type].time}</td>
+                </tr>
+            `).join("")}
+        </tbody>
+    `;
+}
+
+// ==========================================
+// RUN ALL FOUR ALGORITHMS
+// ==========================================
+
+function runAllAlgorithms() {
+    const message = document.getElementById("runMessage");
+
+    if (!validateInputs()) {
         return;
     }
 
@@ -319,71 +487,150 @@ function solveProblem() {
     algorithmResults.dp = dynamicProgramming();
     algorithmResults.backtracking = backtracking();
 
-    showAlgorithm("brute");
-}
+    selectedAlgorithm = "brute";
 
+    displayResult(selectedAlgorithm);
+    displayComparison();
 
-// DISPLAY SELECTED ALGORITHM
-function showAlgorithm(type) {
-    let info = document.getElementById("algorithmInfo");
-    let result = document.getElementById("result");
+    const resultsSection = document.getElementById("resultsSection");
 
-    let details = algorithmDetails[type];
-
-    if (!details) return;
-
-    info.innerHTML = `
-        <h3>${details.title}</h3>
-        ${details.explanation}
-        <p><b>Time Complexity:</b> ${details.time}</p>
-        <p><b>Space Complexity:</b> ${details.space}</p>
-    `;
-
-    if (!algorithmResults[type]) {
-        result.innerHTML =
-            "<p>Enter your items and click Solve Problem to see the result.</p>";
-        return;
+    if (resultsSection) {
+        resultsSection.hidden = false;
     }
 
-    displayResult(algorithmResults[type]);
+    if (message) {
+        message.textContent = "All four algorithms executed successfully!";
+    }
+
+    updateActiveTab();
 }
 
+// ==========================================
+// SWITCH BETWEEN ALGORITHMS
+// ==========================================
 
-// DISPLAY RESULT
-function displayResult(answer) {
-    let result = document.getElementById("result");
+function showAlgorithm(type) {
+    if (!algorithmDetails[type]) return;
 
-    let selectedHTML = answer.selected.length > 0
-        ? answer.selected.map(item =>
-            `<li>${escapeHTML(item.name)} -
-            Weight: ${item.weight},
-            Value: ${item.value}</li>`
-          ).join("")
-        : "<li>No items selected</li>";
+    selectedAlgorithm = type;
 
-    result.innerHTML = `
-        <h3>Algorithm Result</h3>
+    if (algorithmResults[type]) {
+        displayResult(type);
+    }
 
-        <p><b>Maximum Total Value:</b> ${answer.value}</p>
-
-        <p><b>Total Weight:</b> ${answer.weight}</p>
-
-        <p><b>Bag Capacity:</b> ${capacity}</p>
-
-        <h4>Selected Items:</h4>
-
-        <ul>${selectedHTML}</ul>
-    `;
+    updateActiveTab();
 }
 
+// ==========================================
+// UPDATE ACTIVE TAB
+// ==========================================
 
-// PREVENT HTML INJECTION FROM ITEM NAMES
-function escapeHTML(text) {
-    return String(text).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
+function updateActiveTab() {
+    document.querySelectorAll("[data-algorithm]").forEach(tab => {
+        const active = tab.dataset.algorithm === selectedAlgorithm;
+
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+    });
 }
+
+// ==========================================
+// RESET RESULTS
+// ==========================================
+
+function resetResults() {
+    algorithmResults = {};
+
+    const resultsSection = document.getElementById("resultsSection");
+    const output = document.getElementById("algorithmResult");
+    const comparison = document.getElementById("comparisonTable");
+    const runMessage = document.getElementById("runMessage");
+
+    if (resultsSection) resultsSection.hidden = true;
+    if (output) output.innerHTML = "";
+    if (comparison) comparison.innerHTML = "";
+    if (runMessage) runMessage.textContent = "";
+}
+
+// ==========================================
+// CLEAR ALL INPUTS
+// ==========================================
+
+function clearAll() {
+    items = [];
+    capacity = 0;
+    algorithmResults = {};
+
+    const ids = [
+        "capacity",
+        "itemName",
+        "itemWeight",
+        "itemValue"
+    ];
+
+    ids.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.value = "";
+    });
+
+    const validation = document.getElementById("validationResult");
+
+    if (validation) validation.textContent = "";
+
+    displayItems();
+    resetResults();
+
+    const message = document.getElementById("runMessage");
+
+    if (message) {
+        message.textContent = "All inputs cleared.";
+    }
+}
+
+// ==========================================
+// CONNECT BUTTONS AND EVENTS
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const addButton = document.getElementById("addItemBtn");
+    const validateButton = document.getElementById("validateBtn");
+    const clearButton = document.getElementById("clearBtn");
+    const runButton = document.getElementById("runAllBtn");
+    const table = document.getElementById("itemsTable");
+
+    if (addButton) {
+        addButton.addEventListener("click", addItem);
+    }
+
+    if (validateButton) {
+        validateButton.addEventListener("click", validateInputs);
+    }
+
+    if (clearButton) {
+        clearButton.addEventListener("click", clearAll);
+    }
+
+    if (runButton) {
+        runButton.addEventListener("click", runAllAlgorithms);
+    }
+
+    if (table) {
+        table.addEventListener("click", function (event) {
+            const button = event.target.closest(".remove-item-btn");
+
+            if (button) {
+                removeItem(Number(button.dataset.index));
+            }
+        });
+    }
+
+    document.querySelectorAll("[data-algorithm]").forEach(tab => {
+        tab.addEventListener("click", function () {
+            showAlgorithm(this.dataset.algorithm);
+        });
+    });
+
+    displayItems();
+});
+

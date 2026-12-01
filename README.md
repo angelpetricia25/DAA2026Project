@@ -1,6 +1,8 @@
 # Intelligent Study Planner – Algorithm Explorer
 
-**Project Type:** Individual Project  
+**Project Type:** Individual Project
+**NAME: MARNENI GOPICHAND
+**SEC : 7
 **Student PRN:** 250200492
 
 ## About

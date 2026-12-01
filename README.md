@@ -1,7 +1,7 @@
 # Intelligent Study Planner – Algorithm Explorer
 
 **Project Type:** Individual Project  
-**Student PRN:** 250200555
+**Student PRN:** 250200492
 
 ## About
 An interactive web application that compares four algorithmic approaches for selecting study tasks within available study hours.

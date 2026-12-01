@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knapsack Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>0/1 Knapsack Algorithm Explorer</h1>
+        <p>Explore four different algorithms to solve the Knapsack Problem.</p>
+    </header>
+
+    <main>
+        <section class="intro">
+            <h2>About the Problem</h2>
+            <p>
+                The Knapsack Problem is an optimization problem.
+                A person has a bag with limited capacity and several
+                items. Each item has a weight and a value.
+            </p>
+            <p>
+                The goal is to select items to maximize total value
+                without exceeding the bag's capacity.
+                This problem is useful in budgeting, cargo loading
+                and resource allocation.
+            </p>
+        </section>
+
+        <section class="input-section">
+            <h2>Enter Your Items</h2>
+
+            <label for="capacity">Bag Capacity:</label>
+            <input type="number" id="capacity" min="1"
+                   placeholder="Example: 10">
+
+            <label for="items">Items (Name, Weight, Value):</label>
+            <textarea id="items" rows="7"
+                placeholder="Laptop, 3, 500&#10;Book, 2, 200&#10;Camera, 4, 400&#10;Phone, 1, 300"></textarea>
+
+            <button id="solveBtn" onclick="solveProblem()">
+                Solve Problem
+            </button>
+
+            <p id="error" class="error"></p>
+        </section>
+
+        <section class="algorithm-section">
+            <h2>Choose an Algorithm</h2>
+
+            <div class="tabs">
+                <button onclick="showAlgorithm('brute')">
+                    Brute Force
+                </button>
+
+                <button onclick="showAlgorithm('greedy')">
+                    Greedy
+                </button>
+
+                <button onclick="showAlgorithm('dp')">
+                    Dynamic Programming
+                </button>
+
+                <button onclick="showAlgorithm('backtracking')">
+                    Backtracking
+                </button>
+            </div>
+
+            <div id="algorithmInfo">
+                <h3>Welcome!</h3>
+                <p>Enter your items and capacity, then click Solve Problem.</p>
+            </div>
+
+            <div id="result"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Knapsack Algorithm Explorer | DAA Project 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

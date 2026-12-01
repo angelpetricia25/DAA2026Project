@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Explorer | DAA Project</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">Algorithm<span>Explorer</span></div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#problem">Problem</a>
+        <a href="#algorithms">Algorithms</a>
+        <a href="#compare">Workspace</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tag">DESIGN AND ANALYSIS OF ALGORITHMS</p>
+        <h1>Explore. Analyze.<br><span>Optimize.</span></h1>
+        <p>
+            Discover how four different algorithmic approaches
+            solve the classic 0/1 Knapsack Problem.
+            Compare their performance, complexity and results.
+        </p>
+        <a href="#problem" class="primary-btn">Explore Algorithms →</a>
+    </div>
+</section>
+
+<section class="problem-section" id="problem">
+    <p class="section-tag">THE REAL-WORLD PROBLEM</p>
+    <h2>What is the 0/1 Knapsack Problem?</h2>
+    <p class="description">
+        Imagine you have a bag with limited weight capacity
+        and several items. Every item has a weight and a value.
+        Your goal is to select items that maximize total value
+        without exceeding the bag's capacity.
+    </p>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <h3>01</h3>
+            <h4>Input</h4>
+            <p>Item weights, item values and bag capacity.</p>
+        </div>
+        <div class="info-card">
+            <h3>02</h3>
+            <h4>Processing</h4>
+            <p>Four algorithms process the same input.</p>
+        </div>
+        <div class="info-card">
+            <h3>03</h3>
+            <h4>Output</h4>
+            <p>Selected items, maximum value and complexity.</p>
+        </div>
+    </div>
+</section>
+
+<section class="algorithm-section" id="algorithms">
+    <p class="section-tag">FOUR APPROACHES</p>
+    <h2>Algorithms We Explore</h2>
+
+    <div class="algorithm-grid">
+        <div class="algorithm-card">
+            <span>01</span>
+            <h3>Brute Force</h3>
+            <p>Checks every possible combination of items.</p>
+        </div>
+        <div class="algorithm-card">
+            <span>02</span>
+            <h3>Greedy Method</h3>
+            <p>Selects items based on value-to-weight ratio.</p>
+        </div>
+        <div class="algorithm-card">
+            <span>03</span>
+            <h3>Dynamic Programming</h3>
+            <p>Stores previous results to avoid repeated calculations.</p>
+        </div>
+        <div class="algorithm-card">
+            <span>04</span>
+            <h3>Backtracking</h3>
+            <p>Explores possible solutions and prunes unsuitable paths.</p>
+        </div>
+    </div>
+</section>
+
+<section class="workspace" id="compare">
+    <p class="section-tag">INTERACTIVE WORKSPACE</p>
+    <h2>Enter Your Knapsack Data</h2>
+    <p class="description">
+        Add items and set the maximum weight your bag can carry.
+        Use positive whole-number weights and capacity.
+    </p>
+
+    <div class="workspace-card">
+
+        <div class="capacity-field">
+            <label for="capacity">Maximum Bag Capacity (kg)</label>
+            <input type="number" id="capacity"
+                   placeholder="Example: 7" min="1" step="1">
+        </div>
+
+        <div class="item-input-grid">
+            <div>
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" placeholder="Laptop">
+            </div>
+
+            <div>
+                <label for="itemWeight">Weight (kg)</label>
+                <input type="number" id="itemWeight"
+                       placeholder="3" min="1" step="1">
+            </div>
+
+            <div>
+                <label for="itemValue">Value</label>
+                <input type="number" id="itemValue"
+                       placeholder="90" min="0" step="1">
+            </div>
+        </div>
+
+        <button class="primary-btn add-btn" id="addItemBtn">
+            + Add Item
+        </button>
+
+        <p id="message" class="message" role="status"></p>
+
+        <h3 class="table-heading">Your Items</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Item Name</th>
+                        <th>Weight (kg)</th>
+                        <th>Value</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTable">
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            No items added yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="workspace-actions">
+            <button class="primary-btn" id="validateBtn">
+                Validate Input
+            </button>
+            <button class="clear-btn" id="clearBtn">
+                Clear All
+            </button>
+        </div>
+
+        <div id="validationResult" class="validation-result"
+             role="status"></div>
+
+    </div>
+
+    <div class="run-section">
+        <h2>Algorithm Execution</h2>
+        <p>Run all four approaches using the same input.</p>
+        <button class="primary-btn run-all-btn" id="runAllBtn">
+            Run All Four Algorithms →
+        </button>
+        <p id="runMessage" class="message" role="status"></p>
+    </div>
+
+    <div class="results-section" id="resultsSection" hidden>
+        <p class="section-tag">ALGORITHM RESULTS</p>
+        <h2>Compare Algorithm Performance</h2>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-algorithm="brute">
+                Brute Force
+            </button>
+            <button class="tab-btn" data-algorithm="greedy">
+                Greedy
+            </button>
+            <button class="tab-btn" data-algorithm="dp">
+                Dynamic Programming
+            </button>
+            <button class="tab-btn" data-algorithm="backtracking">
+                Backtracking
+            </button>
+        </div>
+
+        <div id="algorithmResult"></div>
+
+        <h3 class="table-heading">Overall Comparison</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Maximum Value</th>
+                        <th>Total Weight</th>
+                        <th>Time Complexity</th>
+                        <th>Execution Time</th>
+                    </tr>
+                </thead>
+                <tbody id="comparisonTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <h3>Algorithm Explorer</h3>
+    <p>Design and Analysis of Algorithms Project</p>
+    <p>© 2026 Algorithm Explorer</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,10 @@
+Shopping Budget Optimization | Budget: Rs.1000
+------------------------------------------------------------------------
+Algorithm                     Price      Value  Selected items
+Brute Force              Rs.   1000        225  Rice, Fruits, Bread, Oil, Eggs  (0.079 ms)
+Divide and Conquer       Rs.   1000        225  Rice, Fruits, Bread, Oil, Eggs  (0.042 ms)
+Dynamic Programming      Rs.   1000        225  Rice, Fruits, Bread, Oil, Eggs  (0.694 ms)
+Greedy                   Rs.    850        205  Bread, Eggs, Fruits, Rice, Milk  (0.011 ms)
+------------------------------------------------------------------------
+Brute Force, Divide and Conquer, and Dynamic Programming are exact.
+Greedy is a fast heuristic and is not guaranteed to be optimal.

@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Algorithm Explorer</h1>
+
+    <h2>Smart Backpack Optimizer</h2>
+
+    <p>
+        Welcome to Algorithm Explorer!
+        This website compares four different algorithms
+        to find the best items for your backpack.
+    </p>
+
+<!-- Problem Explanation -->
+<section class="problem">
+    <h2>About the Problem</h2>
+    <p>
+        The Knapsack Problem helps us select the most
+        valuable items without exceeding the backpack's
+        weight capacity.
+    </p>
+</section>
+
+<!-- Backpack Capacity -->
+<section class="input-section">
+    <h2>Enter Backpack Details</h2>
+
+    <label>Backpack Capacity (kg)</label>
+    <input type="number" id="capacity"
+           placeholder="Enter capacity">
+
+    <h3>Add Your Items</h3>
+
+    <input type="text" id="itemName"
+           placeholder="Item Name">
+
+    <input type="number" id="itemWeight"
+           placeholder="Weight (kg)">
+
+    <input type="number" id="itemValue"
+           placeholder="Item Value">
+
+    <button onclick="addItem()">Add Item</button>
+
+    <div id="itemList"></div>
+
+    <button onclick="solveProblem()">
+        Calculate Best Items
+    </button>
+    <button onclick="solveGreedy()">
+    Run Greedy Algorithm
+</button>
+<button onclick="solveDP()">
+    Run Dynamic Programming
+</button>
+<button onclick="solveBacktracking()">
+    Run Backtracking
+</button>
+<button onclick="clearAll()">
+    Clear All
+</button>
+    <p id="message"></p>
+</section>
+
+<div class="tabs">
+    <button onclick="showTab('brute')">Brute Force</button>
+    <button onclick="showTab('greedy')">Greedy</button>
+    <button onclick="showTab('dp')">Dynamic Programming</button>
+    <button onclick="showTab('backtracking')">Backtracking</button>
+</div>
+
+<div id="tabContent">
+    <h3>Select an Algorithm</h3>
+    <p>Choose a tab to learn about the algorithm.</p>
+</div>
+
+<div class="comparison">
+    <h2>Algorithm Comparison</h2>
+
+    <table>
+        <tr>
+            <th>Algorithm</th>
+            <th>Execution Time</th>
+            <th>Maximum Value</th>
+        </tr>
+
+        <tr>
+            <td>Brute Force</td>
+            <td id="bruteTime">-</td>
+            <td id="bruteValue">-</td>
+        </tr>
+
+        <tr>
+            <td>Greedy</td>
+            <td id="greedyTime">-</td>
+            <td id="greedyValue">-</td>
+        </tr>
+
+        <tr>
+            <td>Dynamic Programming</td>
+            <td id="dpTime">-</td>
+            <td id="dpValue">-</td>
+        </tr>
+
+        <tr>
+            <td>Backtracking</td>
+            <td id="backtrackingTime">-</td>
+            <td id="backtrackingValue">-</td>
+        </tr>
+    </table>
+</div>
+
+<div class="performance">
+    <h2>Performance Comparison</h2>
+
+    <canvas id="performanceChart"></canvas>
+</div>
+
+<section class="comparison-section">
+
+    <h2>Algorithm Analysis</h2>
+
+    <table class="comparison-table">
+        <thead>
+            <tr>
+                <th>Algorithm</th>
+                <th>Time Complexity</th>
+                <th>Space Complexity</th>
+                <th>Optimality</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Brute Force</td>
+                <td>O(2ⁿ)</td>
+                <td>O(n)</td>
+                <td>Optimal</td>
+            </tr>
+
+            <tr>
+                <td>Greedy</td>
+                <td>O(n log n)</td>
+                <td>O(n)</td>
+                <td>Not Always Optimal</td>
+            </tr>
+
+            <tr>
+                <td>Dynamic Programming</td>
+                <td>O(n × W)</td>
+                <td>O(n × W)</td>
+                <td>Optimal</td>
+            </tr>
+
+            <tr>
+                <td>Backtracking</td>
+                <td>O(2ⁿ)</td>
+                <td>O(n)</td>
+                <td>Optimal</td>
+            </tr>
+        </tbody>
+    </table>
+
+</section>
+
+<section class="pros-cons-section">
+
+    <h2>Advantages & Disadvantages</h2>
+
+    <div class="algorithm-cards">
+
+        <div class="algorithm-card">
+            <h3>Brute Force</h3>
+            <h4>Advantages</h4>
+            <p>Guarantees the optimal solution by checking all possible combinations.</p>
+            <h4>Disadvantages</h4>
+            <p>Very slow for large datasets because it checks every possibility.</p>
+        </div>
+
+        <div class="algorithm-card">
+            <h3>Greedy Algorithm</h3>
+            <h4>Advantages</h4>
+            <p>Fast, simple and efficient for large datasets.</p>
+            <h4>Disadvantages</h4>
+            <p>May not always produce the optimal solution.</p>
+        </div>
+
+        <div class="algorithm-card">
+            <h3>Dynamic Programming</h3>
+            <h4>Advantages</h4>
+            <p>Produces an optimal solution and avoids repeated calculations.</p>
+            <h4>Disadvantages</h4>
+            <p>Requires additional memory and can be expensive for large capacities.</p>
+        </div>
+
+        <div class="algorithm-card">
+            <h3>Backtracking</h3>
+            <h4>Advantages</h4>
+            <p>Can find the optimal solution by exploring possible combinations and pruning invalid choices.</p>
+            <h4>Disadvantages</h4>
+            <p>Can take a long time for large datasets.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<section class="conclusion-section">
+
+    <h2>Project Conclusion</h2>
+
+    <p>
+        This project compares four different algorithms:
+        Brute Force, Greedy, Dynamic Programming and Backtracking
+        for solving the 0/1 Knapsack Problem.
+    </p>
+
+    <h3>Key Findings</h3>
+
+    <ul>
+        <li>Brute Force guarantees an optimal solution but takes more execution time.</li>
+
+        <li>Greedy is generally faster but does not always guarantee an optimal solution.</li>
+
+        <li>Dynamic Programming provides an optimal solution using a systematic approach.</li>
+
+        <li>Backtracking explores possible solutions and can reduce unnecessary searches through pruning.</li>
+    </ul>
+
+    <h3>Final Conclusion</h3>
+
+    <p>
+        The project demonstrates that different algorithms have
+        different performance characteristics. Choosing the right
+        algorithm depends on execution time, memory usage and
+        the requirement for an optimal solution.
+    </p>
+
+</section>
+
+</body>
+</html>

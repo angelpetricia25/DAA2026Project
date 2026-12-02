@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoWise | Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">⚡ AlgoWise</div>
+    <span class="nav-label">DAA Algorithm Explorer</span>
+</header>
+
+<section class="hero">
+    <div class="hero-tag">SMART OPTIMIZATION TOOL</div>
+    <h1>Pack Smarter.<br><span>Think Algorithmically.</span></h1>
+    <p>
+        Explore four different algorithmic approaches to solve
+        the real-world 0/1 Knapsack problem.
+    </p>
+</section>
+
+<main class="container">
+
+    <section class="info-grid">
+        <div class="info-card">
+            <h3>🎒 The Problem</h3>
+            <p>Select items with different weights and values
+            without exceeding your bag's capacity.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🌍 Real-world Application</h3>
+            <p>Useful in luggage packing, resource allocation,
+            budgeting and cargo optimization.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🎯 What We Compute</h3>
+            <p>Find the combination of items that produces
+            the highest total value within the capacity limit.</p>
+        </div>
+    </section>
+
+    <section class="workspace">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 01</span>
+                <h2>Enter Your Items</h2>
+                <p>Define your bag capacity and item details.</p>
+            </div>
+        </div>
+
+        <div class="input-panel">
+            <label for="capacity">Maximum Bag Capacity (kg)</label>
+            <input type="number" id="capacity" min="1"
+                   placeholder="Example: 10">
+
+            <div class="table-heading">
+                <h3>Available Items</h3>
+                <button class="secondary-btn" id="addItem">
+                    + Add Item
+                </button>
+            </div>
+
+            <div class="item-header">
+                <span>Item Name</span>
+                <span>Weight (kg)</span>
+                <span>Value</span>
+                <span>Action</span>
+            </div>
+
+            <div id="itemsContainer"></div>
+
+            <button class="primary-btn" id="solveBtn">
+                Explore Algorithms →
+            </button>
+
+            <p id="errorMessage" class="error"></p>
+        </div>
+    </section>
+
+    <section class="results-section" id="resultsSection">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 02</span>
+                <h2>Algorithm Explorer</h2>
+                <p>Compare four approaches to the same problem.</p>
+            </div>
+        </div>
+
+        <div class="algorithm-tabs">
+            <button class="tab active" data-algorithm="brute">
+                Brute Force
+            </button>
+            <button class="tab" data-algorithm="greedy">
+                Greedy
+            </button>
+            <button class="tab" data-algorithm="dp">
+                Dynamic Programming
+            </button>
+            <button class="tab" data-algorithm="backtracking">
+                Backtracking
+            </button>
+        </div>
+
+        <div class="result-card">
+
+            <div class="result-top">
+                <div>
+                    <span class="eyebrow">SELECTED APPROACH</span>
+                    <h2 id="algorithmTitle">Brute Force</h2>
+                </div>
+                <span class="algorithm-badge" id="algorithmBadge">
+                    Exact Search
+                </span>
+            </div>
+
+            <p id="algorithmDescription"></p>
+
+            <div class="complexity-grid">
+                <div class="complexity-box">
+                    <span>Time Complexity</span>
+                    <h3 id="timeComplexity">O(2ⁿ)</h3>
+                </div>
+
+                <div class="complexity-box">
+                    <span>Space Complexity</span>
+                    <h3 id="spaceComplexity">O(n)</h3>
+                </div>
+
+                <div class="complexity-box">
+                    <span>Execution Time</span>
+                    <h3 id="executionTime">--</h3>
+                </div>
+            </div>
+
+            <h3>How It Works</h3>
+            <ol id="stepsList"></ol>
+
+            <div class="answer-panel">
+                <span>MAXIMUM VALUE</span>
+                <h1 id="totalValue">0</h1>
+                <p id="selectedItems">Selected items will appear here.</p>
+                <p id="totalWeight">Total weight: 0 kg</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="comparison-section">
+        <span class="eyebrow">STEP 03</span>
+        <h2>Algorithm Comparison</h2>
+        <p>Compare the results of all four approaches.</p>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Maximum Value</th>
+                        <th>Time Complexity</th>
+                        <th>Space Complexity</th>
+                    </tr>
+                </thead>
+                <tbody id="comparisonBody">
+                    <tr>
+                        <td colspan="4">Run the algorithms to see the comparison.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <h3>⚡ AlgoWise</h3>
+    <p>Understanding algorithms through real-world problems.</p>
+    <p>Design and Analysis of Algorithms | 2026</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

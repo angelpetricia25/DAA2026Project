@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimum Coin Change Explorer</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h1, h2 { text-align: center; color: #1d4ed8; }
+
+        .intro { text-align: center; line-height: 1.6; }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        .result { margin-top: 25px; }
+
+        .algorithm-card {
+            margin-top: 18px;
+            padding: 20px;
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            border-radius: 9px;
+        }
+
+        .algorithm-card h3 { color: #1d4ed8; margin-top: 0; }
+
+        .error {
+            color: #dc2626;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .about { margin-top: 30px; line-height: 1.7; }
+
+        .complexity {
+            background: white;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 12px;
+        }
+
+        .combination {
+            background: #dcfce7;
+            padding: 12px;
+            border-radius: 7px;
+            margin-top: 12px;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .steps {
+            background: white;
+            padding: 12px 12px 12px 35px;
+            border-radius: 7px;
+            line-height: 1.8;
+        }
+
+        .note {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Minimum Coin Change Explorer</h1>
+
+    <p class="intro">
+        Find the minimum number of coins needed to make an amount.
+        Compare four different algorithms and understand how they work.
+    </p>
+
+    <form method="POST">
+
+        <label for="amount">Enter Amount</label>
+        <input
+            type="number"
+            id="amount"
+            name="amount"
+            min="0"
+            value="{{ request.form.get('amount', '') }}"
+            placeholder="Example: 11"
+            required
+        >
+
+        <label for="coins">Enter Coin Denominations</label>
+        <input
+            type="text"
+            id="coins"
+            name="coins"
+            value="{{ request.form.get('coins', '') }}"
+            placeholder="Example: 1, 2, 5"
+            required
+        >
+
+        <button type="submit">Compare Algorithms</button>
+
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if results %}
+
+        <div class="result">
+            <h2>Algorithm Comparison Results</h2>
+
+            {% for name, details in results.items() %}
+
+                <div class="algorithm-card">
+
+                    <h3>{{ name }}</h3>
+
+                    <p>
+                        <strong>Minimum Coins:</strong>
+                        {% if details.answer == -1 %}
+                            No solution possible
+                        {% else %}
+                            {{ details.answer }} coins
+                        {% endif %}
+                    </p>
+
+                    <div class="combination">
+                        <strong>Coin Combination:</strong>
+
+                        {% if details.combination %}
+                            {{ details.combination | join(' + ') }}
+                        {% else %}
+                            No valid combination
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        <strong>How it works:</strong>
+                        {{ details.explanation }}
+                    </p>
+
+                    <strong>Step-by-Step Working:</strong>
+
+                    <ol class="steps">
+                        {% for step in details.steps %}
+                            <li>{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+
+                    <div class="complexity">
+                        <p>
+                            <strong>Time Complexity:</strong>
+                            {{ details.time }}
+                        </p>
+
+                        <p>
+                            <strong>Space Complexity:</strong>
+                            {{ details.space }}
+                        </p>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="note">
+                <strong>Important Observation:</strong>
+                Greedy may not always give the minimum number of coins.
+                Compare its result with Dynamic Programming and the other
+                approaches to understand why.
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="about">
+
+        <h2>About the Problem</h2>
+
+        <p>
+            The Minimum Coin Change Problem finds the smallest number
+            of coins required to make a given amount using available
+            coin denominations.
+        </p>
+
+        <h2>Real-Life Applications</h2>
+
+        <ul>
+            <li>Making change in shops</li>
+            <li>ATM cash distribution</li>
+            <li>Payment systems</li>
+            <li>Vending machines</li>
+        </ul>
+
+        <h2>Four Algorithms</h2>
+
+        <ul>
+            <li>Brute Force – Tries different coin combinations.</li>
+            <li>Greedy – Chooses the largest available coin.</li>
+            <li>Dynamic Programming – Stores previous results.</li>
+            <li>Backtracking – Explores choices and goes back when needed.</li>
+        </ul>
+
+    </div>
+
+</div>
+
+</body>
+</html>

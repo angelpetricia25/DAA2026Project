@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCart | Knapsack Algorithm Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">SC</span><div><strong>SmartCart</strong><small>Algorithm Lab</small></div></div>
+      <nav class="nav">
+        <a class="active" href="#overview"><span>⌂</span> Overview</a>
+        <a href="#problem"><span>◈</span> Problem & Goal</a>
+        <a href="#algorithms"><span>⌘</span> Algorithms</a>\n        <a href="#principles"><span>〈/〉</span> Working Principle + Code</a>
+        <a href="#playground"><span>▶</span> Interactive Demo</a>
+        <a href="#python"><span>〈/〉</span> Python Code</a>
+      </nav>
+      <div class="sidebar-note"><strong>Learn by doing</strong><p>Change the cart capacity, run algorithms, and compare their decisions.</p></div>
+      <div class="sidebar-footer">DAA Project · 0/1 Knapsack</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">DESIGN & ANALYSIS OF ALGORITHMS</span><h1>SmartCart Algorithm Lab</h1></div><div class="status-pill"><span></span> Interactive learning mode</div></header>
+      <section id="overview" class="hero">
+        <div class="hero-copy"><span class="tag">0/1 KNAPSACK PROBLEM</span><h2>Shop smarter.<br/><em>Optimize your cart.</em></h2>
+          <p>Choose the most valuable combination of products without exceeding your budget. Explore four algorithm strategies and see how their decisions differ.</p>
+          <a class="primary-link" href="#playground">Try the interactive demo <b>→</b></a>
+        </div>
+        <div class="hero-graphic" aria-label="Cart illustration"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="cart"><div class="cart-handle"></div><div class="cart-basket"><span class="item item1">🎧</span><span class="item item2">⌨️</span><span class="item item3">🎒</span></div><div class="wheel w1"></div><div class="wheel w2"></div></div><div class="float-card"><small>Best value</small><strong>₹4,500</strong><span>within your budget</span></div></div>
+      </section>
+      <section id="problem" class="section">
+        <div class="section-heading"><div><span class="eyebrow">01 · THE CHALLENGE</span><h2>What are we solving?</h2></div><span class="section-chip">Simple real-world example</span></div>
+        <div class="problem-grid">
+          <article class="info-card"><div class="icon-box purple">🛒</div><h3>Shopping with a limit</h3><p>Imagine you have a fixed amount of money. Each product has a price and a usefulness score. You want the most useful combination while staying within your budget.</p></article>
+          <article class="info-card"><div class="icon-box mint">🎯</div><h3>Our objective</h3><p>Maximize total value. Every item is either selected completely (1) or not selected (0). We cannot buy half of an item.</p></article>
+        </div>
+        <div class="formula-card"><div><small>KNAPSACK RULE</small><strong>Total price ≤ Budget</strong></div><div class="formula-sign">and</div><div><small>OUR GOAL</small><strong>Maximum total value</strong></div></div>
+      </section>
+      <section id="algorithms" class="section">
+        <div class="section-heading"><div><span class="eyebrow">02 · STRATEGIES</span><h2>Four ways to solve it</h2></div><p>Same problem, different approaches.</p></div>
+        <div class="algorithm-grid">
+          <article class="algorithm-card"><span class="algo-number">01</span><span class="algo-badge blue">Exhaustive Search</span><h3>Brute Force</h3><p>Try every possible combination, then keep the valid combination with the highest value.</p><div class="complexity"><span>Time</span><b>O(2ⁿ)</b></div></article>
+          <article class="algorithm-card"><span class="algo-number">02</span><span class="algo-badge orange">Quick Heuristic</span><h3>Greedy</h3><p>Pick items by the highest value-to-price ratio first. Fast, but not always optimal.</p><div class="complexity"><span>Time</span><b>O(n log n)</b></div></article>
+          <article class="algorithm-card"><span class="algo-number">03</span><span class="algo-badge green">Optimization</span><h3>Dynamic Programming</h3><p>Build answers for smaller budgets and reuse them to find the best possible value.</p><div class="complexity"><span>Time</span><b>O(nW)</b></div></article>
+          <article class="algorithm-card"><span class="algo-number">04</span><span class="algo-badge pink">Search + Pruning</span><h3>Backtracking</h3><p>Explore choices recursively and stop exploring branches that cannot beat the current best.</p><div class="complexity"><span>Time</span><b>O(2ⁿ)*</b></div></article>
+        </div>
+      </section>
+      <section id="principles" class="section principles-section">
+        <div class="section-heading"><div><span class="eyebrow">03 · HOW IT WORKS</span><h2>Working principle & code</h2></div><p>Learn the idea and read its Python implementation side by side.</p></div>
+        <div class="principle-tabs">
+          <button class="principle-tab active" data-principle="brute">Brute Force</button>
+          <button class="principle-tab" data-principle="greedy">Greedy</button>
+          <button class="principle-tab" data-principle="dp">Dynamic Programming</button>
+          <button class="principle-tab" data-principle="backtracking">Backtracking</button>
+        </div>
+        <div class="principle-code-grid">
+          <article class="principle-card">
+            <div class="principle-card-head"><span class="step-label">WORKING PRINCIPLE</span><span class="principle-icon">🧠</span></div>
+            <h3 id="principleTitle">Brute Force</h3>
+            <p id="principleSummary"></p>
+            <ol id="principleSteps" class="principle-steps"></ol>
+            <div class="principle-tip" id="principleTip"></div>
+          </article>
+          <article class="principle-card code-side-card">
+            <div class="principle-card-head"><span class="step-label">PYTHON CODE</span><button id="principleCopy" class="copy-btn">Copy code</button></div>
+            <pre class="principle-code"><code id="principleCode"></code></pre>
+          </article>
+        </div>
+      </section>
+      <section id="playground" class="section playground">
+        <div class="section-heading"><div><span class="eyebrow">03 · HANDS-ON</span><h2>Interactive shopping demo</h2></div><p>Edit the items or budget and run a strategy.</p></div>
+        <div class="demo-layout">
+          <div class="demo-left">
+            <div class="panel"><div class="panel-title"><h3>Cart settings</h3><span class="tiny-label">CUSTOMIZE</span></div><label class="budget-label" for="budget">Budget limit <span>₹</span></label><input id="budget" type="number" min="1" value="4500"/><div class="items-head"><span>Products</span><span>Price / Value</span></div><div id="items"></div><button id="addItem" class="outline-btn">＋ Add product</button></div>
+            <div class="panel run-panel"><h3>Choose a strategy</h3><div class="algo-select"><button data-algo="brute" class="algo-button selected">Brute Force</button><button data-algo="greedy" class="algo-button">Greedy</button><button data-algo="dp" class="algo-button">Dynamic Prog.</button><button data-algo="backtracking" class="algo-button">Backtracking</button></div><button id="runBtn" class="run-btn">Run algorithm <span>→</span></button><button id="compareBtn" class="compare-btn">Compare all strategies</button></div>
+          </div>
+          <div class="demo-right">
+            <div class="results-panel"><div class="result-heading"><div><span class="tiny-label">RESULT</span><h3 id="resultTitle">Ready to run</h3></div><span id="resultStatus" class="result-status">Waiting</span></div><div class="metrics"><div><small>Total price</small><strong id="totalPrice">₹0</strong></div><div><small>Total value</small><strong id="totalValue">0</strong></div><div><small>Items selected</small><strong id="selectedCount">0</strong></div></div><div class="budget-progress"><div class="progress-track"><span id="progress"></span></div><div class="progress-labels"><span id="usedText">₹0 used</span><span id="limitText">₹4,500 limit</span></div></div><div class="selected-list"><h4>Selected products</h4><div id="selectedItems" class="selected-items"><div class="empty-state">Run an algorithm to see its chosen products here.</div></div></div></div>
+            <div class="comparison-panel"><div class="panel-title"><h3>Strategy comparison</h3><span class="tiny-label">VALUE SCORES</span></div><div id="comparison" class="comparison"><div class="empty-state">Click “Compare all strategies” to see results side by side.</div></div></div>
+          </div>
+        </div>
+        <div class="step-panel"><div class="panel-title"><h3>How did it decide?</h3><span class="tiny-label">DECISION TRACE</span></div><div id="trace" class="trace"><div class="empty-state">A simple explanation of the run will appear here.</div></div></div>
+      </section>
+      <section id="python" class="section code-section">
+        <div class="section-heading"><div><span class="eyebrow">04 · IMPLEMENTATION</span><h2>Python implementation</h2></div><p>Use the code in a Python file or notebook.</p></div>
+        <div class="code-panel"><div class="code-top"><div class="code-tabs"><button class="code-tab active" data-code="dp">Dynamic Programming</button><button class="code-tab" data-code="greedy">Greedy</button><button class="code-tab" data-code="brute">Brute Force</button><button class="code-tab" data-code="backtracking">Backtracking</button></div><button id="copyCode" class="copy-btn">Copy code</button></div><pre><code id="codeContent"></code></pre></div>
+        <div class="code-explainer"><div class="icon-box purple">💡</div><div><strong>How to run it</strong><p>Download the project, open a terminal in its folder, and run <code>python knapsack_demo.py</code>. It prints the selected products and totals for all four approaches.</p></div></div>
+      </section>
+      <footer>SmartCart Algorithm Lab <span>Made for learning DAA · 0/1 Knapsack</span></footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

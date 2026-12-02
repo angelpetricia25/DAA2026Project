@@ -1,177 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Intelligent Study Planner — compare four algorithms for choosing study tasks within a limited time budget.">
-  <title>Intelligent Study Planner | Algorithm Explorer</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive explorer comparing four algorithms for the 0/1 Knapsack Problem.">
+  <title>Algorithm Explorer | Knapsack Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#overview"><span class="brand-mark">S</span><span>StudyPlan<small>ALGORITHM EXPLORER</small></span></a>
-  <nav id="topNav"><a href="#overview">Overview</a><a href="#planner">Study Planner</a><a href="#comparison">Comparison</a><a href="#about">About</a></nav>
-  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
-</header>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">A</span><span>ALGO<span class="brand-light">LAB</span></span></a>
+    <div class="top-meta"><span class="live-dot"></span> INTERACTIVE DAA PROJECT <span class="top-divider">/</span> 0/1 KNAPSACK</div>
+    <a class="github-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </header>
 
-<main>
-  <section class="hero" id="overview">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="pulse"></span> PLAN • COMPARE • LEARN</div>
-      <h1>Study smarter.<br><em>Make every hour count.</em></h1>
-      <p>An interactive learning tool that helps students choose valuable study tasks within a limited number of available hours. Compare four algorithmic approaches to the same problem.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#planner">Build a study plan <span>→</span></a>
-        <a class="btn secondary" href="#comparison">Explore algorithms</a>
-      </div>
-      <div class="hero-stats">
-        <div><b>4</b><span>Algorithms compared</span></div>
-        <div><b>0/1</b><span>Task selection model</span></div>
-        <div><b>100%</b><span>Interactive results</span></div>
-      </div>
-    </div>
-    <div class="hero-art" aria-label="Study planning illustration">
-      <div class="art-card">
-        <div class="art-card-top"><span>WEEKLY STUDY GOAL</span><span class="live-dot">● ACTIVE</span></div>
-        <div class="art-number">08<span> / 10 hrs</span></div>
-        <div class="progress"><i></i></div>
-        <div class="art-task"><span class="task-check">✓</span><span>Data Structures</span><b>2 hrs</b></div>
-        <div class="art-task"><span class="task-check">✓</span><span>Mathematics</span><b>3 hrs</b></div>
-        <div class="art-task muted-task"><span class="task-empty"></span><span>Database Systems</span><b>3 hrs</b></div>
-        <div class="art-foot">INPUT <span>→</span> ALGORITHM <span>→</span> STUDY PLAN</div>
-      </div>
-      <div class="float-chip chip-one">✦ Priority score</div>
-      <div class="float-chip chip-two">◷ Time budget</div>
-    </div>
-  </section>
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span>01</span> &nbsp; THE OPTIMIZATION CHALLENGE</div>
+      <h1>Pack smarter.<br><span>Compare algorithms.</span></h1>
+      <p class="hero-copy">Four classic algorithmic strategies. One real-world problem. Explore how different approaches make decisions—and why their results can differ.</p>
+      <div class="hero-tags"><span>DESIGN & ANALYSIS OF ALGORITHMS</span><span>•</span><span>0/1 KNAPSACK</span><span>•</span><span>4 APPROACHES</span></div>
+    </section>
 
-  <section class="intro section">
-    <div><div class="kicker">ABOUT THIS PROJECT</div><h2>Turn limited study time into a smarter plan.</h2></div>
-    <p>Students often have more topics to study than available hours. The Intelligent Study Planner treats each topic as a task with a study duration and priority score. It selects a combination of tasks that gives the highest total priority without exceeding the available study time.</p>
-  </section>
+    <section class="intro-grid">
+      <article class="intro-card">
+        <div class="card-icon">▣</div><h2>The problem</h2>
+        <p>You have a bag with a fixed weight limit and a set of items. Each item has a weight and a value. Choose each item either once or not at all.</p>
+      </article>
+      <article class="intro-card">
+        <div class="card-icon">↗</div><h2>Why it matters</h2>
+        <p>Similar decisions appear in cargo loading, budget allocation, selecting projects, and choosing what to carry when resources are limited.</p>
+      </article>
+      <article class="intro-card">
+        <div class="card-icon">◎</div><h2>What we compute</h2>
+        <p>Find a set of items whose total weight stays within capacity while maximizing total value. Compare the result and cost of four methods.</p>
+      </article>
+    </section>
 
-  <section class="section planner-section" id="planner">
-    <div class="section-heading">
-      <div><div class="kicker">PART 01 · MAIN ASSIGNMENT</div><h2>Build your study plan</h2><p>Enter your available study time and the tasks you want to complete.</p></div>
-      <span class="section-number">01 / 03</span>
-    </div>
-    <div class="planner-grid">
-      <div class="panel form-panel">
-        <div class="panel-title"><span class="step-dot">1</span><div><b>Enter study details</b><small>Set your time budget and task priorities</small></div></div>
-        <label for="capacity">Available study time (hours)</label>
-        <input id="capacity" type="number" min="1" max="1000" step="1" value="8">
-        <label for="tasks">Study tasks (one task per line)</label>
-        <textarea id="tasks" rows="8" spellcheck="false">Mathematics, 3, 10
-Data Structures, 2, 9
-Python Programming, 2, 8
-Database Systems, 3, 7
-English, 1, 5</textarea>
-        <div class="format-note"><b>Format:</b> Task Name, Study Hours, Priority Score<br>Use whole positive numbers for hours and priority. Higher priority means greater importance.</div>
-        <div class="button-row">
-          <button class="btn primary full" id="optimizeBtn">Optimize study plan →</button>
-          <button class="btn subtle" id="exampleBtn">Load example</button>
-          <button class="btn subtle" id="resetBtn">Reset</button>
+    <section class="workspace">
+      <div class="section-heading"><div><div class="eyebrow"><span>02</span> &nbsp; DEFINE YOUR INPUT</div><h2>Set up your knapsack</h2></div><button id="sampleBtn" class="text-button">↻ Load sample data</button></div>
+      <div class="input-layout">
+        <div class="panel input-panel">
+          <label class="field-label" for="capacity">KNAPSACK CAPACITY <span class="unit">weight units</span></label>
+          <input id="capacity" type="number" min="1" max="2000" value="15">
+          <div class="items-heading"><span class="field-label">AVAILABLE ITEMS</span><span id="itemCount" class="count-pill">5 ITEMS</span></div>
+          <div class="items-table-wrap">
+            <table class="items-table"><thead><tr><th>ITEM</th><th>WEIGHT</th><th>VALUE</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table>
+          </div>
+          <div class="input-actions"><button id="addItemBtn" class="secondary-button">＋ Add item</button><button id="solveBtn" class="primary-button">Run all algorithms <span>→</span></button></div>
+          <p id="validation" class="validation" role="alert" aria-live="polite">Enter positive whole numbers. Each item can be selected at most once.</p>
         </div>
-        <p class="hint">This demo supports up to 12 tasks so that all possible combinations can be explored quickly. Each task is either selected completely or not selected.</p>
-        <div id="inputMessage" class="message" role="alert" aria-live="polite"></div>
+        <aside class="panel insight-panel">
+          <div class="mini-label">YOUR RESOURCE LIMIT</div><div class="capacity-display"><strong id="capacityPreview">15</strong><span>units</span></div>
+          <div class="meter-track"><div id="capacityMeter" class="meter-fill"></div></div>
+          <div class="insight-row"><span>Items available</span><strong id="previewCount">5</strong></div>
+          <div class="insight-row"><span>Maximum item count</span><strong>12</strong></div>
+          <div class="insight-note"><span>ⓘ</span><p>For a fair comparison, every algorithm receives exactly the same input data.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="results-section" id="results">
+      <div class="section-heading"><div><div class="eyebrow"><span>03</span> &nbsp; ALGORITHM PLAYGROUND</div><h2>Explore the approaches</h2></div><span class="result-status" id="resultStatus">READY TO RUN</span></div>
+      <div class="algorithm-tabs" role="tablist" aria-label="Algorithm approaches">
+        <button class="algorithm-tab active" data-algo="brute" role="tab" aria-selected="true"><span class="tab-number">01</span><span>Brute force</span><small>Exhaustive search</small></button>
+        <button class="algorithm-tab" data-algo="greedy" role="tab" aria-selected="false"><span class="tab-number">02</span><span>Greedy</span><small>Local best choice</small></button>
+        <button class="algorithm-tab" data-algo="dp" role="tab" aria-selected="false"><span class="tab-number">03</span><span>Dynamic programming</span><small>Build optimal subproblems</small></button>
+        <button class="algorithm-tab" data-algo="backtrack" role="tab" aria-selected="false"><span class="tab-number">04</span><span>Backtracking</span><small>Explore and prune</small></button>
       </div>
       <div class="panel result-panel">
-        <div class="panel-title"><span class="step-dot">2</span><div><b>Optimization overview</b><small>Your best study-task selection</small></div></div>
-        <div id="summaryEmpty" class="empty-state"><div class="empty-icon">✦</div><b>Your study plan will appear here</b><span>Enter your tasks and select “Optimize study plan”.</span></div>
-        <div id="summary" class="summary hidden">
-          <div class="metric-grid">
-            <div class="metric"><span>MAXIMUM PRIORITY</span><b id="bestValue">—</b></div>
-            <div class="metric"><span>STUDY HOURS USED</span><b id="usedHours">—</b></div>
-            <div class="metric"><span>AVAILABLE HOURS</span><b id="totalHours">—</b></div>
-            <div class="metric"><span>TASKS SELECTED</span><b id="selectedCount">—</b></div>
-          </div>
-          <h3>Recommended task selection</h3>
-          <div id="selectedTasks" class="selected-list"></div>
-          <div class="remaining"><span>Time remaining</span><b id="remainingHours">—</b></div>
+        <div class="result-top">
+          <div><div class="mini-label" id="algorithmKicker">APPROACH 01 / EXHAUSTIVE SEARCH</div><h3 id="algorithmTitle">Brute force</h3><p id="algorithmSubtitle">Try every possible subset and keep the best valid one.</p></div>
+          <div class="result-value"><span>MAXIMUM VALUE FOUND</span><strong id="bestValue">—</strong></div>
         </div>
+        <div class="stats-grid">
+          <div class="stat"><span>SELECTED WEIGHT</span><strong id="totalWeight">—</strong></div>
+          <div class="stat"><span>ITEMS SELECTED</span><strong id="selectedCount">—</strong></div>
+          <div class="stat"><span>TIME COMPLEXITY</span><strong id="timeComplexity">O(2ⁿ)</strong></div>
+          <div class="stat"><span>SPACE COMPLEXITY</span><strong id="spaceComplexity">O(n)</strong></div>
+        </div>
+        <div class="result-content">
+          <div class="selected-block"><div class="subheading">SELECTED ITEMS <span id="selectedLabel">—</span></div><div id="selectedItems" class="selected-items"><span class="muted">Run the algorithms to see the result.</span></div></div>
+          <div class="explanation-block"><div class="subheading">HOW IT WORKS</div><ol id="stepsList" class="steps-list"><li>Enter your capacity and items.</li><li>Choose “Run all algorithms”.</li><li>Switch tabs to compare approaches.</li></ol></div>
+        </div>
+        <div class="note-strip" id="algorithmNote">The optimal value is the highest total value among all valid combinations.</div>
       </div>
-    </div>
-
-    <div class="subheading">
-      <div><div class="kicker">ALL POSSIBLE SELECTIONS</div><h3>Explore every task combination</h3><p>Each row shows the selected tasks, total study time, total priority and whether the selection fits the time budget.</p></div>
-      <div class="combination-counts" id="combinationCounts"><span>Combinations <b>—</b></span><span>Valid <b>—</b></span><span>Over limit <b>—</b></span></div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>No.</th><th>Selected study tasks</th><th>Study hours</th><th>Priority score</th><th>Status</th></tr></thead>
-        <tbody id="combinationRows"><tr><td colspan="5" class="table-empty">Run the optimizer to view all combinations.</td></tr></tbody>
-      </table>
-    </div>
-    <p class="table-foot" id="tableFoot">The table displays all combinations for the current input. A maximum of 12 tasks is allowed.</p>
-  </section>
-
-  <section class="section algorithms-section" id="algorithms">
-    <div class="section-heading">
-      <div><div class="kicker">PART 02 · ALGORITHM EXPLORER</div><h2>Four ways to build a study plan</h2><p>Choose an algorithm to see how it solves the same task-selection problem.</p></div>
-      <span class="section-number">02 / 03</span>
-    </div>
-    <div class="tabs" id="algorithmTabs">
-      <button class="tab active" data-alg="brute">Brute Force</button>
-      <button class="tab" data-alg="greedy">Greedy</button>
-      <button class="tab" data-alg="dp">Dynamic Programming</button>
-      <button class="tab" data-alg="backtracking">Backtracking</button>
-    </div>
-    <div class="panel algorithm-panel">
-      <div class="algorithm-heading">
-        <div><span class="algorithm-tag" id="algorithmTag">EXHAUSTIVE SEARCH</span><h3 id="algorithmName">Brute Force Algorithm</h3><p id="algorithmDescription">Brute Force checks every possible selection of study tasks, ignores selections that exceed the available hours, and keeps the valid selection with the highest priority score.</p></div>
-        <div class="algorithm-result"><span>BEST PRIORITY SCORE</span><b id="algorithmValue">—</b><small id="algorithmWeight">Run the optimizer to calculate</small></div>
+      <div class="comparison panel">
+        <div class="comparison-head"><div><div class="mini-label">SIDE-BY-SIDE SUMMARY</div><h3>One input, four outcomes</h3></div><span class="comparison-caption">Results update when you run the algorithms</span></div>
+        <div class="comparison-grid" id="comparisonGrid"><div class="comparison-empty">Your comparison will appear here.</div></div>
       </div>
-      <div class="algorithm-stats">
-        <div><span>TIME COMPLEXITY</span><b id="algorithmTime">O(n × 2ⁿ)</b></div>
-        <div><span>SPACE COMPLEXITY</span><b id="algorithmSpace">O(n)</b></div>
-        <div><span>OPERATIONS / STATES</span><b id="algorithmOps">—</b></div>
-        <div><span>ALWAYS OPTIMAL?</span><b id="algorithmOptimal">Yes</b></div>
-      </div>
-      <div class="detail-grid">
-        <div><h4>How this algorithm works</h4><ol id="algorithmSteps"><li>Enter study tasks and available hours.</li><li>Run the optimizer to see the calculation trace.</li></ol></div>
-        <div><h4>Selected study tasks</h4><div id="algorithmSelected" class="selected-list compact"><span class="muted">Your result will appear here.</span></div></div>
-      </div>
-      <div class="trace-area"><div class="trace-title"><h4>Calculation trace</h4><span id="traceCount">Waiting for input</span></div><ol id="algorithmTrace"><li>Run the optimizer to view the algorithm's execution steps.</li></ol></div>
-    </div>
-  </section>
-
-  <section class="section comparison-section" id="comparison">
-    <div class="section-heading">
-      <div><div class="kicker">PART 03 · PERFORMANCE ANALYSIS</div><h2>Compare algorithm results</h2><p>Compare the selected tasks, total hours, priority score and work performed by each approach.</p></div>
-      <span class="section-number">03 / 03</span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Algorithm</th><th>Selected tasks</th><th>Hours used</th><th>Priority score</th><th>Operations / states</th></tr></thead>
-        <tbody id="comparisonRows"><tr><td colspan="5" class="table-empty">Run the optimizer to compare all four algorithms.</td></tr></tbody>
-      </table>
-    </div>
-    <div class="subheading complexity-heading"><div><div class="kicker">COMPLEXITY COMPARISON</div><h3>How does the work grow?</h3><p>n = number of study tasks. W = available study hours (whole-number capacity).</p></div></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Algorithm</th><th>Time complexity</th><th>Space complexity</th><th>Always optimal?</th></tr></thead>
-        <tbody>
-          <tr><td><b>Brute Force</b></td><td><code>O(n × 2ⁿ)</code></td><td><code>O(n)</code></td><td><span class="yes">Yes</span></td></tr>
-          <tr><td><b>Greedy</b></td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td><span class="no">No</span></td></tr>
-          <tr><td><b>Dynamic Programming</b></td><td><code>O(n × W)</code></td><td><code>O(n × W)</code></td><td><span class="yes">Yes</span></td></tr>
-          <tr><td><b>Backtracking</b></td><td><code>O(2ⁿ)</code> worst case</td><td><code>O(n)</code></td><td><span class="yes">Yes</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note"><b>Important:</b> Greedy sorts tasks by priority per study hour, so it is fast but may miss the best overall combination. Backtracking uses a valid upper-bound check to prune branches; its worst-case search is still exponential. Dynamic Programming uses integer-hour capacity.</p>
-  </section>
-
-  <section class="section about-section" id="about">
-    <div class="about-card">
-      <div><div class="kicker">WHAT YOU WILL LEARN</div><h2>Understand the logic behind the plan.</h2>
-        <ul><li>How the 0/1 task-selection problem works.</li><li>How to generate every possible task combination.</li><li>How Greedy makes local choices using a ratio.</li><li>How Dynamic Programming reuses smaller results.</li><li>How Backtracking explores and prunes choices.</li><li>How time and space complexity help compare algorithms.</li></ul>
-      </div>
-      <div class="about-icon">✦<span>LEARN<br>BY DOING</span></div>
-    </div>
-  </section>
-</main>
-
-<footer><a class="brand" href="#overview"><span class="brand-mark">S</span><span>StudyPlan<small>ALGORITHM EXPLORER</small></span></a><span>Built for learning and algorithm exploration.</span><a href="#overview">Back to top ↑</a></footer>
-<script src="script.js"></script>
+    </section>
+  </main>
+  <footer><div class="brand"><span class="brand-mark">A</span><span>ALGO<span class="brand-light">LAB</span></span></div><p>Built for learning · Design & Analysis of Algorithms</p><span class="footer-code">KNAPSACK / 0-1 / 2026</span></footer>
+  <script src="app.js"></script>
 </body>
 </html>

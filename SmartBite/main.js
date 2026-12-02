@@ -880,81 +880,114 @@ function divideConquer(matrix) {
 
     let steps = [];
 
+    // Calculate distance between consecutive customers
     function openPathDistance(route) {
 
         let total = 0;
 
         for (let i = 0; i < route.length - 1; i++) {
-
             total += matrix[route[i]][route[i + 1]];
-
         }
 
         return total;
-
     }
 
+    // Divide and combine customer groups
     function divide(arr) {
 
         if (arr.length <= 1) {
-
             return [...arr];
-
         }
 
         const middle = Math.floor(arr.length / 2);
 
+        // Divide into two smaller groups
         const left = divide(arr.slice(0, middle));
 
         const right = divide(arr.slice(middle));
 
+        // Generate possible combinations
+        // Consider both group orders and their reversals
+
+        const leftForward = [...left];
+        const leftReverse = [...left].reverse();
+
+        const rightForward = [...right];
+        const rightReverse = [...right].reverse();
+
         const candidates = [
 
-            [...left, ...right],
+            [...leftForward, ...rightForward],
+            [...leftForward, ...rightReverse],
+            [...leftReverse, ...rightForward],
+            [...leftReverse, ...rightReverse],
 
-            [...left, ...right.slice().reverse()],
-
-            [...left.slice().reverse(), ...right],
-
-            [...left.slice().reverse(), ...right.slice().reverse()]
+            [...rightForward, ...leftForward],
+            [...rightForward, ...leftReverse],
+            [...rightReverse, ...leftForward],
+            [...rightReverse, ...leftReverse]
 
         ];
 
-        let bestRoute = candidates[0];
+        // Remove duplicate combinations
+        const uniqueCandidates = [
+            ...new Map(
+                candidates.map(candidate => [
+                    candidate.join(","),
+                    candidate
+                ])
+            ).values()
+        ];
+
+        let bestRoute = uniqueCandidates[0];
 
         let bestCost = Infinity;
 
-        candidates.forEach((candidate, index) => {
+        let candidateResults = [];
+
+        // Evaluate each unique combination
+        uniqueCandidates.forEach(candidate => {
 
             const cost = openPathDistance(candidate);
+
+            candidateResults.push({
+
+                route: [...candidate],
+
+                distance: cost,
+
+                calculation:
+                    candidate.join(" → ") +
+                    " | Internal distance = " +
+                    cost.toFixed(2) + " KM",
+
+                status: "Combination Evaluated"
+
+            });
 
             if (cost < bestCost) {
 
                 bestCost = cost;
 
-                bestRoute = candidate;
+                bestRoute = [...candidate];
 
             }
 
-            if (steps.length < 100) {
+        });
 
-                steps.push({
+        // Identify the best combination
+        const bestIndex = candidateResults.findIndex(
+            result =>
+                result.route.join(",") === bestRoute.join(",")
+        );
 
-                    route: [0, ...candidate],
+        candidateResults.forEach((result, index) => {
 
-                    distance: cost,
-
-                    calculation:
-                        "Combination " +
-                        (index + 1) +
-                        " | Internal route distance = " +
-                        cost.toFixed(2) + " KM",
-
-                    status: "Combination Evaluated"
-
-                });
-
+            if (index === bestIndex) {
+                result.status = "Best Combination Selected";
             }
+
+            steps.push(result);
 
         });
 
@@ -962,12 +995,22 @@ function divideConquer(matrix) {
 
     }
 
+    // Apply divide and conquer
     const customerRoute = divide(customers);
 
+    // Add restaurant at the beginning and end
     const route = [0, ...customerRoute, 0];
 
-    const distance = calculateRouteDistance(route, matrix);
+    // Calculate complete delivery distance
+    let distance = 0;
 
+    for (let i = 0; i < route.length - 1; i++) {
+
+        distance += matrix[route[i]][route[i + 1]];
+
+    }
+
+    // Add final result
     steps.push({
 
         route: [...route],
@@ -975,7 +1018,7 @@ function divideConquer(matrix) {
         distance: distance,
 
         calculation:
-            "Final route distance including return to restaurant = " +
+            "Complete route including restaurant start and return = " +
             distance.toFixed(2) + " KM",
 
         status: "Final Route Selected"
@@ -1001,7 +1044,6 @@ function divideConquer(matrix) {
     };
 
 }
-
 
 // ======================================================
 // ALGORITHM EXPLANATIONS

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algorithm Explorer | Knapsack Solver</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">A</span> Algorithm Explorer</a>
+    <span class="top-label">DAA MINI PROJECT · B.TEJA NAIK &amp; M.HEMANTH</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">LEARN • COMPARE • OPTIMIZE</p>
+        <h1>Find the best way<br><span>to pack your bag.</span></h1>
+        <p class="hero-text">Explore how four algorithmic approaches solve the 0/1 Knapsack Problem. Change the items and capacity, run each algorithm, and compare the results.</p>
+        <a class="primary-link" href="#solver">Start exploring <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a backpack and packed items">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="floating-card card-one">⚖️ <b>Weight limit</b><small>Stay within capacity</small></div>
+        <div class="floating-card card-two">💎 <b>Maximum value</b><small>Choose wisely</small></div>
+        <div class="backpack"><div class="bag-handle"></div><div class="bag-pocket"></div><div class="bag-strap"></div></div>
+        <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+      </div>
+    </section>
+
+    <section class="intro-grid">
+      <article class="info-card">
+        <span class="info-icon">🎒</span>
+        <h2>What is the problem?</h2>
+        <p>You have a bag with a fixed weight capacity and several items. Every item has a weight and a value. Choose items to get the highest total value without exceeding the bag's capacity.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon">🌍</span>
+        <h2>Why does it matter?</h2>
+        <p>The same type of decision appears in travel packing, cargo loading, budgeting, storage management, and allocating limited resources.</p>
+      </article>
+      <article class="info-card">
+        <span class="info-icon">🧠</span>
+        <h2>What will we compute?</h2>
+        <p>For the same input, each algorithm reports the selected items, total weight, total value, execution time, and its time complexity.</p>
+      </article>
+    </section>
+
+    <section class="team-section" id="team">
+      <div class="section-heading"><div><p class="eyebrow">PROJECT TEAM</p><h2>Developed by</h2></div><p>DAA Mini Project – Knapsack Problem Solver</p></div>
+      <div class="team-grid">
+        <article class="team-card"><span class="avatar">BT</span><div><h3>B. Teja Naik</h3><p>PRN: <code>250200211</code></p></div></article>
+        <article class="team-card"><span class="avatar">MH</span><div><h3>M. Hemanth</h3><p>PRN: <code>250200208</code></p></div></article>
+      </div>
+    </section>
+
+    <section class="solver-section" id="solver">
+      <div class="section-heading">
+        <div><p class="eyebrow">INTERACTIVE WORKSPACE</p><h2>Knapsack solver</h2></div>
+        <p>Enter your own items or try the sample data.</p>
+      </div>
+
+      <div class="workspace">
+        <section class="input-panel panel">
+          <div class="panel-heading"><div><span class="step-number">01</span><h3>Set your inputs</h3></div><button class="text-button" id="sampleBtn" type="button">Load sample</button></div>
+          <label class="field-label" for="capacity">Bag capacity (weight units)</label>
+          <input id="capacity" type="number" min="1" max="10000" step="1" value="6">
+          <div class="items-heading"><span class="field-label">Your items</span><span class="muted" id="itemCount">4 items</span></div>
+          <div class="item-table-wrap">
+            <table class="item-table">
+              <thead><tr><th>Item name</th><th>Weight</th><th>Value</th><th></th></tr></thead>
+              <tbody id="itemsBody"></tbody>
+            </table>
+          </div>
+          <button class="add-button" id="addItemBtn" type="button">＋ Add another item</button>
+          <p class="hint">Use positive whole numbers for weight and value. Each item can be selected only once.</p>
+          <button class="run-button" id="runAllBtn" type="button">Run all four algorithms <span>→</span></button>
+          <p class="validation-message" id="validationMessage" role="alert"></p>
+        </section>
+
+        <section class="results-panel panel">
+          <div class="panel-heading"><div><span class="step-number">02</span><h3>Explore approaches</h3></div><span class="live-pill"><i></i> Interactive</span></div>
+          <div class="tabs" role="tablist" aria-label="Algorithm approaches">
+            <button class="tab active" data-algorithm="brute" role="tab" aria-selected="true">Brute Force</button>
+            <button class="tab" data-algorithm="greedy" role="tab" aria-selected="false">Greedy</button>
+            <button class="tab" data-algorithm="dp" role="tab" aria-selected="false">Dynamic Programming</button>
+            <button class="tab" data-algorithm="backtracking" role="tab" aria-selected="false">Backtracking</button>
+          </div>
+          <div id="algorithmContent" class="algorithm-content">
+            <div class="empty-state"><div class="empty-icon">↗</div><h3>Ready to explore?</h3><p>Click “Run all four algorithms” to calculate results for your input.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="comparison-section">
+      <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Compare the four techniques</h2></div></div>
+      <div class="comparison-table-wrap">
+        <table class="comparison-table">
+          <thead><tr><th>Approach</th><th>Main idea</th><th>Time complexity</th><th>Guarantees optimal?</th></tr></thead>
+          <tbody>
+            <tr><td>Brute Force</td><td>Checks every possible subset</td><td><code>O(2ⁿ)</code></td><td><span class="yes">Yes</span></td></tr>
+            <tr><td>Greedy</td><td>Chooses the best value/weight ratio first</td><td><code>O(n log n)</code></td><td><span class="no">No</span></td></tr>
+            <tr><td>Dynamic Programming</td><td>Stores solutions to smaller subproblems</td><td><code>O(nW)</code></td><td><span class="yes">Yes</span></td></tr>
+            <tr><td>Backtracking</td><td>Explores include/exclude choices with pruning</td><td><code>O(2ⁿ)</code> worst case</td><td><span class="yes">Yes</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">n = number of items; W = bag capacity. Complexity describes algorithm growth, not a guaranteed measured runtime.</p>
+    </section>
+
+    <footer><span>Algorithm Explorer</span><span>B. Teja Naik (PRN: 250200211) &amp; M. Hemanth (PRN: 250200208)</span></footer>
+  </main>
+  <script src="js/brute-force.js"></script>
+  <script src="js/greedy.js"></script>
+  <script src="js/dynamic-programming.js"></script>
+  <script src="js/backtracking.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

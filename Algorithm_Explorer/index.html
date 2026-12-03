@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Algorithm Explorer</h1>
+        <p>Explore and Compare Searching Algorithms</p>
+    </header>
+
+    <main>
+
+        <section class="intro">
+            <h2>Find It Faster!</h2>
+            <p>
+                Searching is an important operation in real life.
+                Online shopping websites use searching to find products.
+                This application compares four searching algorithms.
+            </p>
+        </section>
+
+        <section class="search-box">
+
+            <h2>Enter Your Data</h2>
+
+            <label>Enter numbers (comma separated)</label>
+            <input
+                type="text"
+                id="numbers"
+                placeholder="10,20,30,40,50,60,70"
+            >
+
+            <label>Enter target number</label>
+            <input
+                type="number"
+                id="target"
+                placeholder="40"
+            >
+
+            <button onclick="startSearch()">
+                Explore Algorithms
+            </button>
+
+            <p id="message"></p>
+
+        </section>
+
+        <section class="results">
+
+            <h2>Choose an Algorithm</h2>
+
+            <div class="algorithm-buttons">
+                <button onclick="showResult('linear')">
+                    Linear Search
+                </button>
+
+                <button onclick="showResult('binary')">
+                    Binary Search
+                </button>
+
+                <button onclick="showResult('jump')">
+                    Jump Search
+                </button>
+
+                <button onclick="showResult('interpolation')">
+                    Interpolation Search
+                </button>
+                <button onclick="compareAlgorithms()">
+    Compare All Algorithms
+</button>
+            </div>
+
+            <div id="output">
+                <div class="chart-container">
+    <h2>Algorithm Performance Comparison</h2>
+    <p>Compare how the algorithms grow as input size increases.</p>
+    <canvas id="performanceChart"></canvas>
+</div>
+                <h3>Algorithm Results</h3>
+                <p>Enter your numbers and target to begin.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Algorithm Explorer | 2026</p>
+    </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

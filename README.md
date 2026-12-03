@@ -51,9 +51,9 @@ The application compares the four approaches based on their scheduling results a
 
 ## 👩‍💻 Author
 
-- **Name:** S. Dilip Reddy
-- **Section:** 6
-- **PRN Number:** 250200117
+- **Name:** Arkadu mokshitha
+- **Section:** 7
+- **PRN Number:** 250200313
 
 ## 📄 License
 This project is created for educational purposes.

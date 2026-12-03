@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block body %}
+<div class="eyebrow">Step 2</div><h1>Algorithm Lab: working model</h1><p class="mu">Pick an algorithm and step through its decisions. The 3D site lights up the devices being considered and the battery fills with the energy they use.</p>
+<div id="tabs"></div>
+<div class="grid g2"><div class="stage" id="stage"></div>
+<div><div class="card"><div class="tag" id="tag"></div><h3 id="ttl"></h3><div class="narr" id="narr">Loading…</div>
+<p><button class="pri" onclick="play()">▶ Play</button> <button onclick="pause()">⏸ Pause</button> <button onclick="back()">◀ Back</button> <button onclick="fwd()">Step ▶</button> <button onclick="reset()">Reset</button></p>
+<label class="mu">Speed</label><input type="range" id="spd" min="1" max="100" value="45"><div class="mu" id="prog" style="margin-top:6px"></div></div>
+<div class="grid g3"><div class="stat"><b id="mE">0</b><span>Energy (Wh)</span></div><div class="stat"><b id="mB">0</b><span>Benefit</span></div><div class="stat"><b id="mR">0</b><span>Remaining (Wh)</span></div></div>
+<div class="meter" style="margin-top:12px"><i id="mm"></i></div></div></div>
+<div class="card"><h3>Final result</h3><div id="final"></div><p class="mu" id="cx"></p><a class="btn" href="/dp">Open DP table page</a> <a class="btn" href="/code">Edit this algorithm</a></div>
+{% endblock %}{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="/static/js/scene.js"></script>
+<script>
+let R,A="brute_force",st=[],k=0,T=null,sc;const nm=i=>R.items[i].name;
+const sum=(a,f)=>a.reduce((s,i)=>s+R.items[i][f],0);
+function build(a){const r=R.results[a],it=R.items,cap=R.capacity;if(!r||r.skipped||r.error)return[];
+ if(a=="brute_force"){const o=r.trace.map(t=>({on:t.subset,txt:`Subset {${t.subset.map(nm).join(", ")||"none"}} needs ${t.energy} Wh (limit ${cap}) and gives benefit ${t.benefit}. It fits and beats the previous best, so it becomes the new best.`}));
+  o.push({on:r.selected,txt:`All ${r.combinations} subsets were checked (${r.operations} operations). The last new best is the optimal answer.`});return o}
+ if(a=="divide_conquer"){const o=r.trace.map(t=>{const d=it[t.item];return{on:t.chosen,txt:`Deciding ${d.name} (${d.energy} Wh) with ${t.remaining} Wh left. Branch 1: exclude it. Branch 2: include it${d.energy>t.remaining?" (impossible, not enough energy)":""}. Chosen so far: ${t.chosen.map(nm).join(", ")||"nothing"}.`}});
+  if(r.recursive_calls>150)o.push({on:r.selected,txt:`Showing the first 150 of ${r.recursive_calls} recursive calls.`});
+  o.push({on:r.selected,txt:`Recursion finished after ${r.recursive_calls} calls. Comparing include vs exclude at each level gives the optimum.`});return o}
+ if(a=="dynamic_programming"){const t=r.table,o=[{on:[],txt:`The table dp[i][w] was filled using ${r.operations} cells (see the DP Table page). Now we backtrack from dp[${it.length}][${cap}] = ${t[it.length][cap]} to find which devices were taken.`}];let w=cap,got=[];
+  for(let i=it.length;i>0;i--){if(t[i][w]!==t[i-1][w]){got=got.concat([i-1]);o.push({on:got.slice(),txt:`dp[${i}][${w}] = ${t[i][w]} differs from dp[${i-1}][${w}] = ${t[i-1][w]}, so ${nm(i-1)} was included. Capacity becomes ${w} − ${it[i-1].energy} = ${w-it[i-1].energy}.`});w-=it[i-1].energy}
+   else o.push({on:got.slice(),txt:`dp[${i}][${w}] equals dp[${i-1}][${w}], so ${nm(i-1)} was NOT needed.`})}
+  return o}
+ let used=0,got=[];return r.log.map(l=>{const d=it[l.item];if(l.taken){used+=d.energy;got.push(l.item)}
+  return{on:got.slice(),txt:`${d.name}: ratio ${d.benefit}/${d.energy} = ${l.ratio.toFixed(2)}. ${l.taken?`It fits (${used} of ${cap} Wh used), so it is taken.`:`It does not fit in the remaining ${cap-used} Wh, so it is skipped.`}`}})}
+function show(){const s=st[k];if(!s)return;const e=sum(s.on,"energy"),b=sum(s.on,"benefit");$("narr").textContent=s.txt;$("mE").textContent=e;$("mB").textContent=b;$("mR").textContent=R.capacity-e;
+ $("mm").style.width=(R.capacity?e/R.capacity*100:0)+"%";$("prog").textContent=`Step ${k+1} of ${st.length}`;sc.light(s.on);sc.fill(R.capacity?e/R.capacity:0)}
+function fwd(){if(k<st.length-1){k++;show()}else pause()}function back(){if(k>0){k--;show()}}
+function play(){pause();const t=()=>{if(k>=st.length-1){pause();return}fwd();T=setTimeout(t,Math.max(40,1500-$("spd").value*14))};t()}
+function pause(){clearTimeout(T);T=null}function reset(){pause();k=0;show()}
+function load(a){pause();A=a;k=0;st=build(a);const r=R.results[a];$("tabs").innerHTML=Object.keys(NAMES).map(x=>`<span class="chip ${x==a?"on":""}" onclick="load('${x}')">${NAMES[x]}</span>`).join("");
+ $("ttl").textContent=NAMES[a];$("tag").textContent=r.time_complexity||"";
+ if(r.skipped||r.error){$("narr").textContent=r.skipped||r.error;$("final").textContent="";return}
+ $("final").innerHTML=`<b>${r.selected.map(nm).join(", ")||"nothing"}</b><br>Energy ${r.energy}/${R.capacity} Wh · Benefit ${r.benefit} (optimum ${R.optimum}${r.benefit==R.optimum?" ✔":" ✖ not optimal"}) · ${r.time_ms.toFixed(3)} ms`;$("cx").textContent=`${r.explanation} Time ${r.time_complexity}, space ${r.space_complexity}.`;show()}
+(async()=>{try{R=await solve();sc=PS3D($("stage"),S().type,R.items.map(d=>d.name));load(A)}catch(e){$("narr").textContent="⚠ "+e.message}})();
+</script>{% endblock %}

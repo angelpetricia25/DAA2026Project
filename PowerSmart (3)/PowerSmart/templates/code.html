@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<div class="eyebrow">Code Studio</div><h1>Edit the algorithms</h1>
+<p class="mu">This is the code the whole site runs. Edit it, test it on your current scenario, then save it as the active version or as a named version. Your function must return a dict with <code>"selected"</code> (list of device indexes); it may also return <code>operations</code>, <code>time_ms</code>, <code>trace</code>. Only <code>time</code> and <code>math</code> can be imported. Runs locally in a separate process with an 8 s limit; this is not a hardened sandbox, so use it only on your own laptop.</p>
+<div id="tabs"></div>
+<div class="grid g2"><div class="card"><textarea class="ed" id="ed" spellcheck="false"></textarea>
+<p><button class="pri" onclick="runIt()">▶ Run on current scenario</button> <button onclick="saveIt(true)">Save as ACTIVE</button> <button onclick="saveIt(false)">Save as version</button> <button onclick="copyIt()">Copy</button> <button onclick="resetIt()">Reset to original</button></p><div id="msg"></div></div>
+<div><div class="card"><h3>Result</h3><div id="res" class="mu">Run your code to see output.</div></div><div class="card"><h3>Saved versions</h3><div id="vers" class="mu"></div></div></div></div>
+{% endblock %}{% block scripts %}<script>
+let A="brute_force";const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,j:await r.json()}));
+async function load(a){A=a;$("tabs").innerHTML=Object.keys(NAMES).map(x=>`<span class="chip ${x==a?"on":""}" onclick="load('${x}')">${NAMES[x]}</span>`).join("");$("ed").value=(await(await fetch("/api/code/"+a)).json()).code;$("msg").textContent="";vers()}
+async function vers(){const n=(await(await fetch("/api/versions/"+A)).json()).names;$("vers").innerHTML=n.length?n.map(x=>`<span class="chip" onclick="lv('${x}')">${x}</span>`).join(""):"None yet."}
+async function lv(x){$("ed").value=(await(await fetch(`/api/version/${A}/${x}`)).json()).code}
+$("ed").addEventListener("keydown",e=>{if(e.key=="Tab"){e.preventDefault();const t=e.target,p=t.selectionStart;t.value=t.value.slice(0,p)+"    "+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=p+4}});
+async function runIt(){const s=S(),{ok,j}=await post("/api/run",{algo:A,code:$("ed").value,capacity:s.cap,items:s.devs});
+ if(!ok||j.error){$("res").innerHTML=`<span class=err>⚠ ${j.error}</span>`;return}if(j.skipped){$("res").textContent=j.skipped;return}
+ $("res").innerHTML=`Selected: <b>${j.selected.map(i=>s.devs[i].name).join(", ")||"none"}</b><br>Energy ${j.energy}/${s.cap} Wh · Benefit ${j.benefit} · Remaining ${j.remaining}<br>Operations ${j.operations} · ${(+j.time_ms).toFixed(4)} ms<br>${j.benefit==j.reference_optimum?'<span class=ok>✔ Optimal</span>':`<span class=err>Not optimal (best possible ${j.reference_optimum})</span>`}`}
+async function saveIt(act){const label=act?"":prompt("Version name (letters, numbers, - _):","v2");if(!act&&!label)return;const{j}=await post("/api/save",{algo:A,code:$("ed").value,activate:act,label});$("msg").innerHTML=`<span class="${j.error?"err":"ok"}">${j.error||j.ok}</span>`;vers()}
+function copyIt(){navigator.clipboard.writeText($("ed").value)}
+async function resetIt(){if(!confirm("Restore the original code for this algorithm?"))return;const{j}=await post("/api/reset/"+A,{});$("ed").value=j.code;$("msg").innerHTML='<span class=ok>Original restored.</span>'}
+load(A);</script>{% endblock %}

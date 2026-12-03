@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<div class="eyebrow">Step 3</div><h1>Comparison dashboard</h1><p class="mu">All values come from running the active Python code on your current scenario.</p>
+<div class="card"><div class="scroll"><table id="t"></table></div><p id="v"></p></div>
+<div class="grid g2"><div class="card"><h3>Total benefit</h3><div id="b1"></div></div><div class="card"><h3>Energy used (Wh)</h3><div id="b2"></div></div>
+<div class="card"><h3>Execution time (ms)</h3><div id="b3"></div></div><div class="card"><h3>Operations</h3><div id="b4"></div></div></div>
+<div class="card"><h3>Complexity</h3><table><tr><th>Algorithm</th><th>Time</th><th>Space</th></tr><tbody id="cx"></tbody></table></div>
+{% endblock %}{% block scripts %}<script>
+function bars(id,f,fmt){const v=Object.keys(NAMES).map(a=>{const r=R.results[a];return r.skipped||r.error?0:f(r)}),m=Math.max(...v,1e-9);
+ $(id).innerHTML=Object.keys(NAMES).map((a,i)=>`<div>${NAMES[a]} <span class="mu">${fmt(v[i])}</span><div class="bar" data-w="${v[i]/m*100}"></div></div>`).join("");setTimeout(()=>document.querySelectorAll("#"+id+" .bar").forEach(b=>b.style.width=b.dataset.w+"%"),60)}
+let R;(async()=>{try{R=await solve();const o=R.optimum;
+ $("t").innerHTML="<tr><th>Algorithm</th><th>Benefit</th><th>Energy</th><th>Selected</th><th>Time (ms)</th><th>Operations</th></tr>"+Object.keys(NAMES).map(a=>{const r=R.results[a];if(r.skipped||r.error)return`<tr><td>${NAMES[a]}</td><td colspan=5>${r.skipped||r.error}</td></tr>`;
+  return`<tr class="${r.benefit==o?"best":""}"><td>${NAMES[a]}${r.benefit==o?" ★ optimal":""}</td><td>${r.benefit}</td><td>${r.energy}</td><td>${r.selected.map(i=>R.items[i].name).join(", ")||"none"}</td><td>${r.time_ms.toFixed(4)}</td><td>${r.operations}</td></tr>`}).join("");
+ const g=R.results.greedy;$("v").textContent=g.error?"":g.benefit<o?`Greedy reached ${g.benefit}, below the optimum ${o}: it is not guaranteed optimal for 0/1 knapsack.`:`Greedy happened to reach the optimum (${o}) on this input.`;
+ bars("b1",r=>r.benefit,x=>x);bars("b2",r=>r.energy,x=>x);bars("b3",r=>r.time_ms,x=>x.toFixed(4));bars("b4",r=>r.operations,x=>x);
+ $("cx").innerHTML=Object.keys(NAMES).map(a=>`<tr><td>${NAMES[a]}</td><td>${R.results[a].time_complexity||""}</td><td>${R.results[a].space_complexity||""}</td></tr>`).join("")}catch(e){$("v").textContent="⚠ "+e.message}})();
+</script>{% endblock %}

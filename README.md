@@ -73,14 +73,6 @@ node dijkstra.js
 
 You can also open "index.html" using Live Server if it is configured to display the project interface.
 
-📸 Screenshots
-
-Add screenshots of:
-
-- Project homepage
-- Algorithm execution
-- Sample output
-- JavaScript code execution
 
 📚 Learning Outcomes
 
@@ -95,7 +87,7 @@ Through this project, I gained knowledge about:
 
 👩‍💻 Author
 
-Gowthamin-29-oss
+Narayanavanam Gowthami -250200554 ,sai segu sreeja -250200570
 
 📝 Conclusion
 

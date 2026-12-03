@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Explore four algorithms for the 0/1 backpack problem and compare their results on your own items.">
+  <title>PackLab — Algorithm Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="PackLab home"><span class="brand-mark">P</span> packlab<span class="brand-dot">.</span></a>
+    <span class="header-note"><span class="status-dot"></span> INTERACTIVE ALGORITHM LAB</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> DESIGN THE PERFECT LOAD</p>
+        <h1 id="page-title">One problem.<br><span>Four ways to solve it.</span></h1>
+        <p class="hero-intro">Pack the most value into a limited space. See how different algorithms make the call — and what each one costs.</p>
+        <a class="text-link" href="#problem">Explore the problem <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="pack-cube"><span>01</span><i></i><b></b></div>
+        <div class="floating-tag tag-top">MAX VALUE <strong>?</strong></div>
+        <div class="floating-tag tag-bottom">CAPACITY <strong>LIMITED</strong></div>
+        <div class="art-caption">THE 0/1<br>BACKPACK PROBLEM</div>
+      </div>
+    </section>
+
+    <section class="problem-strip" id="problem" aria-label="About the problem">
+      <div class="strip-number">01 / THE CHALLENGE</div>
+      <div class="strip-copy">
+        <h2>Make every kilogram count.</h2>
+        <p>Everyday decisions — loading a delivery van, choosing supplies for a trip, or distributing a tight budget — ask us to pick the best combination from limited resources. The 0/1 backpack problem models this: each item is either taken whole or left behind.</p>
+      </div>
+      <div class="strip-goal"><span>WE COMPUTE</span><strong>The highest-value<br>valid packing</strong></div>
+    </section>
+
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / YOUR SCENARIO</p>
+          <h2 id="workspace-title">Set your constraints.</h2>
+        </div>
+        <p class="section-hint">Try the sample items, or make your own scenario.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">INPUT</span><h3 id="input-title">Backpack &amp; items</h3></div>
+            <span class="step-badge">A</span>
+          </div>
+          <label class="capacity-field" for="capacity">
+            <span>Backpack capacity</span>
+            <span class="input-with-unit"><input id="capacity" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric"><span>kg</span></span>
+          </label>
+          <div class="items-heading"><span>ITEMS</span><span>WEIGHT · VALUE</span></div>
+          <div id="items" class="items-list">
+            <div class="item-row">
+              <span class="item-index">01</span>
+              <label class="visually-hidden" for="item-name-1">Item 1 name</label><input id="item-name-1" class="item-name" placeholder="Item name" value="Laptop" maxlength="40">
+              <label class="visually-hidden" for="item-weight-1">Item 1 weight in kilograms</label><input id="item-weight-1" class="item-weight" type="number" placeholder="kg" value="3" min="1" max="1000" step="1" inputmode="numeric">
+              <span class="field-divider">/</span>
+              <label class="visually-hidden" for="item-value-1">Item 1 value</label><input id="item-value-1" class="item-value" type="number" placeholder="Value" value="9" min="1" max="100000" step="1" inputmode="numeric">
+              <button class="remove-button" type="button" aria-label="Remove Laptop">×</button>
+            </div>
+            <div class="item-row">
+              <span class="item-index">02</span>
+              <label class="visually-hidden" for="item-name-2">Item 2 name</label><input id="item-name-2" class="item-name" placeholder="Item name" value="Book" maxlength="40">
+              <label class="visually-hidden" for="item-weight-2">Item 2 weight in kilograms</label><input id="item-weight-2" class="item-weight" type="number" placeholder="kg" value="2" min="1" max="1000" step="1" inputmode="numeric">
+              <span class="field-divider">/</span>
+              <label class="visually-hidden" for="item-value-2">Item 2 value</label><input id="item-value-2" class="item-value" type="number" placeholder="Value" value="6" min="1" max="100000" step="1" inputmode="numeric">
+              <button class="remove-button" type="button" aria-label="Remove Book">×</button>
+            </div>
+            <div class="item-row">
+              <span class="item-index">03</span>
+              <label class="visually-hidden" for="item-name-3">Item 3 name</label><input id="item-name-3" class="item-name" placeholder="Item name" value="Headphones" maxlength="40">
+              <label class="visually-hidden" for="item-weight-3">Item 3 weight in kilograms</label><input id="item-weight-3" class="item-weight" type="number" placeholder="kg" value="1" min="1" max="1000" step="1" inputmode="numeric">
+              <span class="field-divider">/</span>
+              <label class="visually-hidden" for="item-value-3">Item 3 value</label><input id="item-value-3" class="item-value" type="number" placeholder="Value" value="5" min="1" max="100000" step="1" inputmode="numeric">
+              <button class="remove-button" type="button" aria-label="Remove Headphones">×</button>
+            </div>
+            <div class="item-row">
+              <span class="item-index">04</span>
+              <label class="visually-hidden" for="item-name-4">Item 4 name</label><input id="item-name-4" class="item-name" placeholder="Item name" value="Camera" maxlength="40">
+              <label class="visually-hidden" for="item-weight-4">Item 4 weight in kilograms</label><input id="item-weight-4" class="item-weight" type="number" placeholder="kg" value="4" min="1" max="1000" step="1" inputmode="numeric">
+              <span class="field-divider">/</span>
+              <label class="visually-hidden" for="item-value-4">Item 4 value</label><input id="item-value-4" class="item-value" type="number" placeholder="Value" value="10" min="1" max="100000" step="1" inputmode="numeric">
+              <button class="remove-button" type="button" aria-label="Remove Camera">×</button>
+            </div>
+            <div class="item-row">
+              <span class="item-index">05</span>
+              <label class="visually-hidden" for="item-name-5">Item 5 name</label><input id="item-name-5" class="item-name" placeholder="Item name" value="Bottle" maxlength="40">
+              <label class="visually-hidden" for="item-weight-5">Item 5 weight in kilograms</label><input id="item-weight-5" class="item-weight" type="number" placeholder="kg" value="2" min="1" max="1000" step="1" inputmode="numeric">
+              <span class="field-divider">/</span>
+              <label class="visually-hidden" for="item-value-5">Item 5 value</label><input id="item-value-5" class="item-value" type="number" placeholder="Value" value="4" min="1" max="100000" step="1" inputmode="numeric">
+              <button class="remove-button" type="button" aria-label="Remove Bottle">×</button>
+            </div>
+          </div>
+          <div class="input-actions">
+            <button id="add" class="add-button" type="button"><span aria-hidden="true">+</span> Add item</button>
+            <span class="limit-note">UP TO 20 ITEMS</span>
+          </div>
+          <p id="error" class="error-message" role="alert" aria-live="polite"></p>
+          <button id="solve" class="solve-button" type="button"><span>Compare algorithms</span><span aria-hidden="true">↗</span></button>
+          <p class="input-footnote">Weights and values must be positive whole numbers.</p>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">OUTPUT</span><h3 id="results-title">Algorithm results</h3></div>
+            <span class="step-badge">B</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Choose an algorithm">
+            <button class="tab-button active" id="tab-brute" type="button" role="tab" aria-selected="true" aria-controls="output" data-tab="brute">Brute force</button>
+            <button class="tab-button" id="tab-greedy" type="button" role="tab" aria-selected="false" aria-controls="output" data-tab="greedy" tabindex="-1">Greedy</button>
+            <button class="tab-button" id="tab-dp" type="button" role="tab" aria-selected="false" aria-controls="output" data-tab="dp" tabindex="-1">Dynamic programming</button>
+            <button class="tab-button" id="tab-backtrack" type="button" role="tab" aria-selected="false" aria-controls="output" data-tab="backtrack" tabindex="-1">Backtracking</button>
+          </div>
+          <div id="output" class="algorithm-output" role="tabpanel" aria-labelledby="tab-brute" tabindex="0" aria-live="polite">
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">↳</span><h4>Ready when you are.</h4><p>Set your backpack and items, then compare all four approaches.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="comparison" aria-labelledby="comparison-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 / THE TRADE-OFFS</p><h2 id="comparison-title">Different paths. Different costs.</h2></div>
+        <p class="section-hint">Complexity describes how work grows as input gets bigger.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">APPROACH</th><th scope="col">TIME COMPLEXITY</th><th scope="col">ALWAYS OPTIMAL?</th><th scope="col">BEST FOR</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="table-mark mark-orange">01</span> Brute force</th><td><code>O(n × 2ⁿ)</code></td><td><span class="yes">Yes</span></td><td>Small item lists; checks every combination</td></tr>
+            <tr><th scope="row"><span class="table-mark mark-blue">02</span> Greedy</th><td><code>O(n log n)</code></td><td><span class="no">No</span></td><td>Fast estimates; chooses by value per kg</td></tr>
+            <tr><th scope="row"><span class="table-mark mark-green">03</span> Dynamic programming</th><td><code>O(n × W)</code></td><td><span class="yes">Yes</span></td><td>Exact answer when capacity is manageable</td></tr>
+            <tr><th scope="row"><span class="table-mark mark-violet">04</span> Backtracking</th><td><code>O(2ⁿ)</code> worst case</td><td><span class="yes">Yes</span></td><td>Exact search; skips overweight branches</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><span>n</span> = number of items &nbsp;·&nbsp; <span>W</span> = backpack capacity in whole kg. Dynamic programming uses <code>O(n × W)</code> space as well.</p>
+    </section>
+
+    <section class="takeaway" aria-label="Key insight">
+      <span class="takeaway-mark" aria-hidden="true">“</span>
+      <p>There isn't one best algorithm for every situation.<br><strong>Choose your trade-off: speed, simplicity, or certainty.</strong></p>
+      <span class="takeaway-aside">THAT'S THE<br>ALGORITHM DESIGN CHALLENGE.</span>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">P</span> packlab<span class="brand-dot">.</span></a><span>Built to make algorithm design tangible.</span><span>0/1 BACKPACK · DAA</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Exam Timetable Scheduler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Smart Exam Timetable Scheduler</h1>
+    <p>Algorithm Explorer Web Application</p>
+    <p>Generate conflict-free examination schedules using four algorithms.</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>About Our Project</h2>
+        <p>
+            The Smart Exam Timetable Scheduler is a web application
+            that automatically prepares examination schedules.
+            It prevents students from having two examinations
+            at the same time.
+        </p>
+
+        <h3>Why is this project important?</h3>
+        <p>
+            Preparing examination timetables manually takes time
+            and may create scheduling conflicts. This application
+            makes the scheduling process easier and more organized.
+        </p>
+
+        <h3>What does the program calculate?</h3>
+        <p>
+            The program identifies subjects that share students,
+            assigns examinations to different time slots and
+            compares four algorithmic approaches.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Enter Examination Details</h2>
+
+        <label for="subjects">Subjects and Student IDs</label>
+
+        <textarea id="subjects">Mathematics: S1,S2,S3,S4
+Physics: S2,S3,S5
+Chemistry: S1,S4,S6
+Computer Science: S3,S5,S7
+English: S6,S7,S8
+Biology: S1,S5,S8</textarea>
+
+        <small>
+            Enter one subject per line.
+            Format: Subject Name: Student1,Student2
+        </small>
+
+        <label for="slots">Number of Available Exam Slots</label>
+        <input type="number" id="slots" min="1" max="12" value="4">
+
+        <button class="main-btn" onclick="prepareData()">
+            Generate Timetable
+        </button>
+
+        <div id="message"></div>
+    </div>
+
+    <div class="card hidden" id="algorithmSection">
+        <h2>Choose an Algorithm</h2>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showAlgorithm('brute',this)">
+                Brute Force
+            </button>
+
+            <button class="tab-btn" onclick="showAlgorithm('greedy',this)">
+                Greedy
+            </button>
+
+            <button class="tab-btn" onclick="showAlgorithm('divide',this)">
+                Divide and Conquer
+            </button>
+
+            <button class="tab-btn" onclick="showAlgorithm('dp',this)">
+                Dynamic Programming
+            </button>
+        </div>
+
+        <div id="algorithmResult"></div>
+    </div>
+
+</div>
+
+<footer>
+    <p>Smart Exam Timetable Scheduler</p>
+    <p>HTML | CSS | JavaScript</p>
+    <p>Algorithm Explorer Group Project</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

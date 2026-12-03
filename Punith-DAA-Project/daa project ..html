@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithm Explorer – Delivery Route Planner</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1c2030;--muted:#5d6479;--line:#dfe3ee;--accent:#3b5bdb;--accent-t:#fff;--ok:#1f8a4c;--bad:#c92a2a;--soft:#eef1ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1e2a;--text:#e8eaf3;--muted:#9aa2b8;--line:#2d3244;--accent:#7c93ff;--accent-t:#10131f;--ok:#4cc27f;--bad:#ff7b7b;--soft:#242a45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1e2a;--text:#e8eaf3;--muted:#9aa2b8;--line:#2d3244;--accent:#7c93ff;--accent-t:#10131f;--ok:#4cc27f;--bad:#ff7b7b;--soft:#242a45;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+.muted{color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid3 div{background:var(--soft);border-radius:10px;padding:12px}
+.grid3 b{display:block;margin-bottom:4px}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end}
+@media (max-width:560px){.row{grid-template-columns:1fr 1fr;}.row .nm{grid-column:1/-1}}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button.x{padding:9px 11px;color:var(--bad)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#err{display:none;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--bad);color:var(--bad);background:var(--card)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+ol{padding-left:20px;margin:.4em 0}
+.cx{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cx span{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:.92rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:360px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.82rem;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+
+.hero{padding:26px 24px;border-radius:20px;background:linear-gradient(130deg,#172554,#4f46e5 55%,#06b6d4);color:#fff;box-shadow:0 14px 35px #4f46e533;margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#ffffff12;right:-60px;top:-90px}
+.hero h1{font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.15;margin:8px 0}.hero h1 span{color:#a5f3fc}
+.hero p{color:#e0e7ff;margin:8px 0 14px}.hero-badge{display:inline-block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;background:#ffffff22;border:1px solid #ffffff44;border-radius:30px;padding:5px 10px}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px}.hero-pills span{background:#ffffff18;border:1px solid #ffffff30;padding:6px 10px;border-radius:30px;font-size:.88rem}
+.card{border-radius:16px;box-shadow:0 6px 22px #26335a0a}.card h2{color:var(--accent)}
+button{transition:transform .15s ease,box-shadow .15s ease}button:hover{transform:translateY(-1px);box-shadow:0 4px 12px #3b5bdb20}
+button.primary{background:linear-gradient(110deg,#4f46e5,#0891b2);border:0;color:#fff}
+.row{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px}
+#routeMap{margin:14px 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(145deg,#e0f2fe,#ecfdf5);color:#123}
+.route-title{padding:12px 14px;font-weight:800;color:#1e3a8a}.route-svg{width:100%;display:block;min-height:210px}
+.route-label{font:600 12px system-ui;fill:#18324b}.route-number{font:800 11px system-ui;fill:white}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0}
+.metric{padding:12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}.metric strong{display:block;font-size:1.25rem;color:var(--accent)}.metric small{color:var(--muted)}
+@media(prefers-color-scheme:dark){#routeMap{background:linear-gradient(145deg,#182b3b,#15332b);color:#eaf5ff}.route-label{fill:#e5f4ff}}
+
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="hero-badge">DAA · Interactive Project</div>
+  <h1>Delivery Route <span>Algorithm Explorer</span></h1>
+  <p>Plan delivery stops, compare four algorithms, and see your selected route visualized.</p>
+  <div class="hero-pills"><span>📍 Route planning</span><span>⚡ 4 algorithms</span><span>📊 Live comparison</span></div>
+</header>
+
+
+
+<section class="card">
+<h2>Enter your data</h2>
+<label for="cap">Total available delivery hours</label>
+<input id="cap" type="number" step="any" min="0" value="8" style="max-width:240px">
+<p class="muted" style="margin:14px 0 6px">Deliveries (1 to 12)</p>
+<div id="rows"></div>
+<div class="actions">
+<button id="add">+ Add delivery</button>
+<button id="sample">Load sample data</button>
+<button class="primary" id="solve">Solve with all four methods</button>
+</div>
+<div id="err" role="alert"></div>
+</section>
+
+<section class="card" id="out" style="display:none">
+<h2>Results</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panel" role="tabpanel"></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const EPS = 1e-9;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- form ---------- */
+function addRow(name = '', hours = '', pr = '') {
+  if (document.querySelectorAll('.row').length >= 12) { showErr('You can add at most 12 deliveries.'); return; }
+  const d = document.createElement('div');
+  d.className = 'row';
+  d.innerHTML = '<div class="nm"><label>Location</label><input class="n" placeholder="e.g. Hospital" value="' + esc(name) + '"></div>' +
+    '<div><label>Hours</label><input class="h" type="number" step="any" min="0" value="' + hours + '"></div>' +
+    '<div><label>Priority</label><input class="p" type="number" step="1" min="0" value="' + pr + '"></div>' +
+    '<button class="x" title="Remove" aria-label="Remove delivery">✕</button>';
+  d.querySelector('.x').onclick = () => d.remove();
+  $('rows').appendChild(d);
+}
+function showErr(m) { const e = $('err'); e.textContent = m; e.style.display = 'block'; }
+function loadSample() {
+  $('rows').innerHTML = '';
+  $('cap').value = 8;
+  [['Hospital', 3, 10], ['Warehouse', 4, 12], ['Pharmacy', 2, 7], ['School', 1, 4], ['Market', 3, 8]].forEach(r => addRow(...r));
+}
+$('add').onclick = () => { $('err').style.display = 'none'; addRow(); };
+$('sample').onclick = () => { $('err').style.display = 'none'; loadSample(); };
+
+function readInput() {
+  const cap = parseFloat($('cap').value);
+  if (!isFinite(cap) || cap <= 0) return { error: 'Available hours must be a number greater than 0.' };
+  if (cap > 1000) return { error: 'Available hours cannot be more than 1000.' };
+  const rows = [...document.querySelectorAll('.row')];
+  if (rows.length < 1 || rows.length > 12) return { error: 'Enter between 1 and 12 deliveries.' };
+  const routes = [];
+  for (let i = 0; i < rows.length; i++) {
+    const name = rows[i].querySelector('.n').value.trim();
+    const hs = rows[i].querySelector('.h').value.trim(), ps = rows[i].querySelector('.p').value.trim();
+    const h = Number(hs), p = Number(ps);
+    if (!name) return { error: 'Delivery ' + (i + 1) + ': please enter a location name.' };
+    if (hs === '' || !isFinite(h) || h <= 0) return { error: 'Delivery ' + (i + 1) + ': hours must be a number greater than 0.' };
+    if (Math.round(h * 100) / 100 !== h) return { error: 'Delivery ' + (i + 1) + ': hours can have at most 2 decimal places.' };
+    if (ps === '' || !Number.isInteger(p) || p < 0) return { error: 'Delivery ' + (i + 1) + ': priority must be a whole number, 0 or more.' };
+    routes.push({ name, time: h, pr: p });
+  }
+  return { cap, routes };
+}
+
+/* ---------- algorithms ---------- */
+const tot = sel => ({ time: sel.reduce((a, r) => a + r.time, 0), pr: sel.reduce((a, r) => a + r.pr, 0) });
+
+function bruteForce(cap, R) {
+  let best = [], bestP = -1, checked = 0;
+  const n = R.length;
+  for (let m = 0; m < (1 << n); m++) {
+    const sel = R.filter((_, i) => m & (1 << i));
+    checked++;
+    const t = tot(sel);
+    if (t.time <= cap + EPS && t.pr > bestP) { bestP = t.pr; best = sel; }
+  }
+  return { sel: best, note: checked + ' subsets checked' };
+}
+
+function greedy(cap, R) {
+  const s = [...R].sort((a, b) => b.pr / b.time - a.pr / a.time);
+  const sel = []; let rem = cap;
+  for (const r of s) if (r.time <= rem + EPS) { sel.push(r); rem -= r.time; }
+  return { sel, note: 'Sorted order: ' + s.map(r => r.name).join(', ') };
+}
+
+function dp(cap, R) {
+  const S = 100, W = Math.round(cap * S), n = R.length;
+  const wt = R.map(r => Math.round(r.time * S));
+  const t = Array.from({ length: n + 1 }, () => new Array(W + 1).fill(0));
+  for (let i = 1; i <= n; i++)
+    for (let w = 0; w <= W; w++) {
+      t[i][w] = t[i - 1][w];
+      if (wt[i - 1] <= w) t[i][w] = Math.max(t[i][w], R[i - 1].pr + t[i - 1][w - wt[i - 1]]);
+    }
+  const sel = []; let w = W;
+  for (let i = n; i > 0; i--) if (t[i][w] !== t[i - 1][w]) { sel.unshift(R[i - 1]); w -= wt[i - 1]; }
+  return { sel, note: 'Table size: ' + (n + 1) + ' × ' + (W + 1) + ' cells' };
+}
+
+function backtrack(cap, R) {
+  let best = [], bestP = -1, nodes = 0;
+  const cur = [];
+  (function go(i, rem, p) {
+    nodes++;
+    if (i === R.length) { if (p > bestP) { bestP = p; best = cur.slice(); } return; }
+    const r = R[i];
+    if (r.time <= rem + EPS) { cur.push(r); go(i + 1, rem - r.time, p + r.pr); cur.pop(); }
+    go(i + 1, rem, p);
+  })(0, cap, 0);
+  return { sel: best, note: nodes + ' decision nodes explored' };
+}
+
+const METHODS = [
+  { id: 'brute', title: 'Brute Force', fn: bruteForce, time: 'O(2ⁿ · n)', space: 'O(n)',
+    steps: ['List every possible subset of deliveries (2ⁿ of them, from “none” to “all”).',
+      'For each subset, add up the total hours and total priority.',
+      'Throw away subsets whose total hours exceed the available hours.',
+      'Keep the valid subset with the highest total priority and return it.'],
+    why: 'Always correct because it checks every possibility, but it becomes very slow as deliveries increase.' },
+  { id: 'greedy', title: 'Greedy', fn: greedy, time: 'O(n log n)', space: 'O(n)',
+    steps: ['Compute the priority per hour (priority ÷ hours) for each delivery.',
+      'Sort deliveries from highest to lowest priority per hour.',
+      'Go through the sorted list and take a delivery whenever it still fits in the remaining hours.',
+      'Stop at the end of the list and return the chosen deliveries.'],
+    why: 'Very fast, but it never reconsiders a choice, so it can miss the best answer.' },
+  { id: 'dp', title: 'Dynamic Programming', fn: dp, time: 'O(n · W)', space: 'O(n · W)',
+    steps: ['Convert hours to whole units of 0.01 h so they can be used as table indexes (W = capacity in units).',
+      'Build a table where cell [i][w] is the best priority using the first i deliveries within w units of time.',
+      'For each cell, choose the better of skipping delivery i or taking it (its priority plus the best result for the remaining time).',
+      'Walk back through the table from the last cell to find which deliveries were taken.'],
+    why: 'Reuses answers to smaller sub-problems, so it is always optimal and much faster than brute force. W is the capacity in 0.01 h units.' },
+  { id: 'bt', title: 'Backtracking', fn: backtrack, time: 'O(2ⁿ) worst case', space: 'O(n)',
+    steps: ['Go through the deliveries one by one and, for each, try two choices: include it or exclude it.',
+      'Include a delivery only if it still fits in the remaining hours (this prunes impossible branches).',
+      'When all deliveries are decided, compare the total priority with the best found so far and keep the better one.',
+      'Undo the last choice (backtrack) and try the other option until every branch is explored.'],
+    why: 'Always optimal like brute force, but it skips branches that break the time limit, so it often explores far less.' }
+];
+
+/* ---------- render ---------- */
+let results = null, active = 0, capGlobal = 0;
+
+function renderTabs() {
+  $('tabs').innerHTML = '';
+  METHODS.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.textContent = (i + 1) + '. ' + m.title;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === active);
+    b.onclick = () => { active = i; renderTabs(); renderPanel(); };
+    $('tabs').appendChild(b);
+  });
+}
+
+function routeSvg(selected) {
+  if (!selected.length) return '<div style="padding:16px">No stops selected for this route.</div>';
+  const width=720, height=250, n=selected.length;
+  const pts=selected.map((r,i)=>({x:55+(i/(Math.max(1,n-1)))*610,y:125+Math.sin(i*1.7)*58, name:r.name}));
+  let path='';
+  pts.forEach((p,i)=>{path+=(i?' L ':'M ')+p.x+' '+p.y;});
+  const nodes=pts.map((p,i)=>`<g><circle cx="${p.x}" cy="${p.y}" r="17" fill="#4f46e5" stroke="white" stroke-width="4"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" class="route-number">${i+1}</text><text x="${p.x}" y="${p.y+32}" text-anchor="middle" class="route-label">${esc(p.name).slice(0,22)}</text></g>`).join('');
+  return `<svg class="route-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Illustrative route connecting selected delivery locations"><path d="M20 45 Q150 10 245 65 T450 35 T700 85 M20 205 Q180 155 310 210 T530 175 T700 220" stroke="#ffffff" stroke-width="13" fill="none" opacity=".85"/><path d="${path}" stroke="#0891b2" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8" fill="none"/>${nodes}<text x="18" y="235" font-family="system-ui" font-size="10" fill="#64748b">Illustrative stop order (not GPS navigation)</text></svg>`;
+}
+
+function renderPanel() {
+  const m = METHODS[active], r = results[active];
+  const t = tot(r.sel), optimal = Math.max(...results.map(x => tot(x.sel).pr));
+  const isOpt = t.pr === optimal;
+  const rowsHtml = r.sel.length
+    ? r.sel.map(x => '<tr><td>' + esc(x.name) + '</td><td>' + x.time + ' h</td><td>' + x.pr + '</td></tr>').join('')
+    : '<tr><td colspan="3">No deliveries fit in the available time.</td></tr>';
+  $('panel').innerHTML =
+    '<h3 style="margin:0 0 6px">How ' + m.title + ' works</h3>' +
+    '<ol>' + m.steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+    '<p class="muted">' + m.why + '</p>' +
+    '<div class="cx"><span><b>Time complexity:</b> ' + m.time + '</span><span><b>Space complexity:</b> ' + m.space + '</span></div>' +
+    '<div class="metric-grid"><div class="metric"><strong>' + t.pr + '</strong><small>Total priority</small></div><div class="metric"><strong>' + t.time.toFixed(2) + ' h</strong><small>Time used</small></div><div class="metric"><strong>' + (capGlobal-t.time).toFixed(2) + ' h</strong><small>Time remaining</small></div><div class="metric"><strong>' + r.sel.length + '</strong><small>Stops selected</small></div></div>' +
+    '<div id="routeMap"><div class="route-title">🗺️ Selected delivery route</div>' + routeSvg(r.sel) + '</div>' +
+    '<h3 style="margin:16px 0 6px">Result for your input ' +
+    '<span class="tag ' + (isOpt ? 'ok' : 'bad') + '">' + (isOpt ? 'Optimal' : 'Not optimal') + '</span></h3>' +
+    '<div class="scroll"><table><tr><th>Delivery</th><th>Time</th><th>Priority</th></tr>' + rowsHtml + '</table></div>' +
+    '<p><b>Total priority:</b> ' + t.pr + ' &nbsp; <b>Total time:</b> ' + +t.time.toFixed(2) + ' h &nbsp; <b>Remaining:</b> ' + +(capGlobal - t.time).toFixed(2) + ' h</p>' +
+    '<p class="muted">' + esc(r.note) + (isOpt ? '' : '. Best possible priority is ' + optimal + '.') + '</p>';
+}
+
+$('solve').onclick = () => {
+  $('err').style.display = 'none';
+  const inp = readInput();
+  if (inp.error) { showErr(inp.error); return; }
+  capGlobal = inp.cap;
+  results = METHODS.map(m => m.fn(inp.cap, inp.routes));
+  $('out').style.display = 'block';
+  renderTabs(); renderPanel();
+  $('out').scrollIntoView({ behavior: 'smooth' });
+};
+
+loadSample();
+</script>
+</body>
+</html>

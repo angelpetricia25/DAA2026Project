@@ -1,7 +1,3 @@
-# DAA2026Project
-Team Learning Project
-
-Kindly upload the files and clearly mention the PRN of the team memebers
 # ⚡ Algorithm Explorer – Smart College Fest Budget Optimizer
 
 ## 📌 Project Overview
@@ -236,6 +232,10 @@ http://localhost:5500
 **Roll Number:** 250200452
 
 **Section:** 6
+
+**vyshnavi**
+
+**Roll number:**250200193
 
 **Project:** Smart College Fest Budget Optimizer
 

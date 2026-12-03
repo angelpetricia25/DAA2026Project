@@ -1,0 +1,241 @@
+/* PLAYGROUND PAGE */
+
+.playground-container {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+/* HEADER */
+
+.playground-header {
+    text-align: center;
+    padding: 55px 25px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(135deg, #5936a8, #9164ff);
+}
+
+.playground-header h1 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.playground-header p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* CARDS */
+
+.playground-card {
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.playground-card h2 {
+    color: #b99aff;
+    margin-bottom: 22px;
+}
+
+/* INPUTS */
+
+.playground-card input,
+.playground-card select {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #777;
+    background: #fff;
+    color: #222;
+    font-size: 15px;
+}
+
+.event-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+/* BUTTONS */
+
+.playground-card button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #7548d8;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.playground-card button:hover {
+    background: #9164ff;
+    transform: translateY(-2px);
+}
+
+.run-playground-btn {
+    margin-top: 15px;
+}
+
+.clear-btn {
+    margin-top: 15px;
+    margin-left: 10px;
+    background: #d94c5c !important;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.playground-card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.playground-card th,
+.playground-card td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.playground-card th {
+    background: #5936a8;
+    color: white;
+}
+
+.playground-card td {
+    color: inherit;
+}
+
+/* RESULTS */
+
+#playgroundResults {
+    padding: 20px;
+    border-radius: 12px;
+    background: rgba(145, 100, 255, 0.10);
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .playground-container {
+        padding: 12px;
+    }
+
+    .playground-header h1 {
+        font-size: 27px;
+    }
+
+    .event-inputs {
+        grid-template-columns: 1fr;
+    }
+
+    .playground-card {
+        padding: 20px;
+    }
+
+}
+/* ALGORITHM COMPARISON */
+
+#playgroundComparison {
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#playgroundComparison h3 {
+    margin: 20px 0;
+    font-size: 22px;
+}
+
+.compare-btn {
+    background: linear-gradient(135deg, #7048e8, #9b5de5);
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 15px;
+}
+
+.compare-btn:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+#playgroundComparison table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+#playgroundComparison th {
+    background: #5936a8;
+    color: white;
+    padding: 15px;
+}
+
+#playgroundComparison td {
+    padding: 14px;
+    text-align: center;
+    border-bottom: 1px solid #555;
+}
+
+#playgroundComparison tr:hover {
+    background: rgba(145, 100, 255, 0.12);
+}
+
+#playgroundComparison p {
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+#playgroundComparison strong {
+    color: #b99aff;
+}
+
+@media(max-width: 768px) {
+    #playgroundComparison {
+        padding: 15px;
+    }
+
+    #playgroundComparison h3 {
+        font-size: 19px;
+    }
+}
+/* LOAD SAMPLE EVENTS BUTTON */
+
+.sample-btn {
+    background: #16a085;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    margin: 10px 5px;
+    transition: 0.3s;
+}
+
+.sample-btn:hover {
+    background: #117864;
+    transform: translateY(-2px);
+}

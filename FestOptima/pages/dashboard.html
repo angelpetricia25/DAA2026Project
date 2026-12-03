@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Algorithm Explorer</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+
+        <div class="logo">⚡ Algorithm Explorer</div>
+
+        <div class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="algorithms.html">Algorithms</a>
+            <a href="playground.html">Playground</a>
+            <a href="about.html">About</a>
+        </div>
+
+    </nav>
+
+
+    <!-- Dashboard Heading -->
+    <section class="dashboard-header">
+
+        <div>
+            <span class="tag">SMART BUDGET OPTIMIZER</span>
+
+            <h1>Fest Budget Dashboard</h1>
+
+            <p>
+                Enter your festival budget and events.
+                Let our algorithms find the best combination.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- Statistics -->
+    <section class="stats-container">
+
+        <div class="stat-card">
+            <span>💰</span>
+            <h3 id="budgetDisplay">₹0</h3>
+            <p>Total Budget</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🎉</span>
+            <h3 id="eventCount">0</h3>
+            <p>Total Events</p>
+        </div>
+
+        <div class="stat-card">
+            <span>💵</span>
+            <h3 id="costDisplay">₹0</h3>
+            <p>Total Event Cost</p>
+        </div>
+
+        <div class="stat-card">
+            <span>📊</span>
+            <h3 id="remainingDisplay">₹0</h3>
+            <p>Remaining Budget</p>
+        </div>
+
+    </section>
+
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+
+        <!-- Budget Input -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>💰 Set Your Budget</h2>
+                <p>Enter the total amount available for your college fest.</p>
+            </div>
+
+            <label for="budget">Total Budget (₹)</label>
+
+            <input
+                type="number"
+                id="budget"
+                placeholder="Example: 25000"
+                min="1"
+            >
+
+            <button class="save-budget-btn" onclick="saveBudget()">
+                Save Budget
+            </button>
+
+        </section>
+
+
+        <!-- Add Event -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>🎉 Add Festival Events</h2>
+                <p>Enter event details below.</p>
+            </div>
+
+            <form id="eventForm">
+
+                <div class="form-grid">
+
+                    <div>
+                        <label for="eventName">Event Name</label>
+
+                        <input
+                            type="text"
+                            id="eventName"
+                            placeholder="Example: Hackathon"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="eventCost">Event Cost (₹)</label>
+
+                        <input
+                            type="number"
+                            id="eventCost"
+                            placeholder="Example: 10000"
+                            min="1"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="eventBenefit">Expected Benefit</label>
+
+                        <input
+                            type="number"
+                            id="eventBenefit"
+                            placeholder="Example: 90"
+                            min="0"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit" class="add-btn">
+                    + Add Event
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </section>
+
+
+        <!-- Event Table -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>📋 Your Festival Events</h2>
+                <p>Manage your added events here.</p>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Cost (₹)</th>
+                            <th>Benefit</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="eventTable">
+
+                        <tr>
+                            <td colspan="4">No events added yet.</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Algorithm Button -->
+        <section class="action-panel">
+
+            <h2>Ready to Optimize Your Budget?</h2>
+
+            <p>
+                Run four different algorithms and compare their results.
+            </p>
+
+            <button onclick="goToAlgorithms()">
+                Explore Algorithms →
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Algorithm Explorer | Smart College Fest Budget Optimizer</p>
+    </footer>
+
+
+    <script src="../js/dashboard.js"></script>
+
+</body>
+</html>

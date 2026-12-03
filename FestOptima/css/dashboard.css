@@ -1,0 +1,290 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080b18;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* Navbar */
+
+.navbar {
+    height: 75px;
+    background: #0d1124;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    border-bottom: 1px solid #252b45;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #a78bfa;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #b5bad0;
+    font-size: 14px;
+}
+
+.nav-links a:hover,
+.nav-links .active {
+    color: #a78bfa;
+}
+
+/* Header */
+
+.dashboard-header {
+    padding: 55px 7% 30px;
+}
+
+.tag {
+    color: #a78bfa;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.dashboard-header h1 {
+    font-size: 38px;
+    margin-top: 15px;
+}
+
+.dashboard-header p {
+    color: #aeb5cb;
+    margin-top: 12px;
+    line-height: 1.6;
+}
+
+/* Statistics */
+
+.stats-container {
+    padding: 20px 7%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: #151b31;
+    border: 1px solid #303753;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.stat-card span {
+    font-size: 27px;
+}
+
+.stat-card h3 {
+    margin-top: 15px;
+    color: #a78bfa;
+    font-size: 25px;
+}
+
+.stat-card p {
+    color: #aeb5cb;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* Main Container */
+
+.dashboard-container {
+    padding: 25px 7% 60px;
+}
+
+.panel {
+    background: #11172b;
+    border: 1px solid #303753;
+    border-radius: 13px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.panel-heading {
+    margin-bottom: 25px;
+}
+
+.panel-heading h2 {
+    font-size: 21px;
+}
+
+.panel-heading p {
+    color: #929bb5;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* Inputs */
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #c4c9db;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    background: #080d1d;
+    border: 1px solid #353d59;
+    border-radius: 7px;
+    color: white;
+    outline: none;
+    margin-bottom: 20px;
+}
+
+input:focus {
+    border-color: #a78bfa;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+/* Buttons */
+
+.save-budget-btn,
+.add-btn {
+    padding: 13px 23px;
+    background: #7857f5;
+    color: white;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+/* Message */
+
+#message {
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+/* Table */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th {
+    background: #1c2440;
+    color: #a78bfa;
+    text-align: left;
+}
+
+th, td {
+    padding: 17px;
+    border-bottom: 1px solid #303753;
+    font-size: 13px;
+}
+
+td {
+    color: #d5d8e5;
+}
+
+.delete-btn {
+    padding: 8px 13px;
+    background: #e34b63;
+    color: white;
+}
+
+/* Action Panel */
+
+.action-panel {
+    text-align: center;
+    padding: 45px 20px;
+    background: linear-gradient(120deg, #30205c, #171e42);
+    border-radius: 14px;
+}
+
+.action-panel h2 {
+    font-size: 25px;
+}
+
+.action-panel p {
+    color: #c4c9db;
+    margin: 15px 0 25px;
+}
+
+.action-panel button {
+    padding: 15px 28px;
+    background: #a78bfa;
+    color: #080b18;
+    font-size: 14px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #929bb5;
+    font-size: 12px;
+    background: #0d1124;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+}
+
+@media(max-width: 550px) {
+
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .dashboard-header h1 {
+        font-size: 29px;
+    }
+
+}

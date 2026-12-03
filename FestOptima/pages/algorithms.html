@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Algorithm Explorer | Algorithms</title>
+
+    <link rel="stylesheet" href="../css/algorithms.css">
+
+    <style>
+        .comparison-section {
+            margin-top: 30px;
+        }
+
+        .comparison-section h2 {
+            margin-bottom: 10px;
+        }
+
+        .comparison-table-wrapper,
+        .summary-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 22px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 13px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .comparison-table th {
+            background: rgba(130, 90, 255, 0.18);
+        }
+
+        .comparison-note {
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .summary-section {
+            margin-top: 30px;
+        }
+
+        .summary-section h2 {
+            margin-bottom: 15px;
+        }
+
+        .summary-table-wrapper table {
+            width: 100%;
+            min-width: 650px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+        <div class="logo">⚡ Algorithm Explorer</div>
+
+        <div class="nav-links">
+            <a href="../index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="algorithms.html" class="active">Algorithms</a>
+            <a href="playground.html">Playground</a>
+            <a href="about.html">About</a>
+        </div>
+    </nav>
+
+    <!-- HEADER -->
+
+    <header class="page-header">
+        <span>ALGORITHM LAB</span>
+
+        <h1>Explore Different Algorithms</h1>
+
+        <p>
+            Solve the same college fest budget problem
+            using four different algorithmic approaches.
+        </p>
+    </header>
+
+    <!-- ALGORITHM TABS -->
+
+    <section class="algorithm-tabs">
+
+        <button class="tab active"
+            onclick="showAlgorithm('brute', this)">
+            Brute Force
+        </button>
+
+        <button class="tab"
+            onclick="showAlgorithm('divide', this)">
+            Divide & Conquer
+        </button>
+
+        <button class="tab"
+            onclick="showAlgorithm('dynamic', this)">
+            Dynamic Programming
+        </button>
+
+        <button class="tab"
+            onclick="showAlgorithm('greedy', this)">
+            Greedy
+        </button>
+
+    </section>
+
+    <main class="algorithm-container">
+
+        <!-- BRUTE FORCE -->
+
+        <section id="bruteSection">
+
+            <section class="algorithm-info">
+
+                <div class="algorithm-icon">🔍</div>
+
+                <h2>Brute Force – 0/1 Knapsack</h2>
+
+                <p>
+                    Brute Force checks every possible combination
+                    of events and finds the combination that gives
+                    maximum benefit without exceeding the budget.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>How Does It Work?</h3>
+
+                <ol>
+                    <li>Take all available festival events.</li>
+                    <li>Generate every possible combination.</li>
+                    <li>Calculate the total cost of each combination.</li>
+                    <li>Ignore combinations exceeding the budget.</li>
+                    <li>Find the combination with maximum benefit.</li>
+                </ol>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Complexity Analysis</h3>
+
+                <div class="complexity-grid">
+
+                    <div>
+                        <span>Time Complexity</span>
+                        <h2>O(n × 2ⁿ)</h2>
+                    </div>
+
+                    <div>
+                        <span>Space Complexity</span>
+                        <h2>O(n)</h2>
+                    </div>
+
+                </div>
+
+                <p>n represents the number of events.</p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Run Brute Force Algorithm</h3>
+
+                <p>Using budget and events entered in Dashboard.</p>
+
+                <button class="run-btn" onclick="runBruteForce()">
+                    ▶ Run Brute Force
+                </button>
+
+            </section>
+
+        </section>
+
+        <!-- DIVIDE AND CONQUER -->
+
+        <section id="divideSection" hidden>
+
+            <section class="algorithm-info">
+
+                <div class="algorithm-icon">✂️</div>
+
+                <h2>Divide & Conquer – Meet in the Middle</h2>
+
+                <p>
+                    Divide and Conquer divides the events into
+                    two halves, generates subsets and combines
+                    the best possible combinations.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>How Does It Work?</h3>
+
+                <ol>
+                    <li>Divide all events into two halves.</li>
+                    <li>Generate possible subsets for the first half.</li>
+                    <li>Generate possible subsets for the second half.</li>
+                    <li>Sort the second half subsets by cost.</li>
+                    <li>Use binary search to find suitable combinations.</li>
+                    <li>Combine both halves to get maximum benefit.</li>
+                </ol>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Complexity Analysis</h3>
+
+                <div class="complexity-grid">
+
+                    <div>
+                        <span>Time Complexity</span>
+                        <h2>O(n × 2ⁿ/²)</h2>
+                    </div>
+
+                    <div>
+                        <span>Space Complexity</span>
+                        <h2>O(2ⁿ/²)</h2>
+                    </div>
+
+                </div>
+
+                <p>n represents the number of events.</p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Run Divide & Conquer Algorithm</h3>
+
+                <p>Using the same budget and events from Dashboard.</p>
+
+                <button class="run-btn" onclick="runDivideConquer()">
+                    ▶ Run Divide & Conquer
+                </button>
+
+            </section>
+
+        </section>
+
+        <!-- DYNAMIC PROGRAMMING -->
+
+        <section id="dynamicSection" hidden>
+
+            <section class="algorithm-info">
+
+                <div class="algorithm-icon">📊</div>
+
+                <h2>Dynamic Programming – 0/1 Knapsack</h2>
+
+                <p>
+                    Dynamic Programming stores previously calculated
+                    results and reuses them to find the optimal
+                    combination of festival events.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>How Does It Work?</h3>
+
+                <ol>
+                    <li>Create a DP array initialized with zero.</li>
+                    <li>Process each festival event.</li>
+                    <li>Check whether selecting the event gives more benefit.</li>
+                    <li>Update the DP array.</li>
+                    <li>Find the maximum benefit within the budget.</li>
+                </ol>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Complexity Analysis</h3>
+
+                <div class="complexity-grid">
+
+                    <div>
+                        <span>Time Complexity</span>
+                        <h2>O(n × B)</h2>
+                    </div>
+
+                    <div>
+                        <span>Space Complexity</span>
+                        <h2>O(B)</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    n represents the number of events.
+                    B represents the budget.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Run Dynamic Programming</h3>
+
+                <p>Using the same budget and events from Dashboard.</p>
+
+                <button class="run-btn"
+                    onclick="runDynamicProgramming()">
+                    ▶ Run Dynamic Programming
+                </button>
+
+            </section>
+
+        </section>
+
+        <!-- GREEDY ALGORITHM -->
+
+        <section id="greedySection" hidden>
+
+            <section class="algorithm-info">
+
+                <div class="algorithm-icon">⚡</div>
+
+                <h2>Greedy Algorithm – 0/1 Knapsack</h2>
+
+                <p>
+                    Greedy selects events based on their
+                    benefit-to-cost ratio. It chooses the event
+                    with the highest ratio first while staying
+                    within the available budget.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>How Does It Work?</h3>
+
+                <ol>
+                    <li>Calculate benefit divided by cost for every event.</li>
+                    <li>Sort events by highest benefit-to-cost ratio.</li>
+                    <li>Select the event with the highest ratio.</li>
+                    <li>Check whether it fits within the remaining budget.</li>
+                    <li>Continue checking the remaining events.</li>
+                </ol>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Complexity Analysis</h3>
+
+                <div class="complexity-grid">
+
+                    <div>
+                        <span>Time Complexity</span>
+                        <h2>O(n log n)</h2>
+                    </div>
+
+                    <div>
+                        <span>Space Complexity</span>
+                        <h2>O(n)</h2>
+                    </div>
+
+                </div>
+
+                <p>n represents the number of events.</p>
+
+                <p>
+                    Note: Greedy is a heuristic approach.
+                    It does not always guarantee the optimal solution
+                    for the 0/1 Knapsack problem.
+                </p>
+
+            </section>
+
+            <section class="content-card">
+
+                <h3>Run Greedy Algorithm</h3>
+
+                <p>Using the same budget and events from Dashboard.</p>
+
+                <button class="run-btn" onclick="runGreedy()">
+                    ▶ Run Greedy
+                </button>
+
+            </section>
+
+        </section>
+
+        <!-- COMMON RESULTS -->
+
+        <section id="resultSection" class="content-card" hidden>
+
+            <h3 id="resultTitle">Algorithm Results</h3>
+
+            <div class="result-grid">
+
+                <div class="result-box">
+                    <span>Total Cost</span>
+                    <h2 id="resultCost">₹0</h2>
+                </div>
+
+                <div class="result-box">
+                    <span>Total Benefit</span>
+                    <h2 id="resultBenefit">0</h2>
+                </div>
+
+                <div class="result-box">
+                    <span>Remaining Budget</span>
+                    <h2 id="resultRemaining">₹0</h2>
+                </div>
+
+                <div class="result-box">
+                    <span>Operations / States</span>
+                    <h2 id="resultCombinations">0</h2>
+                </div>
+
+            </div>
+
+            <h3 class="selected-heading">Selected Events</h3>
+
+            <div id="selectedEvents"></div>
+
+            <div class="execution-info">
+
+                <p>
+                    Execution Time:
+                    <strong id="executionTime">0 ms</strong>
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ALGORITHM COMPARISON -->
+
+        <section class="content-card comparison-section">
+
+            <h2>Compare All Algorithms</h2>
+
+            <p>
+                Run all four algorithms using the same budget and events
+                and compare their results in one table.
+            </p>
+
+            <button class="run-btn" onclick="compareAlgorithms()">
+                ⚡ Compare All Algorithms
+            </button>
+
+            <div id="comparisonResults"></div>
+
+        </section>
+
+        <!-- ALGORITHM ANALYSIS SUMMARY -->
+
+        <section class="content-card summary-section">
+
+            <h2>Algorithm Analysis Summary</h2>
+
+            <p>
+                The four algorithms solve the Smart College Fest Budget
+                Optimization problem using different approaches.
+            </p>
+
+            <div class="summary-table-wrapper">
+
+                <table class="comparison-table">
+
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Approach</th>
+                            <th>Optimal Solution</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Brute Force</td>
+                            <td>Checks all combinations</td>
+                            <td>Yes</td>
+                            <td>Slow for large inputs</td>
+                        </tr>
+
+                        <tr>
+                            <td>Divide & Conquer</td>
+                            <td>Meet in the Middle</td>
+                            <td>Yes</td>
+                            <td>Faster than Brute Force for large inputs</td>
+                        </tr>
+
+                        <tr>
+                            <td>Dynamic Programming</td>
+                            <td>Stores subproblem results</td>
+                            <td>Yes</td>
+                            <td>Efficient for smaller budgets</td>
+                        </tr>
+
+                        <tr>
+                            <td>Greedy</td>
+                            <td>Selects highest benefit/cost ratio</td>
+                            <td>Not guaranteed</td>
+                            <td>Fast and simple</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+        © 2026 Algorithm Explorer | Smart College Fest Budget Optimizer
+    </footer>
+
+    <!-- CORRECT JAVASCRIPT FILE PATHS -->
+
+    ```html
+<!-- ALGORITHM JAVASCRIPT FILES -->
+
+    <script src="../js/bruteforce.js"></script>
+    <script src="../js/divideconquer.js"></script>
+    <script src="../js/dynamicprogramming.js"></script>
+    <script src="../js/greedy.js"></script>
+
+
+    <script>
+
+        // SWITCH BETWEEN ALGORITHMS
+
+        function showAlgorithm(type, button) {
+
+            document.getElementById("bruteSection").hidden =
+                type !== "brute";
+
+            document.getElementById("divideSection").hidden =
+                type !== "divide";
+
+            document.getElementById("dynamicSection").hidden =
+                type !== "dynamic";
+
+            document.getElementById("greedySection").hidden =
+                type !== "greedy";
+
+            document.getElementById("resultSection").hidden = true;
+
+            document.querySelectorAll(".tab").forEach(function(tab) {
+                tab.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+        }
+
+
+        // COMPARE ALL FOUR ALGORITHMS
+
+        function compareAlgorithms() {
+
+            const algorithms = [
+
+                {
+                    name: "Brute Force",
+                    run: runBruteForce
+                },
+
+                {
+                    name: "Divide & Conquer",
+                    run: runDivideConquer
+                },
+
+                {
+                    name: "Dynamic Programming",
+                    run: runDynamicProgramming
+                },
+
+                {
+                    name: "Greedy",
+                    run: runGreedy
+                }
+
+            ];
+
+            const output =
+                document.getElementById("comparisonResults");
+
+            const resultSection =
+                document.getElementById("resultSection");
+
+            for (const algorithm of algorithms) {
+
+                if (typeof algorithm.run !== "function") {
+
+                    output.innerHTML =
+                        "<p>Please check that all four algorithm JavaScript files are loaded.</p>";
+
+                    return;
+
+                }
+
+            }
+
+            const rows = [];
+
+            algorithms.forEach(function(algorithm) {
+
+                algorithm.run();
+
+                rows.push({
+
+                    name: algorithm.name,
+
+                    cost:
+                        document.getElementById("resultCost").textContent,
+
+                    benefit:
+                        document.getElementById("resultBenefit").textContent,
+
+                    remaining:
+                        document.getElementById("resultRemaining").textContent,
+
+                    operations:
+                        document.getElementById("resultCombinations").textContent,
+
+                    time:
+                        document.getElementById("executionTime").textContent
+
+                });
+
+            });
+
+            let tableHTML = `
+
+                <div class="comparison-table-wrapper">
+
+                    <table class="comparison-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Total Cost</th>
+                                <th>Total Benefit</th>
+                                <th>Remaining Budget</th>
+                                <th>Operations / States</th>
+                                <th>Execution Time</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+            `;
+
+            rows.forEach(function(row) {
+
+                tableHTML += `
+
+                    <tr>
+
+                        <td>${row.name}</td>
+
+                        <td>${row.cost}</td>
+
+                        <td>${row.benefit}</td>
+
+                        <td>${row.remaining}</td>
+
+                        <td>${row.operations}</td>
+
+                        <td>${row.time}</td>
+
+                    </tr>
+
+                `;
+
+            });
+
+            tableHTML += `
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="comparison-note">
+
+                    Note: Greedy is a heuristic and may not always produce
+                    the maximum possible benefit. Execution times can vary
+                    between runs and devices.
+
+                </p>
+
+            `;
+
+            output.innerHTML = tableHTML;
+
+            resultSection.hidden = true;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

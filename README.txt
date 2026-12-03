@@ -70,3 +70,7 @@ Each algorithm tab now includes its own working details:
    - Large tables are capped visually to keep the page manageable; all algorithm calculations are still performed.
 
 Open index.html in a modern browser to run the project. No build step is required.
+
+Team Members:
+1. G. Saicharan - PRN: 250200198
+2. M . Yashwanth Sai - PRN: 250200419

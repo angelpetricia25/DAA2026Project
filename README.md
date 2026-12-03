@@ -132,4 +132,5 @@ The application allows users to explore different algorithms and compare their r
 
 ## 📜 License
 
+
 This project is developed for educational and academic purposes.

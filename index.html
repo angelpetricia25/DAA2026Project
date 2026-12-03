@@ -1,246 +1,532 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithm Explorer: Packing Problem</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --text:#1c2b3f; --muted:#5d7088; --accent:#2f6fe4; --accent2:#0e9fb8; --ok:#16876a; --bad:#c23b4f;
+  --glass:rgba(255,255,255,.55); --glass-hi:rgba(255,255,255,.8); --edge:rgba(255,255,255,.85); --line:rgba(80,120,170,.2);
+  color-scheme:light;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);line-height:1.55;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:#eaf3fb}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:28px 16px 40px}
+
+/* live background: slow drifting cold-colour blobs (no pointer interaction) */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(160deg,#d6ebff 0%,#c2defa 50%,#b6e3f2 100%)}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85;will-change:transform}
+.b1{width:44vmax;height:44vmax;background:#79b4ff;top:-14vmax;left:-10vmax;animation:d1 24s ease-in-out infinite alternate}
+.b2{width:38vmax;height:38vmax;background:#6fdbe8;bottom:-12vmax;right:-8vmax;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:30vmax;height:30vmax;background:#aab6ff;top:40%;left:38%;opacity:.5;animation:d3 32s ease-in-out infinite alternate}
+.b4{width:22vmax;height:22vmax;background:#98ecd8;top:4%;right:10%;opacity:.45;animation:d1 36s ease-in-out infinite alternate-reverse}
+@keyframes d1{to{transform:translate(14vmax,10vmax) scale(1.15)}}
+@keyframes d2{to{transform:translate(-16vmax,-8vmax) scale(.9)}}
+@keyframes d3{to{transform:translate(-12vmax,12vmax) scale(1.25)}}
+
+h1{font-size:2.3rem;margin:0;letter-spacing:-.02em;background:linear-gradient(90deg,#1d4fb8,#0e9fb8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.25rem;margin:0 0 10px}
+h3{margin:0 0 6px;font-size:1.05rem}
+.kicker{margin:0 0 2px;color:var(--accent2);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.sub{color:var(--muted);margin:2px 0 22px}
+section{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:22px;margin-bottom:18px;
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 10px 36px rgba(60,100,160,.14),inset 0 1px 0 rgba(255,255,255,.9);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section{position:relative;overflow:hidden}
+section::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.4) 50%,transparent 62%);transform:translateX(-130%);animation:sheen 10s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(130%)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid>div,.box{background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+.grid h3{color:var(--accent)}
+.grid p{margin:0;font-size:.93rem}
+.formula{font-family:Consolas,Menlo,monospace;font-size:.9rem;background:rgba(47,111,228,.08);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;margin:14px 0 4px;overflow-x:auto}
+.how{margin:10px 0 0;padding-left:20px;font-size:.93rem;color:var(--muted)}
+
+label{font-size:.88rem;color:var(--muted)}
+input,select{font:inherit;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.75);color:var(--text);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,228,.2)}
+input.invalid{border-color:var(--bad);background:rgba(194,59,79,.07)}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.rows{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.items{min-width:480px}
+th{text-align:left;font-size:.82rem;color:var(--muted);font-weight:600;padding:0 6px 4px}
+td{padding:3px 6px}
+td.n{width:34px;color:var(--muted)}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--glass-hi);border:1px solid var(--line);border-radius:12px;padding:7px 14px;transition:background .2s,border-color .2s,box-shadow .2s}
+button:hover{border-color:var(--accent);background:#fff}
+button.main{background:linear-gradient(135deg,#3a7bf0,#0eb0c8);border-color:transparent;color:#fff;font-weight:600;padding:8px 24px;box-shadow:0 6px 18px rgba(47,111,228,.32)}
+button.main:hover{filter:brightness(1.07)}
+button.x{padding:4px 9px;color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#err{display:none;background:rgba(194,59,79,.1);color:var(--bad);border:1px solid rgba(194,59,79,.4);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:.93rem}
+#err ul{margin:4px 0 0;padding-left:18px}
+.note{font-size:.88rem;color:var(--muted);margin:8px 0 0}
+
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:16px;background:rgba(255,255,255,.5);border:1px solid var(--edge);margin-bottom:14px}
+.tab{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:12px}
+.tab.on{background:linear-gradient(135deg,#3a7bf0,#0eb0c8);color:#fff;box-shadow:0 4px 14px rgba(47,111,228,.3)}
+#panel>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.badge{display:inline-block;font-size:.75rem;padding:2px 10px;border-radius:99px;background:rgba(14,159,184,.14);color:#0b7f93;margin-left:8px;vertical-align:middle}
+ol.steps{padding-left:20px;margin:6px 0 10px}
+ol.steps li{margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stats div{background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:8px 12px;font-size:.85rem;color:var(--muted)}
+.stats b{display:block;font-size:1.02rem;color:var(--accent);font-family:Consolas,Menlo,monospace}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.two ul{margin:0;padding-left:18px;font-size:.92rem}
+.pro h3{color:var(--ok)} .con h3{color:var(--bad)}
+.result{margin-top:12px;padding:12px 16px;border-radius:14px;border:1px solid var(--edge);border-left:4px solid var(--accent);background:linear-gradient(135deg,rgba(58,123,240,.1),rgba(14,176,200,.1))}
+.chip{display:inline-block;margin:3px 4px 3px 0;padding:2px 11px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:.88rem}
+.bar{height:10px;border-radius:99px;background:rgba(80,120,170,.15);overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3a7bf0,#0eb0c8);border-radius:99px;transition:width .6s}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+pre{margin:8px 0 0;padding:12px 14px;border-radius:12px;background:#17263a;color:#dbe8f7;font-size:.82rem;line-height:1.5;overflow-x:auto;tab-size:4}
+.dpwrap{max-height:430px;overflow:auto;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.45);margin-top:8px}
+.dp{border-collapse:separate;border-spacing:0;font-size:.8rem;text-align:center;width:max-content;min-width:100%}
+.dp th,.dp td{padding:5px 9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:38px}
+.dp thead th{position:sticky;top:0;z-index:2;background:#e3eefb;color:var(--accent)}
+.dp tbody th{position:sticky;left:0;z-index:1;background:#edf4fc;text-align:left;font-weight:600;white-space:nowrap;min-width:170px}
+.dp thead th:first-child{left:0;z-index:3;text-align:left}
+.dp td{font-family:Consolas,Menlo,monospace}
+.dp td.took{outline:2px solid #0e9fb8;outline-offset:-2px;font-weight:700;color:#0b6f80}
+.dp td.path{outline:2px dashed #7aa7e8;outline-offset:-2px}
+.dp td.fin{background:#2f6fe4 !important;color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.82rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+#cmpTable th,#cmpTable td{padding:7px 10px;border-bottom:1px solid var(--line);font-size:.92rem}
+#cmpTable{min-width:560px}
+.good{color:var(--ok);font-weight:600} .warn{color:var(--bad);font-weight:600}
+.lbl{display:flex;align-items:center;gap:10px;font-size:.85rem;margin:5px 0}
+.lbl span:first-child{width:170px;flex:none}
+.lbl .bar{flex:1;margin:0}
+footer{margin-top:26px;text-align:center;font-size:.82rem;color:var(--muted)}
+footer b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:reduce){.bg i,section,section::after,#panel>*{animation:none}}
+</style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+<div class="wrap">
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
-    </header>
+<p class="kicker">Design and Analysis of Algorithms · Mini project</p>
+<h1>Algorithm Explorer</h1>
+<p class="sub">One packing problem, four different algorithms, compared side by side.</p>
 
-    <main class="container">
+<section>
+  <h2>About the problem</h2>
+  <div class="grid">
+    <div><h3>What is it?</h3><p>The packing (0/1 knapsack) problem: a bag can carry only a limited weight, and every item has a weight and a value. Each item is either taken whole or left behind. Which items should go in?</p></div>
+    <div><h3>Why does it matter?</h3><p>Real jobs look like this: loading a delivery van, choosing cargo for a flight, spending a fixed budget on projects, or cutting stock with little waste. A small wrong choice costs money.</p></div>
+    <div><h3>What we compute</h3><p>The set of items with the highest total value that still fits, found by four algorithms, plus how much work and time each one needed.</p></div>
+  </div>
+  <div class="formula">maximise  Σ value[i] · x[i]   subject to   Σ weight[i] · x[i] ≤ capacity,   x[i] ∈ {0, 1}</div>
+  <ol class="how">
+    <li>Enter the capacity and your items (or load an example).</li>
+    <li>Press Solve. All four algorithms run on the same data.</li>
+    <li>Switch tabs to read each method, its complexity, its Python code and its result.</li>
+  </ol>
+</section>
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
-            <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
-            </p>
-            <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
-            </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
-            </div>
-        </section>
+<section>
+  <h2>Enter your data</h2>
+  <div class="top">
+    <div><label for="cap">Bag capacity (whole number)</label><input id="cap" type="number" min="1" step="1" value="50"></div>
+    <div><label for="preset">Example data</label>
+      <select id="preset">
+        <option value="trap">Camping trip (greedy fails)</option>
+        <option value="van">Delivery van (10 parcels)</option>
+        <option value="budget">Project budget (6 projects)</option>
+        <option value="rand">Random (12 items)</option>
+      </select></div>
+  </div>
+  <div class="rows">
+    <table class="items">
+      <thead><tr><th></th><th>Item name</th><th>Weight</th><th>Value</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+  </div>
+  <div class="btns">
+    <button type="button" id="add">+ Add item</button>
+    <button type="button" id="load">Load example</button>
+    <button type="button" id="clear">Clear all</button>
+    <button type="button" class="main" id="solve">Solve</button>
+  </div>
+  <div id="err" role="alert"></div>
+  <p class="note">Rules: capacity 1 to 10,000; weights are whole numbers above 0; values are whole numbers, 0 or more; 1 to 20 items.</p>
+</section>
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
-            </p>
+<section id="out" style="display:none">
+  <h2>Pick an approach</h2>
+  <div class="tabs" id="tabs"></div>
+  <div id="panel"></div>
+</section>
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+<section id="cmp" style="display:none">
+  <h2>Side by side</h2>
+  <div class="rows"><table id="cmpTable"></table></div>
+  <h3 style="margin-top:16px">Work done (log scale)</h3>
+  <div id="bars"></div>
+  <p class="note" id="cmpNote"></p>
+</section>
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
+<section id="dpSec" style="display:none">
+  <h2>Dynamic programming table</h2>
+  <div id="dpBox"></div>
+</section>
 
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
+<footer>
+  Prepared by <b>Dasari Sanjay Bhargav</b> · PRN: <b>250200509</b> · Section-7
+</footer>
+</div>
 
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
+<script>
+// Python source of each algorithm (injected from algorithms.py when the site is built)
+const PY = {"brute": "def brute_force(items, capacity):\n    n = len(items)\n    best_value, best_weight, best_set, ops = 0, 0, [], 0\n    for mask in range(1 << n):              # every possible subset of items\n        weight = value = 0\n        for i in range(n):\n            if mask >> i & 1:               # is item i in this subset?\n                weight += items[i][1]\n                value += items[i][2]\n        ops += 1\n        if weight <= capacity and value > best_value:\n            best_value, best_weight = value, weight\n            best_set = [i for i in range(n) if mask >> i & 1]\n    return {\"value\": best_value, \"weight\": best_weight, \"chosen\": best_set, \"ops\": ops}\n", "greedy": "def greedy(items, capacity):\n    # best value-per-kilo first\n    order = sorted(range(len(items)), key=lambda i: items[i][2] / items[i][1], reverse=True)\n    weight = value = 0\n    chosen = []\n    for i in order:\n        if weight + items[i][1] <= capacity:    # take it only if it still fits\n            weight += items[i][1]\n            value += items[i][2]\n            chosen.append(i)\n    return {\"value\": value, \"weight\": weight, \"chosen\": sorted(chosen), \"ops\": len(order)}\n", "dp": "def dynamic_programming(items, capacity):\n    n = len(items)\n    # table[i][c] = best value using the first i items with a bag of size c\n    table = [[0] * (capacity + 1) for _ in range(n + 1)]\n    ops = 0\n    for i in range(1, n + 1):\n        _, w, v = items[i - 1]\n        for c in range(capacity + 1):\n            ops += 1\n            table[i][c] = table[i - 1][c]                       # skip item i\n            if w <= c and table[i - 1][c - w] + v > table[i][c]:\n                table[i][c] = table[i - 1][c - w] + v           # take item i\n    # walk back up the table to find which items were taken\n    chosen, c = [], capacity\n    for i in range(n, 0, -1):\n        if table[i][c] != table[i - 1][c]:\n            chosen.append(i - 1)\n            c -= items[i - 1][1]\n    weight = sum(items[i][1] for i in chosen)\n    return {\"value\": table[n][capacity], \"weight\": weight, \"chosen\": sorted(chosen), \"ops\": ops}\n", "dc": "def _all_subsets(items, lo, hi, capacity, counter):\n    \"\"\"Divide the item list in half, solve each half, then combine.\"\"\"\n    if hi - lo == 0:\n        return [(0, 0, [])]\n    if hi - lo == 1:                                # base case: one item\n        counter[0] += 2\n        subsets = [(0, 0, [])]\n        if items[lo][1] <= capacity:\n            subsets.append((items[lo][1], items[lo][2], [lo]))\n        return subsets\n    mid = (lo + hi) // 2\n    left = _all_subsets(items, lo, mid, capacity, counter)\n    right = _all_subsets(items, mid, hi, capacity, counter)\n    combined = []                                   # combine: pair every left subset with every right one\n    for w1, v1, s1 in left:\n        for w2, v2, s2 in right:\n            counter[0] += 1\n            if w1 + w2 <= capacity:\n                combined.append((w1 + w2, v1 + v2, s1 + s2))\n    return combined\n\n\ndef divide_and_conquer(items, capacity):\n    n = len(items)\n    half = n // 2\n    counter = [0]\n    left = _all_subsets(items, 0, half, capacity, counter)\n    right = _all_subsets(items, half, n, capacity, counter)\n    right.sort(key=lambda s: s[0])                  # sort right half by weight\n    weights = [s[0] for s in right]\n    best_up_to = []                                 # best-value subset among the lightest k\n    top = right[0]\n    for s in right:\n        if s[1] > top[1]:\n            top = s\n        best_up_to.append(top)\n    best = (0, 0, [])\n    for w1, v1, s1 in left:                         # for each left subset, find its best partner\n        counter[0] += 1\n        pos = bisect_right(weights, capacity - w1) - 1\n        partner = best_up_to[pos]\n        if v1 + partner[1] > best[1]:\n            best = (w1 + partner[0], v1 + partner[1], s1 + partner[2])\n    return {\"value\": best[1], \"weight\": best[0], \"chosen\": sorted(best[2]), \"ops\": counter[0]}\n"};
 
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
+// ---------- text shown in each tab ----------
+const INFO = {
+  brute: {
+    title: "Brute force", kind: "Exhaustive search",
+    idea: "Try every possible way of filling the bag and keep the best one that fits. Nothing clever, so it can never be wrong.",
+    steps: [
+      "With n items there are 2ⁿ ways to choose (each item is in or out).",
+      "Count from 0 to 2ⁿ−1. The binary digits of each number say which items are chosen.",
+      "For each choice add up the total weight and total value.",
+      "If the weight fits and the value beats the best so far, remember this choice.",
+      "After the last choice, the remembered one is the answer."
+    ],
+    time: "O(2ⁿ · n)", space: "O(n)",
+    why: "2ⁿ subsets, and each one costs up to n steps to add up. Adding one item doubles the work.",
+    pros: ["Always gives the optimal answer", "Very easy to write and to check"],
+    cons: ["Becomes impossible after about 25 items", "Does a lot of pointless work"],
+    use: "Only for tiny inputs, or to test other algorithms."
+  },
+  greedy: {
+    title: "Greedy", kind: "Greedy choice",
+    idea: "Always grab the item that gives the most value per kilo, as long as it still fits. It never goes back to change a decision.",
+    steps: [
+      "Compute value ÷ weight for each item.",
+      "Sort the items from the best ratio to the worst.",
+      "Go down the sorted list. If the item fits in the space left, take it, otherwise skip it.",
+      "Stop at the end of the list. The taken items are the answer."
+    ],
+    time: "O(n log n)", space: "O(n)",
+    why: "The sort costs n log n and the single pass afterwards costs only n.",
+    pros: ["Extremely fast", "Simple, works for huge inputs"],
+    cons: ["Not always optimal, since an early choice can block a better combination", "Hard to know how far off it is"],
+    use: "When speed matters more than the perfect answer, or an approximate answer is fine."
+  },
+  dp: {
+    title: "Dynamic programming", kind: "Table of subproblems",
+    idea: "Solve small versions of the problem first (fewer items, smaller bag) and store the answers, so each one is calculated only once.",
+    steps: [
+      "Make a table: cell [i][c] = best value using the first i items with a bag of size c.",
+      "Row 0 is all zeros (no items, no value).",
+      "For item i and size c: if the item is too heavy, copy the cell above. Otherwise take the larger of “skip it” (cell above) and “take it” (its value + cell [i−1][c − weight]).",
+      "Fill the table row by row. The bottom-right cell is the best total value.",
+      "Walk back up from that cell: wherever a cell differs from the one above, that item was taken."
+    ],
+    time: "O(n · W)", space: "O(n · W)",
+    why: "The table has (n+1) rows and W+1 columns and each cell takes constant time. W is the capacity.",
+    pros: ["Always optimal", "Much faster than brute force when the capacity is small"],
+    cons: ["Slow and memory-hungry when W is huge", "Needs whole-number weights"],
+    use: "The standard choice for exact answers when capacity is a reasonable size."
+  },
+  dc: {
+    title: "Divide and conquer", kind: "Meet in the middle",
+    idea: "Split the items into two halves, list every subset of each half, then join the halves smartly instead of testing all full combinations.",
+    steps: [
+      "Divide: cut the item list in half, and keep cutting recursively until one item is left.",
+      "Conquer: one item has two subsets, “take” or “leave”. Return them.",
+      "Combine: pair up the subsets of the two sub-halves (dropping those over capacity) and return the result upward. This gives every valid subset of each big half.",
+      "Sort the right half by weight and record the best value seen so far at each position.",
+      "For every left subset, binary search the heaviest right subset that still fits and take the best value up to that point.",
+      "The best left + right pair found is the answer."
+    ],
+    time: "O(2^(n/2) · n)", space: "O(2^(n/2))",
+    why: "Each half has only 2^(n/2) subsets, so we avoid the full 2ⁿ. Sorting and searching the halves adds the extra n factor.",
+    pros: ["Optimal answer", "Handles about 40 items where brute force cannot", "Capacity can be large"],
+    cons: ["Uses a lot of memory for the subset lists", "More complex to write"],
+    use: "Exact answer, few items, and a capacity too big for the DP table."
+  }
+};
+const ORDER = ["brute", "greedy", "dp", "dc"];
 
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
-                </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
-            </div>
+// ---------- the four algorithms (same logic as algorithms.py) ----------
+function bruteForce(items, cap){
+  const n = items.length;
+  let best = {value:0, weight:0, chosen:[]}, ops = 0;
+  for(let mask = 0; mask < (1 << n); mask++){
+    let w = 0, v = 0;
+    for(let i = 0; i < n; i++) if(mask & (1 << i)){ w += items[i].w; v += items[i].v; }
+    ops++;
+    if(w <= cap && v > best.value){
+      const chosen = [];
+      for(let i = 0; i < n; i++) if(mask & (1 << i)) chosen.push(i);
+      best = {value:v, weight:w, chosen};
+    }
+  }
+  return {...best, ops, opsLabel:"subsets checked"};
+}
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+function greedy(items, cap){
+  const order = items.map((x, i) => i).sort((a, b) => items[b].v / items[b].w - items[a].v / items[a].w);
+  let w = 0, v = 0; const chosen = [];
+  for(const i of order){
+    if(w + items[i].w <= cap){ w += items[i].w; v += items[i].v; chosen.push(i); }
+  }
+  return {value:v, weight:w, chosen:chosen.sort((a, b) => a - b), ops:order.length, opsLabel:"items looked at"};
+}
 
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
-        </section>
+function dynamic(items, cap){
+  const n = items.length, t = [], taken = new Set();
+  let ops = 0;
+  for(let i = 0; i <= n; i++) t.push(new Array(cap + 1).fill(0));
+  for(let i = 1; i <= n; i++){
+    const {w, v} = items[i - 1];
+    for(let c = 0; c <= cap; c++){
+      ops++;
+      t[i][c] = t[i - 1][c];
+      if(w <= c && t[i - 1][c - w] + v > t[i][c]) t[i][c] = t[i - 1][c - w] + v;
+    }
+  }
+  const chosen = [], trace = []; let c = cap, weight = 0;
+  for(let i = n; i >= 1; i--){                          // walk back up from the bottom-right cell
+    const took = t[i][c] !== t[i - 1][c];
+    trace.push({i, c, cur:t[i][c], above:t[i - 1][c], took});
+    if(took){ chosen.push(i - 1); taken.add(i + "," + c); c -= items[i - 1].w; weight += items[i - 1].w; }
+  }
+  return {value:t[n][cap], weight, chosen:chosen.sort((a, b) => a - b), ops, opsLabel:"table cells filled", table:t, taken, trace};
+}
 
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
-            </p>
+function allSubsets(items, lo, hi, cap, counter){
+  if(hi - lo === 0) return [{w:0, v:0, set:[]}];
+  if(hi - lo === 1){                                   // base case: one item
+    counter.n += 2;
+    const out = [{w:0, v:0, set:[]}];
+    if(items[lo].w <= cap) out.push({w:items[lo].w, v:items[lo].v, set:[lo]});
+    return out;
+  }
+  const mid = (lo + hi) >> 1;
+  const L = allSubsets(items, lo, mid, cap, counter), R = allSubsets(items, mid, hi, cap, counter);
+  const out = [];                                      // combine the two halves
+  for(const a of L) for(const b of R){
+    counter.n++;
+    if(a.w + b.w <= cap) out.push({w:a.w + b.w, v:a.v + b.v, set:a.set.concat(b.set)});
+  }
+  return out;
+}
 
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
-                    Brute Force
-                </button>
+function divideConquer(items, cap){
+  const n = items.length, half = n >> 1, counter = {n:0};
+  const left = allSubsets(items, 0, half, cap, counter);
+  const right = allSubsets(items, half, n, cap, counter);
+  right.sort((a, b) => a.w - b.w);
+  const bestUpTo = []; let top = right[0];
+  for(const s of right){ if(s.v > top.v) top = s; bestUpTo.push(top); }
+  let ans = {w:0, v:0, set:[]};
+  for(const a of left){
+    counter.n++;
+    let lo = 0, hi = right.length - 1, pos = -1;       // binary search: heaviest partner that fits
+    while(lo <= hi){
+      const m = (lo + hi) >> 1;
+      if(a.w + right[m].w <= cap){ pos = m; lo = m + 1; } else hi = m - 1;
+    }
+    const p = bestUpTo[pos];
+    if(a.v + p.v > ans.v) ans = {w:a.w + p.w, v:a.v + p.v, set:a.set.concat(p.set)};
+  }
+  return {value:ans.v, weight:ans.w, chosen:ans.set.slice().sort((x, y) => x - y), ops:counter.n, opsLabel:"subsets built + lookups"};
+}
 
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
-                </button>
+const SOLVERS = {brute:bruteForce, greedy:greedy, dp:dynamic, dc:divideConquer};
 
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
-                    Dynamic Programming
-                </button>
+// ---------- example data ----------
+const PRESETS = {
+  trap: {cap:50, rows:[["Camera kit",10,60],["Tent",20,100],["Sleeping bag",30,120]]},
+  van: {cap:40, rows:[["Medicine box",4,40],["Laptops",9,63],["Groceries",14,42],["Furniture part",18,50],["Books",8,24],["Electronics",6,54],["Clothes",11,30],["Tools",7,28],["Toys",5,15],["Cameras",3,33]]},
+  budget: {cap:60, rows:[["App revamp",25,70],["CRM",18,45],["Website",12,30],["Staff training",10,22],["Security audit",20,55],["Cloud migration",30,68]]}
+};
+function randomPreset(){
+  const rows = []; let total = 0;
+  for(let i = 1; i <= 12; i++){
+    const w = 1 + Math.floor(Math.random() * 15), v = 5 + Math.floor(Math.random() * 56);
+    total += w; rows.push(["Item " + i, w, v]);
+  }
+  return {cap:Math.max(5, Math.round(total / 2)), rows};
+}
 
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
-                </button>
-            </div>
-        </section>
+// ---------- form ----------
+const body = document.getElementById("items"), errBox = document.getElementById("err");
 
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
+function addRow(name = "", w = "", v = ""){
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td class="n"></td><td><input class="nm" type="text" maxlength="30" placeholder="e.g. Laptop"></td>' +
+    '<td><input class="wt" type="number" min="1" step="1"></td><td><input class="vl" type="number" min="0" step="1"></td>' +
+    '<td><button type="button" class="x" title="Remove">✕</button></td>';
+  tr.querySelector(".nm").value = name; tr.querySelector(".wt").value = w; tr.querySelector(".vl").value = v;
+  tr.querySelector(".x").onclick = () => { tr.remove(); renumber(); };
+  body.appendChild(tr); renumber();
+}
+function renumber(){ [...body.children].forEach((tr, i) => tr.querySelector(".n").textContent = (i + 1) + "."); }
+function loadPreset(){
+  const key = document.getElementById("preset").value;
+  const p = key === "rand" ? randomPreset() : PRESETS[key];
+  body.innerHTML = ""; p.rows.forEach(r => addRow(...r));
+  document.getElementById("cap").value = p.cap;
+  showErrors([]);
+}
 
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
+function readForm(){
+  const errors = [];
+  document.querySelectorAll("input.invalid").forEach(e => e.classList.remove("invalid"));
+  const capEl = document.getElementById("cap"), capRaw = capEl.value.trim(), cap = Number(capRaw);
+  if(capRaw === "" || !Number.isInteger(cap) || cap < 1){ errors.push("Capacity must be a whole number of at least 1."); capEl.classList.add("invalid"); }
+  else if(cap > 10000){ errors.push("Capacity can’t be more than 10,000 (the DP table would get too big)."); capEl.classList.add("invalid"); }
+  const rows = [...body.children], items = [];
+  if(rows.length === 0) errors.push("Add at least one item.");
+  if(rows.length > 20) errors.push("Too many items. The limit is 20.");
+  rows.forEach((tr, i) => {
+    const name = tr.querySelector(".nm").value.trim() || ("Item " + (i + 1));
+    const wEl = tr.querySelector(".wt"), vEl = tr.querySelector(".vl");
+    const w = Number(wEl.value.trim()), v = Number(vEl.value.trim());
+    let bad = false;
+    if(wEl.value.trim() === "" || !Number.isInteger(w) || w < 1){ errors.push("Row " + (i + 1) + ": weight must be a whole number above 0."); wEl.classList.add("invalid"); bad = true; }
+    if(vEl.value.trim() === "" || !Number.isInteger(v) || v < 0){ errors.push("Row " + (i + 1) + ": value must be a whole number, 0 or more."); vEl.classList.add("invalid"); bad = true; }
+    if(!bad) items.push({name, w, v});
+  });
+  return {cap, items, errors};
+}
+function showErrors(list){
+  if(!list.length){ errBox.style.display = "none"; return; }
+  errBox.innerHTML = "<b>Please fix this first:</b><ul>" + list.map(e => "<li>" + e + "</li>").join("") + "</ul>";
+  errBox.style.display = "block";
+}
 
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
+// ---------- output ----------
+let results = null, current = "brute", data = null;
+const fmt = n => n.toLocaleString();
 
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
-            </button>
+function renderTabs(){
+  const box = document.getElementById("tabs"); box.innerHTML = "";
+  ORDER.forEach(k => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tab" + (k === current ? " on" : ""); b.textContent = INFO[k].title;
+    b.onclick = () => { current = k; renderTabs(); renderPanel(); };
+    box.appendChild(b);
+  });
+}
 
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
-                </p>
-            </div>
-        </section>
+function traceHtml(r){
+  const li = r.trace.map(s => {
+    const it = data.items[s.i - 1];
+    return "<li>Row " + s.i + " (" + esc(it.name) + "): cell [" + s.i + "][" + s.c + "] = <b>" + s.cur + "</b>, cell above = <b>" + s.above + "</b> → " +
+      (s.took ? "values differ, so <b>take it</b>; capacity left = " + s.c + " − " + it.w + " = " + (s.c - it.w)
+              : "same value, so <b>skip it</b>; capacity stays " + s.c) + "</li>";
+  }).join("");
+  return '<h3 style="margin-top:16px">Checking the answer: walking back up the table</h3><p class="note" style="margin-top:0">Start at the bottom-right cell. If a cell differs from the one directly above it, that item was taken.</p><ol class="steps">' + li + "</ol>";
+}
 
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
+function dpTable(r){
+  const n = data.items.length, cap = data.cap;
+  const head = '' +
+    '<p class="note">Each cell is the best value using the first <b>i</b> items with a bag of size <b>c</b>. Rows are items, columns are capacities 0 to ' + cap + '. The bottom-right cell is the final answer.</p>';
+  if(cap > 100) return head + '<p class="note">The table isn’t drawn for capacities above 100 (too wide to read), but the algorithm still fills all ' + fmt(n * (cap + 1)) + ' cells.</p>';
+  const max = r.value || 1, pathSet = new Set(r.trace.map(s => s.i + "," + s.c));
+  let h = '<div class="dpwrap"><table class="dp"><thead><tr><th>Item \\ capacity</th>';
+  for(let c = 0; c <= cap; c++) h += "<th>" + c + "</th>";
+  h += "</tr></thead><tbody>";
+  r.table.forEach((row, i) => {
+    const label = i === 0 ? "i=0 · no items" : "i=" + i + " · " + esc(data.items[i - 1].name) + " (w" + data.items[i - 1].w + ", v" + data.items[i - 1].v + ")";
+    h += "<tr><th>" + label + "</th>";
+    row.forEach((val, c) => {
+      const cls = (i === n && c === cap) ? "fin" : (r.taken.has(i + "," + c) ? "took" : (pathSet.has(i + "," + c) ? "path" : ""));
+      h += '<td class="' + cls + '" style="background:rgba(47,111,228,' + (0.04 + 0.32 * val / max).toFixed(2) + ')">' + val + "</td>";
+    });
+    h += "</tr>";
+  });
+  return head + h + '</tbody></table></div><div class="legend"><span><i style="background:rgba(47,111,228,.3)"></i>darker = higher value</span><span><i style="outline:2px solid #0e9fb8;outline-offset:-2px"></i>item taken on the way back</span><span><i style="background:#2f6fe4"></i>final answer</span><span><i style="outline:2px dashed #7aa7e8;outline-offset:-2px"></i>checked, item skipped</span></div>' + traceHtml(r);
+}
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+function renderPanel(){
+  const info = INFO[current], r = results[current];
+  const chips = r.chosen.map(i => '<span class="chip">' + esc(data.items[i].name) + " · w" + data.items[i].w + " · v" + data.items[i].v + "</span>").join("");
+  const pct = Math.round(r.weight / data.cap * 100);
+  document.getElementById("panel").innerHTML =
+    '<h3>' + info.title + '<span class="badge">' + info.kind + "</span></h3>" +
+    "<p>" + info.idea + "</p>" +
+    '<ol class="steps">' + info.steps.map(s => "<li>" + s + "</li>").join("") + "</ol>" +
+    '<div class="stats"><div>Time complexity<b>' + info.time + "</b></div><div>Space complexity<b>" + info.space + "</b></div>" +
+    "<div>Work done<b>" + fmt(r.ops) + "</b>" + r.opsLabel + "</div><div>Run time<b>" + r.ms.toFixed(2) + " ms</b>in this browser</div></div>" +
+    '<p class="note"><b>Why this complexity:</b> ' + info.why + "</p>" +
+    '<div class="two"><div class="box pro"><h3>Strengths</h3><ul>' + info.pros.map(x => "<li>" + x + "</li>").join("") + '</ul></div>' +
+    '<div class="box con"><h3>Weaknesses</h3><ul>' + info.cons.map(x => "<li>" + x + "</li>").join("") + "</ul></div></div>" +
+    '<p class="note"><b>Best used when:</b> ' + info.use + "</p>" +
+    '<div class="result"><b>Result for your input</b><br>' + (chips || "Nothing fits in the bag.") +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    "Total value <b>" + r.value + "</b> · weight <b>" + r.weight + " / " + data.cap + "</b> (" + pct + "% full)</div>" +
+    (current === "dp" ? '<p class="note">The full DP table for your data is at the bottom of the page.</p>' : "") +
+    '<details open><summary>Python code</summary><button type="button" id="copy" style="margin-top:8px">Copy code</button><pre><code id="code"></code></pre></details>';
+  document.getElementById("code").textContent = PY[current];
+  document.getElementById("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(PY[current]); e.target.textContent = "Copied"; }
+    catch(err){ e.target.textContent = "Select the code and press Ctrl+C"; }
+  };
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
-            </p>
-        </section>
+function renderCompare(){
+  const best = Math.max(...ORDER.map(k => results[k].value));
+  const maxLog = Math.log10(Math.max(...ORDER.map(k => results[k].ops)) + 1) || 1;
+  let t = "<tr><th>Approach</th><th>Technique</th><th>Value</th><th>Weight</th><th>Work done</th><th>Time (ms)</th><th>Optimal?</th></tr>", bars = "";
+  ORDER.forEach(k => {
+    const r = results[k], ok = r.value === best;
+    t += "<tr><td>" + INFO[k].title + "</td><td>" + INFO[k].kind + "</td><td>" + r.value + "</td><td>" + r.weight + "</td><td>" + fmt(r.ops) + "</td><td>" + r.ms.toFixed(2) + '</td><td class="' + (ok ? "good" : "warn") + '">' + (ok ? "yes" : "no") + "</td></tr>";
+    bars += '<div class="lbl"><span>' + INFO[k].title + '</span><div class="bar"><i style="width:' + Math.max(3, Math.log10(r.ops + 1) / maxLog * 100) + '%"></i></div><span style="width:70px;text-align:right">' + fmt(r.ops) + "</span></div>";
+  });
+  document.getElementById("cmpTable").innerHTML = t;
+  document.getElementById("bars").innerHTML = bars;
+  const g = results.greedy.value;
+  document.getElementById("cmpNote").textContent = g < best
+    ? "Greedy found " + g + " but the best possible is " + best + ". It chose what looked best at each step, and that blocked a better combination later."
+    : "All four reached the same value here. Load “Camping trip” to see a case where greedy falls short.";
+}
 
-    </main>
+function renderDpSection(){
+  document.getElementById("dpSec").style.display = "block";
+  document.getElementById("dpBox").innerHTML = dpTable(results.dp);
+}
 
-    <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
-    </footer>
+function solve(){
+  const input = readForm();
+  showErrors(input.errors);
+  if(input.errors.length){
+    document.getElementById("out").style.display = "none";
+    document.getElementById("cmp").style.display = "none";
+    document.getElementById("dpSec").style.display = "none";
+    return;
+  }
+  data = input; results = {};
+  ORDER.forEach(k => { const t0 = performance.now(); results[k] = SOLVERS[k](data.items, data.cap); results[k].ms = performance.now() - t0; });
+  document.getElementById("out").style.display = "block";
+  document.getElementById("cmp").style.display = "block";
+  renderTabs(); renderPanel(); renderCompare(); renderDpSection();
+  document.getElementById("out").scrollIntoView({behavior:"smooth"});
+}
 
-    <script src="script.js"></script>
+document.getElementById("add").onclick = () => addRow();
+document.getElementById("load").onclick = loadPreset;
+document.getElementById("preset").onchange = loadPreset;
+document.getElementById("clear").onclick = () => { body.innerHTML = ""; addRow(); showErrors([]); };
+document.getElementById("solve").onclick = solve;
+loadPreset();
+</script>
 </body>
 </html>

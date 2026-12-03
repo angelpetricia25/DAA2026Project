@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Backpack Optimizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Smart Backpack Optimizer</h1>
+    <p>Explore Four Different Algorithms</p>
+</header>
+
+<div class="container">
+
+    <section class="intro">
+        <h2>About the Problem</h2>
+        <p>
+            The Knapsack Problem selects valuable items
+            without exceeding the maximum bag capacity.
+            We solve it using four different algorithms.
+        </p>
+    </section>
+
+    <section class="input-section">
+        <h2>Enter Your Items</h2>
+
+        <label>Item Weights (comma separated)</label>
+        <input id="weights" value="2,3,4,5"
+               placeholder="Example: 2,3,4,5">
+
+        <label>Item Values (comma separated)</label>
+        <input id="values" value="3,4,5,6"
+               placeholder="Example: 3,4,5,6">
+
+        <label>Maximum Bag Capacity</label>
+        <input id="capacity" type="number" value="5"
+               min="1">
+
+        <button onclick="runAlgorithms()">
+            Solve Problem
+        </button>
+
+        <p id="error"></p>
+    </section>
+
+    <section class="results">
+        <h2>Choose an Algorithm</h2>
+
+        <div class="tabs">
+            <button onclick="showResult('brute')">
+                Brute Force
+            </button>
+
+            <button onclick="showResult('greedy')">
+                Greedy
+            </button>
+
+            <button onclick="showResult('dp')">
+                Dynamic Programming
+            </button>
+
+            <button onclick="showResult('backtracking')">
+                Backtracking
+            </button>
+        </div>
+
+        <div id="output">
+            <h3>Algorithm Results</h3>
+            <p>Enter your items and click Solve Problem.</p>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>DAA Project | Smart Backpack Optimizer</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

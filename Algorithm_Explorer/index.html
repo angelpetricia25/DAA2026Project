@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algorithm Explorer — Smart Cargo Packing (0/1 Knapsack)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            soft: '0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and subtle custom scrollbar */
+    html {
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Top Navigation / Header Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 backdrop-blur-md bg-white/95">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Brand Logo Icon -->
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+            Algorithm Explorer
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">
+            Solving the Real-World Cargo Packing Problem (0/1 Knapsack)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+          4 Approaches Compared
+        </span>
+        <a href="#comparison-section" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition">
+          Comparison Table
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- SECTION 1: Problem Overview (3 Info Cards) -->
+    <section aria-labelledby="overview-heading">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="overview-heading" class="text-sm font-semibold uppercase tracking-wider text-slate-500">
+          Problem Overview
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Card 1: What the Problem Is -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft hover:border-indigo-200 transition">
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">What the Problem Is</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Given a set of indivisible packages—each with a specific <strong class="text-slate-800">weight (kg)</strong> and <strong class="text-slate-800">value (₹)</strong>—select the best combination to load into a delivery truck with a fixed maximum weight capacity. Every package is either taken whole (1) or left behind (0).
+          </p>
+        </article>
+
+        <!-- Card 2: Why It Matters in Real Life -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft hover:border-emerald-200 transition">
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">Why It Matters in Real Life</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Optimal resource allocation under strict limits is used daily in <strong class="text-slate-800">e-commerce logistics</strong>, <strong class="text-slate-800">air cargo loading</strong>, <strong class="text-slate-800">cloud server VM scheduling</strong>, and <strong class="text-slate-800">capital budgeting</strong>—where choosing the wrong algorithm can cost millions in lost revenue or slow systems down.
+          </p>
+        </article>
+
+        <!-- Card 3: What This Program Computes -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft hover:border-amber-200 transition">
+          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 mb-1.5">What This Program Computes</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            This tool runs <strong class="text-slate-800">four distinct algorithms</strong> on your exact cargo dataset to compute the highest-value package subset within capacity—measuring <strong class="text-slate-800">total value (₹)</strong>, <strong class="text-slate-800">weight utilization</strong>, <strong class="text-slate-800">execution time</strong>, and <strong class="text-slate-800">operations count</strong>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Interactive Input Form & Validation -->
+    <section aria-labelledby="input-heading" class="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
+      <!-- Top Bar with Presets -->
+      <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 id="input-heading" class="text-lg font-bold text-slate-900">Cargo Configuration & Input Data</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Customize truck capacity and packages below, or load a preset scenario.</p>
+        </div>
+
+        <!-- Quick Preset Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Presets:</span>
+          <button type="button" id="preset-default" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition shadow-xs">
+            E-Commerce Delivery (6)
+          </button>
+          <button type="button" id="preset-greedy-trap" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 transition shadow-xs">
+            The Greedy Trap (3)
+          </button>
+          <button type="button" id="preset-heavy" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 transition shadow-xs">
+            Heavy Logistics (12)
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Inline Validation Banner (Hidden by default) -->
+        <div id="validation-banner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-4 text-rose-800" role="alert" aria-live="polite">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="space-y-1 text-sm">
+              <p class="font-semibold text-rose-900">Please fix the following input issues before running:</p>
+              <ul id="validation-list" class="list-disc list-inside space-y-0.5 text-rose-700"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Controls Grid: Capacity + Add New Package -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Max Truck Capacity Card -->
+          <div class="lg:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="capacity-input" class="block text-sm font-semibold text-slate-800">
+                Max Truck Capacity (kg)
+              </label>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-200/70 text-slate-600">1 – 200 kg</span>
+            </div>
+            <div class="relative">
+              <input
+                type="number"
+                id="capacity-input"
+                min="1"
+                max="200"
+                step="1"
+                value="15"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 pr-12 font-mono text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                placeholder="e.g. 15"
+              />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">kg</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Must be a whole number between 1 and 200 kg.
+            </p>
+          </div>
+
+          <!-- Add New Package Form -->
+          <div class="lg:col-span-8 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-800">Add a New Package</span>
+              <span id="item-count-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                6 / 18 items
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label for="new-name" class="sr-only">Package Name</label>
+                <input
+                  type="text"
+                  id="new-name"
+                  maxlength="40"
+                  placeholder="Package Name (e.g. Medical Kit)"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="new-weight" class="sr-only">Weight in kg</label>
+                <input
+                  type="number"
+                  id="new-weight"
+                  min="1"
+                  max="200"
+                  step="1"
+                  placeholder="Weight (kg)"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-value" class="sr-only">Value in ₹</label>
+                <input
+                  type="number"
+                  id="new-value"
+                  min="1"
+                  step="1"
+                  placeholder="Value (₹)"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <button
+                  type="button"
+                  id="add-item-btn"
+                  class="w-full h-full min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-3 py-2 transition shadow-xs"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Add
+                </button>
+              </div>
+            </div>
+            <p id="add-item-error" class="hidden text-xs font-medium text-rose-600"></p>
+          </div>
+        </div>
+
+        <!-- Editable Package List Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 w-12 text-center">#</th>
+                  <th class="py-3 px-4 min-w-[180px]">Package Name</th>
+                  <th class="py-3 px-4 w-36">Weight (kg)</th>
+                  <th class="py-3 px-4 w-40">Value (₹)</th>
+                  <th class="py-3 px-4 w-32 text-right">Ratio (₹/kg)</th>
+                  <th class="py-3 px-4 w-20 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="package-table-body" class="divide-y divide-slate-100 text-sm bg-white">
+                <!-- Dynamically rendered rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Run Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span id="dirty-indicator" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              Inputs changed — click Run to recalculate
+            </span>
+            <span id="ready-indicator" class="inline-flex items-center gap-1.5 text-slate-500">
+              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              All 4 algorithms synced with current inputs
+            </span>
+          </div>
+
+          <button
+            type="button"
+            id="run-all-btn"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base px-6 py-3 shadow-sm hover:shadow transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Run All 4 Algorithms
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Four-Algorithm Interactive Explorer -->
+    <section aria-labelledby="explorer-heading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div>
+          <h2 id="explorer-heading" class="text-xl font-bold text-slate-900">Algorithm Explorer</h2>
+          <p class="text-sm text-slate-500">Switch between the four approaches to inspect step-by-step logic, complexity, and live execution results.</p>
+        </div>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Algorithm Approaches">
+        <button type="button" role="tab" data-tab="bruteForce" aria-selected="true" class="algo-tab text-left p-3.5 rounded-xl border transition shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wide tab-num">01</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tab-complexity">O(2ⁿ)</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Brute Force</div>
+          <div class="text-xs text-slate-500 mt-0.5">Exhaustive Search</div>
+        </button>
+
+        <button type="button" role="tab" data-tab="greedy" aria-selected="false" class="algo-tab text-left p-3.5 rounded-xl border transition shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wide tab-num">02</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tab-complexity">O(n log n)</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Greedy Heuristic</div>
+          <div class="text-xs text-slate-500 mt-0.5">Value-to-Weight Ratio</div>
+        </button>
+
+        <button type="button" role="tab" data-tab="dp" aria-selected="false" class="algo-tab text-left p-3.5 rounded-xl border transition shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wide tab-num">03</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tab-complexity">O(n · W)</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Dynamic Programming</div>
+          <div class="text-xs text-slate-500 mt-0.5">Bottom-Up Tabulation</div>
+        </button>
+
+        <button type="button" role="tab" data-tab="branchBound" aria-selected="false" class="algo-tab text-left p-3.5 rounded-xl border transition shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-mono font-semibold uppercase tracking-wide tab-num">04</span>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tab-complexity">O(2ⁿ) pruned</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Branch &amp; Bound</div>
+          <div class="text-xs text-slate-500 mt-0.5">Backtracking + Upper Bounds</div>
+        </button>
+      </div>
+
+      <!-- Active Algorithm Detail Panel -->
+      <div id="algorithm-panel" class="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+    </section>
+
+    <!-- SECTION 4: Side-by-Side Comparison Summary Table -->
+    <section id="comparison-section" aria-labelledby="comparison-heading" class="bg-white rounded-2xl border border-slate-200 shadow-soft overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="comparison-heading" class="text-lg font-bold text-slate-900">Side-by-Side Comparison Summary</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Direct performance and optimality comparison across all four approaches on the current input.</p>
+        </div>
+        <span id="comparison-meta" class="font-mono text-xs text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+          <!-- Populated dynamically -->
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Algorithm</th>
+              <th class="py-3.5 px-4">Time Complexity</th>
+              <th class="py-3.5 px-4">Space Complexity</th>
+              <th class="py-3.5 px-4 text-right">Total Value (₹)</th>
+              <th class="py-3.5 px-4 text-right">Weight Used</th>
+              <th class="py-3.5 px-4 text-right">Operations</th>
+              <th class="py-3.5 px-4 text-right">Exec Time</th>
+              <th class="py-3.5 px-5 text-center">Optimal Status</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400 border-t border-slate-200/70 mt-6">
+    <p>Algorithm Explorer &middot; 0/1 Knapsack Cargo Packing Interactive Visualizer &middot; Built with Vanilla JS &amp; Tailwind CSS</p>
+  </footer>
+
+  <!-- Application Script -->
+  <script>
+    /**
+     * =========================================================================
+     * ALGORITHM EXPLORER: SMART CARGO PACKING (0/1 KNAPSACK)
+     * Single-file Vanilla JavaScript implementation of 4 algorithmic paradigms:
+     *   1. Brute Force (Exhaustive Search)
+     *   2. Greedy Heuristic (Value-to-Weight Ratio)
+     *   3. Dynamic Programming (Bottom-Up Tabulation)
+     *   4. Backtracking with Branch & Bound
+     * =========================================================================
+     */
+
+    // Currency & number formatters (Indian numbering system for ₹)
+    const inrFormatter = new Intl.NumberFormat('en-IN');
+    const formatINR = (val) => `₹${inrFormatter.format(Math.round(val))}`;
+    const formatNum = (val) => inrFormatter.format(val);
+
+    // Preset Datasets
+    const PRESETS = {
+      default: {
+        capacity: 15,
+        items: [
+          { id: 1, name: 'Smartphone Batch', weight: 2, value: 4500 },
+          { id: 2, name: 'Laptop Crate', weight: 5, value: 9200 },
+          { id: 3, name: 'Medical Supplies', weight: 4, value: 8400 },
+          { id: 4, name: 'Camera Lenses', weight: 3, value: 5800 },
+          { id: 5, name: 'Industrial Parts', weight: 7, value: 11000 },
+          { id: 6, name: 'Smartwatch Box', weight: 2, value: 4100 }
+        ]
+      },
+      greedyTrap: {
+        capacity: 10,
+        items: [
+          { id: 1, name: 'Item A (High Ratio)', weight: 6, value: 60 },
+          { id: 2, name: 'Item B (Medium Box)', weight: 5, value: 45 },
+          { id: 3, name: 'Item C (Medium Box)', weight: 5, value: 45 }
+        ]
+      },
+      heavy: {
+        capacity: 50,
+        items: [
+          { id: 1, name: 'Server Blade A', weight: 8, value: 14500 },
+          { id: 2, name: 'GPU Accelerator', weight: 6, value: 13200 },
+          { id: 3, name: 'Fiber Optic Reels', weight: 9, value: 12800 },
+          { id: 4, name: 'Lithium Battery Pack', weight: 7, value: 11500 },
+          { id: 5, name: 'Precision Sensors', weight: 4, value: 8900 },
+          { id: 6, name: 'Drone Fleet Kit', weight: 10, value: 16400 },
+          { id: 7, name: 'Medical Cold Box', weight: 5, value: 9800 },
+          { id: 8, name: 'Solar Inverter', weight: 11, value: 15200 },
+          { id: 9, name: 'Router Chassis', weight: 6, value: 9400 },
+          { id: 10, name: 'SSD Storage Array', weight: 3, value: 7200 },
+          { id: 11, name: 'Power Supply Unit', weight: 8, value: 10600 },
+          { id: 12, name: 'Diagnostic Tablet', weight: 4, value: 7800 }
+        ]
+      }
+    };
+
+    // Algorithm Metadata & Step-by-Step Explanations
+    const ALGO_META = {
+      bruteForce: {
+        key: 'bruteForce',
+        name: 'Brute Force (Exhaustive Search)',
+        shortName: 'Brute Force',
+        timeComplexity: 'O(2ⁿ)',
+        spaceComplexity: 'O(n)',
+        optimality: 'Guaranteed Optimal',
+        isAlwaysOptimal: true,
+        steps: [
+          'Generate every possible subset of packages by deciding at each item whether to include it (1) or exclude it (0).',
+          'For n packages, this creates a binary decision tree with 2ⁿ possible leaf combinations.',
+          'For each combination, calculate the combined weight and total value (₹).',
+          'Discard any combination whose combined weight exceeds the truck capacity.',
+          'Among all valid combinations, track and return the subset that achieves the highest total value.'
+        ]
+      },
+      greedy: {
+        key: 'greedy',
+        name: 'Greedy Heuristic (Value-to-Weight Ratio)',
+        shortName: 'Greedy Heuristic',
+        timeComplexity: 'O(n log n)',
+        spaceComplexity: 'O(n)',
+        optimality: 'Heuristic (May Be Suboptimal)',
+        isAlwaysOptimal: false,
+        steps: [
+          'Calculate the value density (Value ÷ Weight, in ₹/kg) for every package.',
+          'Sort all packages in descending order of their value-to-weight ratio.',
+          'Iterate through the sorted list one package at a time.',
+          'If the current package fits in the remaining truck capacity, load it immediately; otherwise, skip it.',
+          'Stop once all packages are reviewed. Fast, but cannot backtrack if an early high-ratio item blocks a better combination.'
+        ]
+      },
+      dp: {
+        key: 'dp',
+        name: 'Dynamic Programming (Bottom-Up Tabulation)',
+        shortName: 'Dynamic Programming',
+        timeComplexity: 'O(n · W)',
+        spaceComplexity: 'O(n · W)',
+        optimality: 'Guaranteed Optimal',
+        isAlwaysOptimal: true,
+        steps: [
+          'Construct a 2D table dp[i][w] representing the maximum value achievable using the first i packages with capacity w.',
+          'Initialize row 0 (0 packages) and column 0 (0 capacity) to ₹0 as base cases.',
+          'For each package i and each capacity w from 1 to W, choose the maximum between excluding package i (dp[i-1][w]) or including it (value[i] + dp[i-1][w - weight[i]]) if it fits.',
+          'The bottom-right cell dp[n][W] holds the guaranteed optimal total value.',
+          'Trace backward from dp[n][W] to dp[0][0] to reconstruct which exact packages were selected.'
+        ]
+      },
+      branchBound: {
+        key: 'branchBound',
+        name: 'Backtracking with Branch & Bound',
+        shortName: 'Branch & Bound',
+        timeComplexity: 'O(2ⁿ) worst-case (pruned)',
+        spaceComplexity: 'O(n)',
+        optimality: 'Guaranteed Optimal',
+        isAlwaysOptimal: true,
+        steps: [
+          'Sort packages in descending order of value-to-weight ratio to find strong solutions early.',
+          'Explore the include/exclude decision tree using depth-first backtracking.',
+          'At each node, compute an optimistic Upper Bound by filling the remaining capacity fractionally with the next best-ratio items.',
+          'If a branch exceeds truck capacity OR its Upper Bound cannot beat the best valid solution found so far, prune (skip) the entire subtree.',
+          'Return the best valid combination discovered after all unpruned branches are explored.'
+        ]
+      }
+    };
+
+    // Application State
+    let state = {
+      capacity: 15,
+      items: [],
+      nextId: 100,
+      activeTab: 'bruteForce',
+      results: null,
+      isDirty: false
+    };
+
+    // =========================================================================
+    // ALGORITHM IMPLEMENTATIONS
+    // =========================================================================
+
+    /**
+     * 1. Brute Force (Exhaustive Search)
+     * Evaluates all 2^n subsets recursively using a bitmask to avoid array copy overhead.
+     */
+    function solveBruteForce(items, capacity) {
+      const t0 = performance.now();
+      const n = items.length;
+      let bestValue = 0;
+      let bestWeight = 0;
+      let bestMask = 0;
+      let operations = 0;
+      let validSubsets = 0;
+      let overweightSubsets = 0;
+
+      function dfs(index, currWeight, currValue, mask) {
+        operations++;
+        if (index === n) {
+          if (currWeight <= capacity) {
+            validSubsets++;
+            if (currValue > bestValue || (currValue === bestValue && currWeight < bestWeight)) {
+              bestValue = currValue;
+              bestWeight = currWeight;
+              bestMask = mask;
+            }
+          } else {
+            overweightSubsets++;
+          }
+          return;
+        }
+        // Branch 1: Include items[index]
+        dfs(
+          index + 1,
+          currWeight + items[index].weight,
+          currValue + items[index].value,
+          mask | (1 << index)
+        );
+        // Branch 2: Exclude items[index]
+        dfs(index + 1, currWeight, currValue, mask);
+      }
+
+      dfs(0, 0, 0, 0);
+      const t1 = performance.now();
+
+      const selectedIds = new Set();
+      for (let i = 0; i < n; i++) {
+        if ((bestMask & (1 << i)) !== 0) {
+          selectedIds.add(items[i].id);
+        }
+      }
+
+      return {
+        key: 'bruteForce',
+        totalValue: bestValue,
+        totalWeight: bestWeight,
+        selectedIds,
+        operations,
+        timeMs: t1 - t0,
+        meta: {
+          totalSubsets: Math.pow(2, n),
+          validSubsets,
+          overweightSubsets
+        }
+      };
+    }
+
+    /**
+     * 2. Greedy Heuristic (Value-to-Weight Ratio)
+     * Sorts by value/weight ratio descending and picks items greedily.
+     */
+    function solveGreedy(items, capacity) {
+      const t0 = performance.now();
+      let operations = 0;
+
+      // Compute ratios
+      const enriched = items.map((item) => {
+        operations++;
+        return { ...item, ratio: item.value / item.weight };
+      });
+
+      // Sort descending by ratio (tie-break: higher value, then lower weight)
+      enriched.sort((a, b) => {
+        operations++;
+        if (b.ratio !== a.ratio) return b.ratio - a.ratio;
+        if (b.value !== a.value) return b.value - a.value;
+        return a.weight - b.weight;
+      });
+
+      let totalWeight = 0;
+      let totalValue = 0;
+      const selectedIds = new Set();
+      const decisionLog = [];
+
+      for (const item of enriched) {
+        operations++;
+        if (totalWeight + item.weight <= capacity) {
+          totalWeight += item.weight;
+          totalValue += item.value;
+          selectedIds.add(item.id);
+          decisionLog.push({
+            ...item,
+            taken: true,
+            reason: `Fits (${totalWeight}/${capacity} kg used)`
+          });
+        } else {
+          decisionLog.push({
+            ...item,
+            taken: false,
+            reason: `Skipped (needs ${item.weight} kg, only ${capacity - totalWeight} kg left)`
+          });
+        }
+      }
+
+      const t1 = performance.now();
+
+      return {
+        key: 'greedy',
+        totalValue,
+        totalWeight,
+        selectedIds,
+        operations,
+        timeMs: t1 - t0,
+        meta: {
+          decisionLog
+        }
+      };
+    }
+
+    /**
+     * 3. Dynamic Programming (Bottom-Up Tabulation)
+     * Builds (n+1) x (capacity+1) table and traces back the optimal item subset.
+     */
+    function solveDP(items, capacity) {
+      const t0 = performance.now();
+      const n = items.length;
+      let operations = 0;
+
+      // Allocate (n+1) x (capacity+1) table
+      const dp = Array.from({ length: n + 1 }, () => new Int32Array(capacity + 1));
+
+      for (let i = 1; i <= n; i++) {
+        const wt = items[i - 1].weight;
+        const val = items[i - 1].value;
+        for (let w = 0; w <= capacity; w++) {
+          operations++;
+          if (wt <= w) {
+            const includeVal = val + dp[i - 1][w - wt];
+            const excludeVal = dp[i - 1][w];
+            dp[i][w] = includeVal > excludeVal ? includeVal : excludeVal;
+          } else {
+            dp[i][w] = dp[i - 1][w];
+          }
+        }
+      }
+
+      // Traceback to identify selected items & highlight path
+      const selectedIds = new Set();
+      const traceCells = new Set();
+      let w = capacity;
+      let totalWeight = 0;
+
+      for (let i = n; i >= 1; i--) {
+        traceCells.add(`${i},${w}`);
+        if (dp[i][w] !== dp[i - 1][w]) {
+          selectedIds.add(items[i - 1].id);
+          totalWeight += items[i - 1].weight;
+          w -= items[i - 1].weight;
+        }
+      }
+      traceCells.add(`0,${w}`);
+
+      const t1 = performance.now();
+
+      return {
+        key: 'dp',
+        totalValue: dp[n][capacity],
+        totalWeight,
+        selectedIds,
+        operations,
+        timeMs: t1 - t0,
+        meta: {
+          rows: n + 1,
+          cols: capacity + 1,
+          totalCells: (n + 1) * (capacity + 1),
+          table: dp,
+          traceCells
+        }
+      };
+    }
+
+    /**
+     * 4. Backtracking with Branch & Bound
+     * Uses fractional knapsack upper bound to prune suboptimal subtrees.
+     */
+    function solveBranchAndBound(items, capacity) {
+      const t0 = performance.now();
+      const n = items.length;
+
+      // Sort items by value-to-weight ratio descending for tight upper bounds
+      const sorted = items
+        .map((item) => ({ ...item, ratio: item.value / item.weight }))
+        .sort((a, b) => b.ratio - a.ratio);
+
+      let bestValue = 0;
+      let bestWeight = 0;
+      let bestMask = 0;
+      let nodesVisited = 0;
+      let prunedByBound = 0;
+      let prunedByWeight = 0;
+
+      // Fractional Knapsack optimistic upper bound from index `idx`
+      function computeUpperBound(idx, currWeight, currValue) {
+        let bound = currValue;
+        let totWeight = currWeight;
+        for (let j = idx; j < n; j++) {
+          if (totWeight + sorted[j].weight <= capacity) {
+            totWeight += sorted[j].weight;
+            bound += sorted[j].value;
+          } else {
+            const remaining = capacity - totWeight;
+            bound += remaining * sorted[j].ratio;
+            break;
+          }
+        }
+        return bound;
+      }
+
+      function dfs(idx, currWeight, currValue, mask) {
+        nodesVisited++;
+
+        if (currWeight <= capacity && (currValue > bestValue || (currValue === bestValue && currWeight < bestWeight))) {
+          bestValue = currValue;
+          bestWeight = currWeight;
+          bestMask = mask;
+        }
+
+        if (idx === n) return;
+
+        // Check upper bound at current node before branching
+        const currentBound = computeUpperBound(idx, currWeight, currValue);
+        if (currentBound <= bestValue) {
+          prunedByBound++;
+          return;
+        }
+
+        // Branch 1: Include sorted[idx] if feasible
+        const nextWeight = currWeight + sorted[idx].weight;
+        if (nextWeight <= capacity) {
+          dfs(idx + 1, nextWeight, currValue + sorted[idx].value, mask | (1 << idx));
+        } else {
+          prunedByWeight++;
+        }
+
+        // Branch 2: Exclude sorted[idx] only if its upper bound can beat bestValue
+        const excludeBound = computeUpperBound(idx + 1, currWeight, currValue);
+        if (excludeBound > bestValue) {
+          dfs(idx + 1, currWeight, currValue, mask);
+        } else {
+          prunedByBound++;
+        }
+      }
+
+      dfs(0, 0, 0, 0);
+      const t1 = performance.now();
+
+      const selectedIds = new Set();
+      for (let i = 0; i < n; i++) {
+        if ((bestMask & (1 << i)) !== 0) {
+          selectedIds.add(sorted[i].id);
+        }
+      }
+
+      const bruteForceNodes = Math.pow(2, n + 1) - 1;
+      const savedPct = bruteForceNodes > 0
+        ? Math.max(0, ((bruteForceNodes - nodesVisited) / bruteForceNodes) * 100)
+        : 0;
+
+      return {
+        key: 'branchBound',
+        totalValue: bestValue,
+        totalWeight: bestWeight,
+        selectedIds,
+        operations: nodesVisited,
+        timeMs: t1 - t0,
+        meta: {
+          nodesVisited,
+          prunedByBound,
+          prunedByWeight,
+          totalPruned: prunedByBound + prunedByWeight,
+          bruteForceNodes,
+          savedPct
+        }
+      };
+    }
+
+    // =========================================================================
+    // VALIDATION & EXECUTION PIPELINE
+    // =========================================================================
+
+    function validateInputs() {
+      const errors = [];
+      const capRaw = document.getElementById('capacity-input').value.trim();
+      const capNum = Number(capRaw);
+
+      if (capRaw === '' || !Number.isInteger(capNum) || capNum < 1 || capNum > 200) {
+        errors.push('Max Truck Capacity must be a whole number between 1 and 200 kg.');
+      }
+
+      if (state.items.length < 1) {
+        errors.push('Please add at least 1 package to run the algorithms.');
+      }
+
+      if (state.items.length > 18) {
+        errors.push('Maximum 18 packages allowed so Brute Force (O(2ⁿ)) completes smoothly in the browser.');
+      }
+
+      state.items.forEach((item, idx) => {
+        const rowNum = idx + 1;
+        if (!item.name || item.name.trim() === '') {
+          errors.push(`Package #${rowNum}: Name cannot be empty.`);
+        }
+        const w = Number(item.weight);
+        if (item.weight === '' || !Number.isInteger(w) || w <= 0 || w > 200) {
+          errors.push(`Package #${rowNum} (${item.name || 'Unnamed'}): Weight must be a whole number between 1 and 200 kg.`);
+        }
+        const v = Number(item.value);
+        if (item.value === '' || !Number.isFinite(v) || !Number.isInteger(v) || v <= 0) {
+          errors.push(`Package #${rowNum} (${item.name || 'Unnamed'}): Value must be a positive whole number in ₹.`);
+        }
+      });
+
+      const banner = document.getElementById('validation-banner');
+      const list = document.getElementById('validation-list');
+
+      if (errors.length > 0) {
+        list.innerHTML = errors.map((err) => `<li>${escapeHtml(err)}</li>`).join('');
+        banner.classList.remove('hidden');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return false;
+      }
+
+      banner.classList.add('hidden');
+      state.capacity = capNum;
+      return true;
+    }
+
+    function runAllAlgorithms() {
+      if (!validateInputs()) return;
+
+      // Normalize clean numeric copies
+      const cleanItems = state.items.map((it) => ({
+        id: it.id,
+        name: it.name.trim(),
+        weight: Number(it.weight),
+        value: Number(it.value)
+      }));
+      const cap = state.capacity;
+
+      const bruteForce = solveBruteForce(cleanItems, cap);
+      const greedy = solveGreedy(cleanItems, cap);
+      const dp = solveDP(cleanItems, cap);
+      const branchBound = solveBranchAndBound(cleanItems, cap);
+
+      // Optimal reference value from exact algorithms
+      const optimalValue = dp.totalValue;
+
+      state.results = {
+        capacity: cap,
+        items: cleanItems,
+        optimalValue,
+        runs: {
+          bruteForce,
+          greedy,
+          dp,
+          branchBound
+        }
+      };
+
+      setDirty(false);
+      renderActiveTabPanel();
+      renderComparisonTable();
+    }
+
+    // =========================================================================
+    // UI RENDERING FUNCTIONS
+    // =========================================================================
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setDirty(dirty) {
+      state.isDirty = dirty;
+      const dirtyEl = document.getElementById('dirty-indicator');
+      const readyEl = document.getElementById('ready-indicator');
+      if (dirty) {
+        dirtyEl.classList.remove('hidden');
+        readyEl.classList.add('hidden');
+      } else {
+        dirtyEl.classList.add('hidden');
+        readyEl.classList.remove('hidden');
+      }
+    }
+
+    function renderPackageTable() {
+      const tbody = document.getElementById('package-table-body');
+      const countBadge = document.getElementById('item-count-badge');
+      countBadge.textContent = `${state.items.length} / 18 items`;
+
+      if (state.items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-sm text-slate-400">
+              No packages added yet. Use the form above or click a preset to load sample cargo.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.items
+        .map((item, idx) => {
+          const w = Number(item.weight);
+          const v = Number(item.value);
+          const ratio = w > 0 && v > 0 ? (v / w).toFixed(1) : '—';
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-2.5 px-4 text-center font-mono text-xs text-slate-400 font-semibold">${idx + 1}</td>
+              <td class="py-2.5 px-4">
+                <input
+                  type="text"
+                  value="${escapeHtml(item.name)}"
+                  data-id="${item.id}"
+                  data-field="name"
+                  aria-label="Package ${idx + 1} Name"
+                  class="pkg-edit w-full rounded-lg border border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-white bg-transparent px-2.5 py-1.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition"
+                />
+              </td>
+              <td class="py-2.5 px-4">
+                <input
+                  type="number"
+                  min="1"
+                  max="200"
+                  step="1"
+                  value="${escapeHtml(item.weight)}"
+                  data-id="${item.id}"
+                  data-field="weight"
+                  aria-label="Package ${idx + 1} Weight"
+                  class="pkg-edit w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </td>
+              <td class="py-2.5 px-4">
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="${escapeHtml(item.value)}"
+                  data-id="${item.id}"
+                  data-field="value"
+                  aria-label="Package ${idx + 1} Value"
+                  class="pkg-edit w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </td>
+              <td class="py-2.5 px-4 text-right font-mono text-xs font-semibold text-slate-500" id="ratio-${item.id}">
+                ₹${ratio}/kg
+              </td>
+              <td class="py-2.5 px-4 text-center">
+                <button
+                  type="button"
+                  data-delete-id="${item.id}"
+                  title="Delete package"
+                  class="delete-pkg-btn inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function updateTabStyles() {
+      document.querySelectorAll('.algo-tab').forEach((btn) => {
+        const isSelected = btn.dataset.tab === state.activeTab;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        const numSpan = btn.querySelector('.tab-num');
+        const compSpan = btn.querySelector('.tab-complexity');
+
+        if (isSelected) {
+          btn.classList.remove('bg-white', 'border-slate-200', 'hover:border-indigo-300', 'hover:bg-slate-50');
+          btn.classList.add('bg-indigo-50/70', 'border-indigo-500', 'ring-1', 'ring-indigo-500');
+          numSpan.classList.remove('text-slate-400');
+          numSpan.classList.add('text-indigo-600');
+          compSpan.classList.remove('bg-slate-100', 'text-slate-600');
+          compSpan.classList.add('bg-indigo-100', 'text-indigo-700');
+        } else {
+          btn.classList.remove('bg-indigo-50/70', 'border-indigo-500', 'ring-1', 'ring-indigo-500');
+          btn.classList.add('bg-white', 'border-slate-200', 'hover:border-indigo-300', 'hover:bg-slate-50');
+          numSpan.classList.remove('text-indigo-600');
+          numSpan.classList.add('text-slate-400');
+          compSpan.classList.remove('bg-indigo-100', 'text-indigo-700');
+          compSpan.classList.add('bg-slate-100', 'text-slate-600');
+        }
+      });
+    }
+
+    function renderInsightBox(algoKey, run, items, capacity, optimalValue) {
+      if (algoKey === 'bruteForce') {
+        const { totalSubsets, validSubsets, overweightSubsets } = run.meta;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Execution Insight — Exhaustive Search Space
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              For <strong class="font-mono text-slate-800">${items.length}</strong> packages, Brute Force checked all
+              <strong class="font-mono text-slate-800">${formatNum(totalSubsets)}</strong> leaf combinations
+              (<strong class="font-mono text-slate-800">${formatNum(run.operations)}</strong> total recursive calls).
+              Out of those, <strong class="font-mono text-emerald-700">${formatNum(validSubsets)}</strong> fit within the ${capacity} kg limit and
+              <strong class="font-mono text-rose-600">${formatNum(overweightSubsets)}</strong> exceeded capacity and were discarded.
+              Because every possible subset is tested, it is guaranteed to find the global optimum—but work doubles with every single package added.
+            </p>
+          </div>
+        `;
+      }
+
+      if (algoKey === 'greedy') {
+        const isOptimalHere = run.totalValue === optimalValue;
+        const diff = optimalValue - run.totalValue;
+        const statusAlert = isOptimalHere
+          ? `<div class="rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-800 flex items-center gap-2">
+               <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+               <span><strong>Optimal on this dataset!</strong> Greedy matched the exact optimal value of <strong>${formatINR(optimalValue)}</strong>. Try clicking <em>"The Greedy Trap"</em> preset above to see when it fails.</span>
+             </div>`
+          : `<div class="rounded-lg bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 flex items-start gap-2">
+               <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+               <span><strong>Suboptimal Result Detected!</strong> Greedy achieved <strong>${formatINR(run.totalValue)}</strong>, missing the true optimal value of <strong>${formatINR(optimalValue)}</strong> by <strong>${formatINR(diff)}</strong>. Picking the highest ratio item early left unusable leftover capacity.</span>
+             </div>`;
+
+        const logRows = run.meta.decisionLog
+          .map(
+            (entry, i) => `
+              <tr class="border-t border-slate-100">
+                <td class="py-1.5 px-3 font-mono text-xs text-slate-400">${i + 1}</td>
+                <td class="py-1.5 px-3 font-medium text-slate-800">${escapeHtml(entry.name)}</td>
+                <td class="py-1.5 px-3 font-mono text-xs text-right text-slate-600">${entry.weight} kg</td>
+                <td class="py-1.5 px-3 font-mono text-xs text-right text-slate-600">${formatINR(entry.value)}</td>
+                <td class="py-1.5 px-3 font-mono text-xs text-right font-semibold text-indigo-700">₹${entry.ratio.toFixed(2)}/kg</td>
+                <td class="py-1.5 px-3 text-xs">
+                  ${
+                    entry.taken
+                      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Picked</span>`
+                      : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-medium">Skipped</span>`
+                  }
+                  <span class="text-slate-400 ml-1.5 hidden sm:inline">${escapeHtml(entry.reason)}</span>
+                </td>
+              </tr>
+            `
+          )
+          .join('');
+
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+              </svg>
+              Execution Trace — Sorted by Value-to-Weight Ratio
+            </div>
+            ${statusAlert}
+            <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider">
+                  <tr>
+                    <th class="py-2 px-3">#</th>
+                    <th class="py-2 px-3">Package</th>
+                    <th class="py-2 px-3 text-right">Weight</th>
+                    <th class="py-2 px-3 text-right">Value</th>
+                    <th class="py-2 px-3 text-right">Ratio</th>
+                    <th class="py-2 px-3">Decision</th>
+                  </tr>
+                </thead>
+                <tbody>${logRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (algoKey === 'dp') {
+        const { rows, cols, totalCells, table, traceCells } = run.meta;
+        const canRenderFullTable = capacity <= 20 && items.length <= 12;
+
+        let tablePreviewHtml = '';
+        if (canRenderFullTable) {
+          const headerCols = Array.from({ length: cols }, (_, w) => `<th class="py-1.5 px-2 text-center font-mono text-[11px] text-slate-500 border-b border-slate-200 bg-slate-50">w=${w}</th>`).join('');
+          const bodyRows = Array.from({ length: rows }, (_, i) => {
+            const label = i === 0 ? '0 items' : `${i}. ${items[i - 1].name.slice(0, 12)}${items[i - 1].name.length > 12 ? '…' : ''}`;
+            const cells = Array.from({ length: cols }, (_, w) => {
+              const isTrace = traceCells.has(`${i},${w}`);
+              const isFinal = i === rows - 1 && w === cols - 1;
+              const cellCls = isFinal
+                ? 'bg-emerald-600 text-white font-bold'
+                : isTrace
+                ? 'bg-indigo-100 text-indigo-900 font-semibold'
+                : 'text-slate-600';
+              return `<td class="py-1.5 px-2 text-center font-mono text-[11px] border-b border-r border-slate-100 ${cellCls}">${table[i][w]}</td>`;
+            }).join('');
+            return `
+              <tr>
+                <th class="py-1.5 px-2.5 text-left font-medium text-[11px] text-slate-700 bg-slate-50 border-b border-r border-slate-200 whitespace-nowrap sticky left-0">${escapeHtml(label)}</th>
+                ${cells}
+              </tr>
+            `;
+          }).join('');
+
+          tablePreviewHtml = `
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>Interactive DP Table Preview (highlighted cells show the optimal traceback path):</span>
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-200 inline-block"></span> Traceback Path</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block"></span> Optimal dp[n][W]</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white max-h-72">
+                <table class="w-full border-collapse">
+                  <thead>
+                    <tr>
+                      <th class="py-1.5 px-2.5 text-left font-mono text-[11px] text-slate-500 bg-slate-50 border-b border-r border-slate-200 sticky left-0 z-10">i \\ w</th>
+                      ${headerCols}
+                    </tr>
+                  </thead>
+                  <tbody>${bodyRows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else {
+          tablePreviewHtml = `
+            <div class="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-500">
+              Full DP matrix preview is shown automatically when <strong>Capacity ≤ 20 kg</strong> and <strong>Items ≤ 12</strong> (current table has <strong>${rows} × ${cols} = ${formatNum(totalCells)}</strong> cells).
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              Execution Insight — Tabulation Matrix
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Computed a <strong class="font-mono text-slate-800">${rows} × ${cols}</strong> table
+              (<strong class="font-mono text-slate-800">${formatNum(totalCells)}</strong> total cells, <strong class="font-mono text-slate-800">${formatNum(run.operations)}</strong> state transitions).
+              Instead of re-solving overlapping subproblems like Brute Force, DP caches every optimal sub-solution in memory.
+            </p>
+            ${tablePreviewHtml}
+          </div>
+        `;
+      }
+
+      if (algoKey === 'branchBound') {
+        const { nodesVisited, prunedByBound, prunedByWeight, totalPruned, bruteForceNodes, savedPct } = run.meta;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+              </svg>
+              Execution Insight — Pruning Efficiency
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white rounded-lg border border-slate-200 p-3">
+                <div class="text-xs text-slate-500">Branches Pruned</div>
+                <div class="font-mono text-lg font-bold text-indigo-600 mt-0.5">${formatNum(totalPruned)}</div>
+                <div class="text-[11px] text-slate-400">${formatNum(prunedByBound)} by bound &middot; ${formatNum(prunedByWeight)} overweight</div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-3">
+                <div class="text-xs text-slate-500">Nodes Visited</div>
+                <div class="font-mono text-lg font-bold text-slate-900 mt-0.5">${formatNum(nodesVisited)}</div>
+                <div class="text-[11px] text-slate-400">vs. ${formatNum(bruteForceNodes)} in Brute Force</div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-3">
+                <div class="text-xs text-slate-500">Search Space Saved</div>
+                <div class="font-mono text-lg font-bold text-emerald-600 mt-0.5">${savedPct.toFixed(1)}%</div>
+                <div class="text-[11px] text-slate-400">Guaranteed exact optimum</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderActiveTabPanel() {
+      updateTabStyles();
+      const panel = document.getElementById('algorithm-panel');
+      if (!state.results) return;
+
+      const meta = ALGO_META[state.activeTab];
+      const run = state.results.runs[state.activeTab];
+      const { items, capacity, optimalValue } = state.results;
+
+      const weightPct = capacity > 0 ? Math.min(100, Math.round((run.totalWeight / capacity) * 100)) : 0;
+      const isOptimalResult = run.totalValue === optimalValue;
+
+      const optimalityBadge = meta.isAlwaysOptimal
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+             ${meta.optimality}
+           </span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+             ${meta.optimality}
+           </span>`;
+
+      const stepsHtml = meta.steps
+        .map(
+          (step, idx) => `
+            <li class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-indigo-100">
+                ${idx + 1}
+              </span>
+              <span class="text-sm text-slate-600 leading-relaxed">${escapeHtml(step)}</span>
+            </li>
+          `
+        )
+        .join('');
+
+      const packageChipsHtml = items
+        .map((item) => {
+          const isSelected = run.selectedIds.has(item.id);
+          if (isSelected) {
+            return `
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex items-center justify-between gap-2 shadow-2xs">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-sm font-semibold text-emerald-950 truncate">${escapeHtml(item.name)}</span>
+                  </div>
+                  <div class="font-mono text-xs text-emerald-700 mt-0.5">${item.weight} kg &middot; ${formatINR(item.value)}</div>
+                </div>
+                <span class="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-emerald-600 text-white shrink-0">
+                  Loaded
+                </span>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-2 opacity-65">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+                  <span class="text-sm font-medium text-slate-600 truncate">${escapeHtml(item.name)}</span>
+                </div>
+                <div class="font-mono text-xs text-slate-400 mt-0.5">${item.weight} kg &middot; ${formatINR(item.value)}</div>
+              </div>
+              <span class="text-[11px] font-medium uppercase tracking-wide px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-500 shrink-0">
+                Left
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const insightHtml = renderInsightBox(state.activeTab, run, items, capacity, optimalValue);
+
+      panel.innerHTML = `
+        <!-- Header & Badges -->
+        <div class="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">${escapeHtml(meta.name)}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Live analysis for ${items.length} packages with ${capacity} kg truck capacity</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">
+              <span class="text-slate-400">Time:</span>
+              <span class="font-mono font-bold text-indigo-700">${meta.timeComplexity}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">
+              <span class="text-slate-400">Space:</span>
+              <span class="font-mono font-bold text-slate-800">${meta.spaceComplexity}</span>
+            </span>
+            ${optimalityBadge}
+          </div>
+        </div>
+
+        <!-- Two-Column Body: Explanation + Results -->
+        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Step-by-Step Explanation -->
+          <div class="lg:col-span-5 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">How It Works (Step-by-Step)</h4>
+            <ol class="space-y-3">
+              ${stepsHtml}
+            </ol>
+          </div>
+
+          <!-- Right: Live Results Dashboard -->
+          <div class="lg:col-span-7 space-y-5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Computed Results for Your Input</h4>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-xl border ${isOptimalResult ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} p-3.5">
+                <div class="text-xs font-medium text-slate-500">Total Value</div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold ${isOptimalResult ? 'text-emerald-700' : 'text-amber-700'} mt-1">
+                  ${formatINR(run.totalValue)}
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="text-xs font-medium text-slate-500">Weight Used</div>
+                <div class="font-mono text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                  ${run.totalWeight}<span class="text-xs font-normal text-slate-400">/${capacity}kg</span>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="text-xs font-medium text-slate-500">Operations</div>
+                <div class="font-mono text-lg sm:text-xl font-bold text-indigo-700 mt-1">
+                  ${formatNum(run.operations)}
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-3.5">
+                <div class="text-xs font-medium text-slate-500">Exec Time</div>
+                <div class="font-mono text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                  ${run.timeMs < 0.01 ? '<0.01' : run.timeMs.toFixed(2)}<span class="text-xs font-normal text-slate-400">ms</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Truck Capacity Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-600">Truck Capacity Utilization</span>
+                <span class="font-mono font-semibold text-slate-700">${run.totalWeight} / ${capacity} kg (${weightPct}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden border border-slate-200/70">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${weightPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Selected vs Unselected Packages -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600">
+                  Package Selection (${run.selectedIds.size} of ${items.length} loaded)
+                </span>
+                <span class="text-[11px] text-slate-400">Green = Loaded &middot; Gray = Left behind</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${packageChipsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution Trace / Insight Footer -->
+        <div class="px-5 sm:px-6 pb-6">
+          ${insightHtml}
+        </div>
+      `;
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById('comparison-table-body');
+      const metaBadge = document.getElementById('comparison-meta');
+      if (!state.results) return;
+
+      const { items, capacity, optimalValue, runs } = state.results;
+      metaBadge.textContent = `${items.length} items · ${capacity} kg capacity · Optimal: ${formatINR(optimalValue)}`;
+
+      const order = ['bruteForce', 'greedy', 'dp', 'branchBound'];
+
+      tbody.innerHTML = order
+        .map((key) => {
+          const meta = ALGO_META[key];
+          const run = runs[key];
+          const isOptimal = run.totalValue === optimalValue;
+          const isCurrentTab = key === state.activeTab;
+
+          const statusPill = isOptimal
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                 Optimal
+               </span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01" /></svg>
+                 Suboptimal (-${formatINR(optimalValue - run.totalValue)})
+               </span>`;
+
+          return `
+            <tr data-row-tab="${key}" class="comparison-row cursor-pointer transition ${isCurrentTab ? 'bg-indigo-50/50' : 'hover:bg-slate-50'}">
+              <td class="py-3.5 px-5 font-semibold text-slate-900">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${isCurrentTab ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+                  ${escapeHtml(meta.shortName)}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs font-semibold text-indigo-700">${meta.timeComplexity}</td>
+              <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${meta.spaceComplexity}</td>
+              <td class="py-3.5 px-4 font-mono font-bold text-right ${isOptimal ? 'text-emerald-700' : 'text-amber-700'}">
+                ${formatINR(run.totalValue)}
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs text-right text-slate-600">
+                ${run.totalWeight} / ${capacity} kg
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs font-semibold text-right text-slate-800">
+                ${formatNum(run.operations)}
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs text-right text-slate-600">
+                ${run.timeMs < 0.01 ? '<0.01' : run.timeMs.toFixed(2)} ms
+              </td>
+              <td class="py-3.5 px-5 text-center">
+                ${statusPill}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & PRESET LOADING
+    // =========================================================================
+
+    function loadPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+      state.capacity = preset.capacity;
+      state.items = preset.items.map((it) => ({ ...it }));
+      state.nextId = Math.max(...state.items.map((i) => i.id), 10) + 1;
+
+      document.getElementById('capacity-input').value = state.capacity;
+      document.getElementById('validation-banner').classList.add('hidden');
+      document.getElementById('add-item-error').classList.add('hidden');
+
+      renderPackageTable();
+      runAllAlgorithms();
+    }
+
+    function setupEventListeners() {
+      // Preset buttons
+      document.getElementById('preset-default').addEventListener('click', () => loadPreset('default'));
+      document.getElementById('preset-greedy-trap').addEventListener('click', () => {
+        loadPreset('greedyTrap');
+        // Switch to Greedy tab so user immediately sees the Greedy Trap highlight
+        state.activeTab = 'greedy';
+        renderActiveTabPanel();
+        renderComparisonTable();
+      });
+      document.getElementById('preset-heavy').addEventListener('click', () => loadPreset('heavy'));
+
+      // Capacity input change
+      document.getElementById('capacity-input').addEventListener('input', () => {
+        setDirty(true);
+      });
+
+      // Add new package button
+      const handleAddItem = () => {
+        const nameEl = document.getElementById('new-name');
+        const weightEl = document.getElementById('new-weight');
+        const valueEl = document.getElementById('new-value');
+        const errEl = document.getElementById('add-item-error');
+
+        const name = nameEl.value.trim();
+        const weight = Number(weightEl.value);
+        const value = Number(valueEl.value);
+
+        if (state.items.length >= 18) {
+          errEl.textContent = 'Limit reached: maximum 18 packages allowed so Brute Force remains fast.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!name) {
+          errEl.textContent = 'Please enter a package name.';
+          errEl.classList.remove('hidden');
+          nameEl.focus();
+          return;
+        }
+        if (!weightEl.value || !Number.isInteger(weight) || weight <= 0 || weight > 200) {
+          errEl.textContent = 'Weight must be a whole number between 1 and 200 kg.';
+          errEl.classList.remove('hidden');
+          weightEl.focus();
+          return;
+        }
+        if (!valueEl.value || !Number.isInteger(value) || value <= 0) {
+          errEl.textContent = 'Value must be a positive whole number in ₹.';
+          errEl.classList.remove('hidden');
+          valueEl.focus();
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        state.items.push({
+          id: state.nextId++,
+          name,
+          weight,
+          value
+        });
+
+        nameEl.value = '';
+        weightEl.value = '';
+        valueEl.value = '';
+        nameEl.focus();
+
+        renderPackageTable();
+        setDirty(true);
+      };
+
+      document.getElementById('add-item-btn').addEventListener('click', handleAddItem);
+
+      // Allow pressing Enter in the Add Package inputs
+      ['new-name', 'new-weight', 'new-value'].forEach((id) => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddItem();
+          }
+        });
+      });
+
+      // Delegated inline editing & deletion on Package Table
+      const pkgTbody = document.getElementById('package-table-body');
+      pkgTbody.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('pkg-edit')) return;
+        const id = Number(e.target.dataset.id);
+        const field = e.target.dataset.field;
+        const item = state.items.find((it) => it.id === id);
+        if (!item) return;
+
+        item[field] = field === 'name' ? e.target.value : e.target.value;
+
+        // Live-update ratio cell
+        const ratioCell = document.getElementById(`ratio-${id}`);
+        if (ratioCell) {
+          const w = Number(item.weight);
+          const v = Number(item.value);
+          ratioCell.textContent = w > 0 && v > 0 ? `₹${(v / w).toFixed(1)}/kg` : '—';
+        }
+        setDirty(true);
+      });
+
+      pkgTbody.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.delete-pkg-btn');
+        if (!delBtn) return;
+        const id = Number(delBtn.dataset.deleteId);
+        state.items = state.items.filter((it) => it.id !== id);
+        renderPackageTable();
+        setDirty(true);
+      });
+
+      // Run All 4 Algorithms button
+      document.getElementById('run-all-btn').addEventListener('click', runAllAlgorithms);
+
+      // Algorithm Tab Switcher
+      document.querySelectorAll('.algo-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderActiveTabPanel();
+          renderComparisonTable();
+        });
+      });
+
+      // Clicking a row in the Comparison Table switches to that tab
+      document.getElementById('comparison-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('.comparison-row');
+        if (!row) return;
+        state.activeTab = row.dataset.rowTab;
+        renderActiveTabPanel();
+        renderComparisonTable();
+        document.getElementById('explorer-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      setupEventListeners();
+      loadPreset('default');
+    });
+  </script>
+</body>
+</html>

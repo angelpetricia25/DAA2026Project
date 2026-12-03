@@ -1,825 +1,305 @@
+let results = {};
 
-"use strict";
+// Read and validate user input
+function getInput() {
+    const capacity = Number(document.getElementById("capacity").value);
+    const text = document.getElementById("packages").value.trim();
 
-// =====================================
-// 1. TASK STORAGE
-// =====================================
-
-let tasks = [];
-
-const MAX_EXACT_TASKS = 12;
-
-const explanations = {
-    brute: {
-        name: "Brute Force",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Consider every task one by one.",
-            "Try assigning the task to each available day before its deadline.",
-            "Also consider skipping the task.",
-            "Compare all possible schedules and keep the highest score."
-        ]
-    },
-
-    greedy: {
-        name: "Greedy Algorithm",
-        time: "O(n log n + nD)",
-        space: "O(n + D)",
-        steps: [
-            "Sort all tasks by priority from highest to lowest.",
-            "Select the highest-priority task.",
-            "Find the latest available day before its deadline.",
-            "Assign the task to that day.",
-            "Repeat until all tasks have been considered."
-        ]
-    },
-
-    dp: {
-        name: "Dynamic Programming",
-        time: "O(n × 2^n)",
-        space: "O(n × 2^n)",
-        steps: [
-            "Create a table representing subsets of tasks.",
-            "Start with an empty schedule and score zero.",
-            "Add an unscheduled task if its deadline permits.",
-            "Store the best schedule for each task subset.",
-            "Choose the subset with the highest priority score."
-        ]
-    },
-
-    backtracking: {
-        name: "Backtracking",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Try assigning a task to an available day.",
-            "Explore the remaining tasks recursively.",
-            "Undo a choice and explore another possibility.",
-            "Prune branches that cannot improve the best score."
-        ]
-    }
-};
-
-// =====================================
-// 2. HELPER FUNCTIONS
-// =====================================
-
-function getMaxDay() {
-    if (tasks.length === 0) return 0;
-
-    return Math.min(
-        tasks.length,
-        Math.max(...tasks.map(task => task.deadline))
-    );
-}
-
-function calculateScore(schedule) {
-    return schedule.reduce(
-        (sum, task) => sum + task.priority,
-        0
-    );
-}
-
-function showMessage(message, type) {
-    const element = document.getElementById("message");
-
-    element.textContent = message;
-    element.className = "message " + type;
-}
-
-// =====================================
-// 3. ADD TASK
-// =====================================
-
-document.getElementById("taskForm").addEventListener(
-    "submit",
-    function(event) {
-        event.preventDefault();
-
-        const name = document.getElementById("taskName")
-            .value.trim();
-
-        const deadlineValue =
-            document.getElementById("deadline").value;
-
-        const priorityValue =
-            document.getElementById("priority").value;
-
-        const deadline = Number(deadlineValue);
-        const priority = Number(priorityValue);
-
-        if (!name) {
-            showMessage("Please enter a task name.", "error");
-            return;
-        }
-
-        if (
-            deadlineValue === "" ||
-            !Number.isSafeInteger(deadline) ||
-            deadline < 1
-        ) {
-            showMessage(
-                "Deadline must be a positive whole number.",
-                "error"
-            );
-            return;
-        }
-
-        if (
-            priorityValue === "" ||
-            !Number.isInteger(priority) ||
-            priority < 1 ||
-            priority > 10
-        ) {
-            showMessage(
-                "Priority must be between 1 and 10.",
-                "error"
-            );
-            return;
-        }
-
-        if (
-            tasks.some(
-                task => task.name.toLowerCase() === name.toLowerCase()
-            )
-        ) {
-            showMessage("This task already exists.", "error");
-            return;
-        }
-
-        tasks.push({
-            id: Date.now() + Math.random(),
-            name: name,
-            deadline: deadline,
-            priority: priority
-        });
-
-        showMessage("Task added successfully!", "success");
-
-        this.reset();
-
-        displayTasks();
-        clearResults();
-    }
-);
-
-// =====================================
-// 4. DISPLAY TASKS
-// =====================================
-
-function displayTasks() {
-    const list = document.getElementById("taskList");
-
-    list.replaceChildren();
-
-    document.getElementById("taskCount").textContent =
-        "Total tasks: " + tasks.length;
-
-    if (tasks.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 4;
-        cell.className = "empty";
-        cell.textContent = "No tasks added yet.";
-
-        row.appendChild(cell);
-        list.appendChild(row);
-
-        return;
+    if (!Number.isInteger(capacity) || capacity <= 0 || capacity > 2000) {
+        throw new Error("Capacity must be an integer between 1 and 2000.");
     }
 
-    tasks.forEach(task => {
-        const row = document.createElement("tr");
+    if (!text) {
+        throw new Error("Please enter package details.");
+    }
 
-        const nameCell = document.createElement("td");
-        nameCell.textContent = task.name;
+    const items = text.split("\n").map((line, index) => {
+        const parts = line.split(",").map(x => x.trim());
 
-        const deadlineCell = document.createElement("td");
-        deadlineCell.textContent = task.deadline;
+        if (parts.length !== 3 ||
+            !parts[0] ||
+            parts[1] === "" ||
+            parts[2] === "") {
+            throw new Error("Invalid package format on line " + (index + 1));
+        }
 
-        const priorityCell = document.createElement("td");
-        priorityCell.textContent = task.priority;
+        const weight = Number(parts[1]);
+        const value = Number(parts[2]);
 
-        const actionCell = document.createElement("td");
+        if (!Number.isInteger(weight) || weight <= 0 ||
+            !Number.isFinite(value) || value < 0) {
+            throw new Error("Invalid weight or value on line " + (index + 1));
+        }
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-btn";
-
-        deleteButton.addEventListener("click", function() {
-            tasks = tasks.filter(item => item.id !== task.id);
-
-            displayTasks();
-            clearResults();
-
-            showMessage("Task deleted.", "success");
-        });
-
-        actionCell.appendChild(deleteButton);
-
-        row.append(
-            nameCell,
-            deadlineCell,
-            priorityCell,
-            actionCell
-        );
-
-        list.appendChild(row);
+        return {
+            name: parts[0],
+            weight: weight,
+            value: value
+        };
     });
-}
 
-// =====================================
-// 5. CLEAR ALL TASKS
-// =====================================
-
-document.getElementById("clearBtn").addEventListener(
-    "click",
-    function() {
-        tasks = [];
-
-        displayTasks();
-        clearResults();
-
-        showMessage("All tasks cleared.", "success");
-    }
-);
-
-// =====================================
-// 6. GREEDY ALGORITHM
-// =====================================
-
-function greedyAlgorithm() {
-    const sorted = [...tasks].sort((a, b) =>
-        b.priority - a.priority ||
-        a.deadline - b.deadline
-    );
-
-    const maxDay = getMaxDay();
-
-    const slots = Array(maxDay).fill(null);
-
-    for (const task of sorted) {
-
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = lastDay - 1; day >= 0; day--) {
-
-            if (slots[day] === null) {
-                slots[day] = {
-                    ...task,
-                    day: day + 1
-                };
-
-                break;
-            }
-        }
+    if (items.length > 20) {
+        throw new Error("Maximum 20 packages allowed.");
     }
 
-    return slots.filter(Boolean);
+    return { capacity, items };
 }
 
-// =====================================
-// 7. BRUTE FORCE ALGORITHM
-// =====================================
+// Calculate the result of selected packages
+function makeResult(items, selected, time, method) {
+    const chosen = selected.map(i => items[i]);
 
-function bruteForceAlgorithm() {
-    const maxDay = getMaxDay();
-
-    let bestScore = 0;
-    let bestSchedule = [];
-
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
-
-    function solve(index, score) {
-
-        if (index === tasks.length) {
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestSchedule = [...schedule];
-            }
-
-            return;
-        }
-
-        const task = tasks[index];
-
-        // Option 1: Skip this task
-        solve(index + 1, score);
-
-        // Option 2: Assign this task to an available day
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                solve(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
-    }
-
-    solve(0, 0);
-
-    return bestSchedule;
-}
-
-// =====================================
-// 8. DYNAMIC PROGRAMMING ALGORITHM
-// =====================================
-
-function dpAlgorithm() {
-    const n = tasks.length;
-    const maxDay = getMaxDay();
-
-    const totalStates = 1 << n;
-
-    const dp = new Array(totalStates).fill(null);
-
-    dp[0] = {
-        score: 0,
-        schedule: []
+    return {
+        method,
+        chosen,
+        weight: chosen.reduce((sum, x) => sum + x.weight, 0),
+        value: chosen.reduce((sum, x) => sum + x.value, 0),
+        time
     };
+}
 
-    for (let mask = 0; mask < totalStates; mask++) {
+// 1. BRUTE FORCE
+function bruteForce(items, capacity) {
+    const start = performance.now();
 
-        if (dp[mask] === null) continue;
+    let bestValue = -Infinity;
+    let best = [];
 
-        // Count the tasks already selected
-        let day = 0;
+    const n = items.length;
+
+    for (let mask = 0; mask < (1 << n); mask++) {
+        let weight = 0;
+        let value = 0;
+        let selected = [];
 
         for (let i = 0; i < n; i++) {
             if (mask & (1 << i)) {
-                day++;
+                weight += items[i].weight;
+                value += items[i].value;
+                selected.push(i);
             }
         }
 
-        if (day >= maxDay) continue;
-
-        // Try adding every unused task
-        for (let i = 0; i < n; i++) {
-
-            if (mask & (1 << i)) continue;
-
-            const task = tasks[i];
-
-            if (task.deadline < day + 1) continue;
-
-            const nextMask = mask | (1 << i);
-
-            const newScore =
-                dp[mask].score + task.priority;
-
-            if (
-                dp[nextMask] === null ||
-                newScore > dp[nextMask].score
-            ) {
-
-                dp[nextMask] = {
-                    score: newScore,
-                    schedule: [
-                        ...dp[mask].schedule,
-                        {
-                            ...task,
-                            day: day + 1
-                        }
-                    ]
-                };
-            }
+        if (weight <= capacity && value > bestValue) {
+            bestValue = value;
+            best = selected;
         }
     }
 
-    let best = {
-        score: 0,
-        schedule: []
-    };
-
-    for (const state of dp) {
-
-        if (
-            state !== null &&
-            state.score > best.score
-        ) {
-            best = state;
-        }
-    }
-
-    return best.schedule;
+    return makeResult(
+        items, best, performance.now() - start, "Brute Force"
+    );
 }
 
-// =====================================
-// 9. BACKTRACKING ALGORITHM
-// =====================================
-
-function backtrackingAlgorithm() {
-    const maxDay = getMaxDay();
-
-    let bestScore = 0;
-    let bestSchedule = [];
-
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
-
-    // Calculate remaining possible priority
-    const remaining = new Array(tasks.length + 1).fill(0);
-
-    for (let i = tasks.length - 1; i >= 0; i--) {
-        remaining[i] =
-            remaining[i + 1] + tasks[i].priority;
-    }
-
-    function search(index, score) {
-
-        // Prune branches that cannot beat the best score
-        if (score + remaining[index] <= bestScore) {
-            return;
-        }
-
-        if (index === tasks.length) {
-
-            bestScore = score;
-            bestSchedule = [...schedule];
-
-            return;
-        }
-
-        const task = tasks[index];
-
-        // Option 1: Skip task
-        search(index + 1, score);
-
-        // Option 2: Try available days
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                search(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
-    }
-
-    search(0, 0);
-
-    return bestSchedule;
-}
-
-// =====================================
-// 10. DISPLAY ALGORITHM RESULT
-// =====================================
-
-function runAlgorithm(type) {
-
-    const resultDiv = document.getElementById("result");
-
-    if (tasks.length === 0) {
-        resultDiv.textContent =
-            "Please add tasks before running an algorithm.";
-        return;
-    }
-
-    if (
-        tasks.length > MAX_EXACT_TASKS &&
-        type !== "greedy"
-    ) {
-        resultDiv.textContent =
-            "Please use 12 or fewer tasks for this algorithm.";
-        return;
-    }
-
-    const info = explanations[type];
-
-    if (!info) return;
-
+// 2. GREEDY
+function greedy(items, capacity) {
     const start = performance.now();
 
-    const schedule = algorithms[type]();
+    const sorted = items.map((item, index) => ({
+        ...item,
+        index,
+        ratio: item.value / item.weight
+    })).sort((a, b) => b.ratio - a.ratio);
 
-    const executionTime = performance.now() - start;
+    let weight = 0;
+    let selected = [];
 
-    displayResult(
-        info,
-        schedule,
-        executionTime
+    for (const item of sorted) {
+        if (weight + item.weight <= capacity) {
+            weight += item.weight;
+            selected.push(item.index);
+        }
+    }
+
+    return makeResult(
+        items, selected, performance.now() - start, "Greedy"
     );
-
-    // Highlight selected algorithm
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.algorithm === type
-        );
-    });
 }
 
-function algorithmsRunner(type) {
-    const methods = {
-        brute: bruteForceAlgorithm,
-        greedy: greedyAlgorithm,
-        dp: dpAlgorithm,
-        backtracking: backtrackingAlgorithm
+// 3. DYNAMIC PROGRAMMING
+function dynamicProgramming(items, capacity) {
+    const start = performance.now();
+    const n = items.length;
+
+    const dp = Array.from(
+        { length: n + 1 },
+        () => Array(capacity + 1).fill(0)
+    );
+
+    for (let i = 1; i <= n; i++) {
+        const { weight, value } = items[i - 1];
+
+        for (let w = 0; w <= capacity; w++) {
+            dp[i][w] = dp[i - 1][w];
+
+            if (weight <= w) {
+                dp[i][w] = Math.max(
+                    dp[i][w],
+                    value + dp[i - 1][w - weight]
+                );
+            }
+        }
+    }
+
+    let selected = [];
+    let w = capacity;
+
+    for (let i = n; i > 0; i--) {
+        if (dp[i][w] !== dp[i - 1][w]) {
+            selected.push(i - 1);
+            w -= items[i - 1].weight;
+        }
+    }
+
+    selected.reverse();
+
+    return makeResult(
+        items, selected, performance.now() - start,
+        "Dynamic Programming"
+    );
+}
+
+// 4. BACKTRACKING
+function backtracking(items, capacity) {
+    const start = performance.now();
+
+    let bestValue = 0;
+    let best = [];
+
+    function search(index, weight, value, selected) {
+        if (weight > capacity) {
+            return;
+        }
+
+        if (value > bestValue) {
+            bestValue = value;
+            best = [...selected];
+        }
+
+        if (index === items.length) {
+            return;
+        }
+
+        // Include current package
+        selected.push(index);
+
+        search(
+            index + 1,
+            weight + items[index].weight,
+            value + items[index].value,
+            selected
+        );
+
+        selected.pop();
+
+        // Exclude current package
+        search(index + 1, weight, value, selected);
+    }
+
+    search(0, 0, 0, []);
+
+    return makeResult(
+        items, best, performance.now() - start, "Backtracking"
+    );
+}
+
+// Run all algorithms
+function runAll() {
+    try {
+        const { capacity, items } = getInput();
+
+        document.getElementById("error").textContent = "";
+
+        results.brute = bruteForce(items, capacity);
+        results.greedy = greedy(items, capacity);
+        results.dp = dynamicProgramming(items, capacity);
+        results.backtracking = backtracking(items, capacity);
+
+        showResult("brute");
+    } catch (error) {
+        document.getElementById("error").textContent = error.message;
+        document.getElementById("result").innerHTML =
+            "<h3>Please correct your input.</h3>";
+        results = {};
+    }
+}
+
+// Display algorithm explanation and result
+function showResult(type) {
+    if (!results[type]) {
+        document.getElementById("error").textContent =
+            "Please solve the problem first.";
+        return;
+    }
+
+    const details = {
+        brute: {
+            name: "Brute Force",
+            steps: "1. Generate every possible package combination.<br>" +
+                   "2. Calculate the total weight and value.<br>" +
+                   "3. Reject combinations exceeding capacity.<br>" +
+                   "4. Select the combination with maximum value.",
+            time: "O(2^n × n)",
+            space: "O(n)"
+        },
+        greedy: {
+            name: "Greedy",
+            steps: "1. Calculate value divided by weight for each package.<br>" +
+                   "2. Sort packages by this ratio in descending order.<br>" +
+                   "3. Select each package if it fits.<br>" +
+                   "4. Stop when no remaining package fits.",
+            time: "O(n log n)",
+            space: "O(n)"
+        },
+        dp: {
+            name: "Dynamic Programming",
+            steps: "1. Create a table for packages and capacities.<br>" +
+                   "2. Calculate the best value without the current package.<br>" +
+                   "3. Calculate the value if the package is included.<br>" +
+                   "4. Store the maximum of both choices.<br>" +
+                   "5. Trace the table to find selected packages.",
+            time: "O(n × W)",
+            space: "O(n × W)"
+        },
+        backtracking: {
+            name: "Backtracking",
+            steps: "1. Start with no packages selected.<br>" +
+                   "2. Try including the current package.<br>" +
+                   "3. Reject a branch if its weight exceeds capacity.<br>" +
+                   "4. Try excluding the current package.<br>" +
+                   "5. Keep the selection with maximum value.",
+            time: "O(2^n)",
+            space: "O(n)"
+        }
     };
 
-    return methods[type]();
-}
-
-// Convenient algorithm lookup
-const algorithms = {
-    brute: bruteForceAlgorithm,
-    greedy: greedyAlgorithm,
-    dp: dpAlgorithm,
-    backtracking: backtrackingAlgorithm
-};
-
-// =====================================
-// 11. RENDER RESULT
-// =====================================
-
-function displayResult(info, schedule, executionTime) {
-
-    const resultDiv = document.getElementById("result");
-
-    const score = calculateScore(schedule);
-
-    resultDiv.replaceChildren();
-
-    const header = document.createElement("div");
-    header.className = "result-header";
-
-    const title = document.createElement("h3");
-    title.textContent = info.name;
-
-    const subtitle = document.createElement("p");
-    subtitle.textContent =
-        "Your scheduling result is ready.";
-
-    header.append(title, subtitle);
-
-    const metrics = document.createElement("div");
-    metrics.className = "result-metrics";
-
-    const metricData = [
-        ["Total Priority", score],
-        ["Selected Tasks", schedule.length],
-        ["Execution Time", executionTime.toFixed(4) + " ms"]
-    ];
-
-    metricData.forEach(([label, value]) => {
-
-        const box = document.createElement("div");
-        box.className = "metric";
-
-        const name = document.createElement("span");
-        name.textContent = label;
-
-        const number = document.createElement("strong");
-        number.textContent = value;
-
-        box.append(name, number);
-        metrics.appendChild(box);
-    });
-
-    const explanation = document.createElement("div");
-    explanation.className = "explanation";
-
-    const explanationTitle = document.createElement("h4");
-    explanationTitle.textContent = "How This Algorithm Works";
-
-    const steps = document.createElement("ol");
-
-    info.steps.forEach(step => {
-        const item = document.createElement("li");
-        item.textContent = step;
-        steps.appendChild(item);
-    });
-
-    explanation.append(explanationTitle, steps);
-
-    const complexity = document.createElement("div");
-    complexity.className = "explanation";
-
-    const complexityTitle = document.createElement("h4");
-    complexityTitle.textContent = "Complexity Analysis";
-
-    const time = document.createElement("p");
-    time.textContent = "Time Complexity: " + info.time;
-
-    const space = document.createElement("p");
-    space.textContent = "Space Complexity: " + info.space;
-
-    complexity.append(complexityTitle, time, space);
-
-    const taskSection = document.createElement("div");
-    taskSection.className = "result-tasks";
-
-    const taskTitle = document.createElement("h4");
-    taskTitle.textContent = "Selected Tasks";
-
-    taskSection.appendChild(taskTitle);
-
-    if (schedule.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No tasks scheduled.";
-        taskSection.appendChild(empty);
-    }
-
-    [...schedule]
-        .sort((a, b) => a.day - b.day)
-        .forEach(task => {
-
-            const row = document.createElement("div");
-            row.className = "result-task";
-
-            const taskName = document.createElement("span");
-            taskName.textContent =
-                "Day " + task.day + ": " + task.name;
-
-            const badge = document.createElement("span");
-            badge.className = "score-badge";
-            badge.textContent =
-                "Priority " + task.priority;
-
-            row.append(taskName, badge);
-
-            taskSection.appendChild(row);
-        });
-
-    resultDiv.append(
-        header,
-        metrics,
-        explanation,
-        complexity,
-        taskSection
-    );
-}
-
-// =====================================
-// 12. COMPARE ALL ALGORITHMS
-// =====================================
-
-document.getElementById("compareBtn").addEventListener(
-    "click",
-    compareAlgorithms
-);
-
-function compareAlgorithms() {
-
-    const output = document.getElementById("comparison");
-
-    output.replaceChildren();
-
-    if (tasks.length === 0) {
-        output.textContent = "Please add tasks first.";
-        return;
-    }
-
-    if (tasks.length > MAX_EXACT_TASKS) {
-        output.textContent =
-            "Please use 12 or fewer tasks for comparison.";
-        return;
-    }
-
-    const methods = [
-        ["brute", "Brute Force"],
-        ["greedy", "Greedy"],
-        ["dp", "Dynamic Programming"],
-        ["backtracking", "Backtracking"]
-    ];
-
-    const comparisonTitle = document.createElement("h3");
-    comparisonTitle.textContent = "Algorithm Comparison";
-
-    const grid = document.createElement("div");
-    grid.className = "comparison-grid";
-
-    const results = [];
-
-    methods.forEach(([type, name]) => {
-
-        const start = performance.now();
-
-        const schedule = algorithms[type]();
-
-        const elapsed = performance.now() - start;
-
-        results.push({
-            name: name,
-            score: calculateScore(schedule),
-            time: elapsed
-        });
-
-        const item = document.createElement("div");
-        item.className = "comparison-item";
-
-        const heading = document.createElement("h4");
-        heading.textContent = name;
-
-        const score = document.createElement("p");
-        score.textContent =
-            "Total Priority: " +
-            calculateScore(schedule);
-
-        const count = document.createElement("p");
-        count.textContent =
-            "Tasks Scheduled: " + schedule.length;
-
-        const runtime = document.createElement("p");
-        runtime.textContent =
-            "Execution Time: " + elapsed.toFixed(4) + " ms";
-
-        item.append(heading, score, count, runtime);
-
-        grid.appendChild(item);
-    });
-
-    const optimalScore = Math.max(
-        ...results
-            .filter(result =>
-                result.name !== "Greedy Algorithm"
-            )
-            .map(result => result.score)
-    );
-
-    const note = document.createElement("p");
-    note.className = "complexity-note";
-    note.textContent =
-        "Best score: " + optimalScore +
-        ". Greedy is a heuristic and may return a different score. " +
-        "Execution times are measured locally and may vary.";
-
-    output.append(comparisonTitle, grid, note);
-}
-
-// =====================================
-// 13. CLEAR OLD RESULTS
-// =====================================
-
-function clearResults() {
+    const info = details[type];
+    const result = results[type];
+
+    const packageList = result.chosen.length
+        ? result.chosen.map(item =>
+            `<li>${item.name} — ${item.weight} kg — Value: ${item.value}</li>`
+          ).join("")
+        : "<li>No packages selected</li>";
 
     document.getElementById("result").innerHTML = `
-        <div class="empty-result">
-            <div class="empty-icon">📊</div>
-            <h3>No Results Yet</h3>
-            <p>Add tasks and select an algorithm to see results.</p>
-        </div>
+        <h3>${info.name}</h3>
+
+        <h4>How it works</h4>
+        <p>${info.steps}</p>
+
+        <h4>Time Complexity</h4>
+        <p>${info.time}</p>
+
+        <h4>Space Complexity</h4>
+        <p>${info.space}</p>
+
+        <h4>Selected Packages</h4>
+        <ul>${packageList}</ul>
+
+        <h4>Final Result</h4>
+        <p>Total Weight: <b>${result.weight} kg</b></p>
+        <p>Total Value: <b>${result.value}</b></p>
+        <p>Execution Time: <b>${result.time.toFixed(4)} ms</b></p>
     `;
-
-    document.getElementById("comparison").textContent =
-        "Your comparison will appear here.";
-
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.remove("active");
-    });
 }
-
-// =====================================
-// 14. ALGORITHM BUTTON EVENTS
-// =====================================
-
-document.querySelectorAll(".algorithm-btn").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-        const type = this.dataset.algorithm;
-
-        runAlgorithm(type);
-    });
-});
-
-// =====================================
-// 15. INITIAL DISPLAY
-// =====================================
-
-displayTasks();

@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coin Change Algorithm Explorer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #100c2c, #24104b, #101b38);
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 30px 15px;
+    background: #ffffff10;
+    border-bottom: 1px solid #ffffff30;
+}
+
+header h1 {
+    color: #d8b4fe;
+    font-size: 32px;
+}
+
+header p {
+    color: #cbd5e1;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 25px;
+}
+
+.card {
+    background: #ffffff12;
+    border: 1px solid #ffffff25;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    color: #c4b5fd;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border-radius: 8px;
+    border: 1px solid #a78bfa;
+    background: #171333;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    padding: 12px 18px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #a78bfa, #67e8f9);
+    color: #171333;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    background: #393064;
+    color: white;
+}
+
+.tabs button.active {
+    background: #a78bfa;
+    color: #171333;
+}
+
+.result {
+    background: #101a35;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+    line-height: 1.8;
+}
+
+.message {
+    color: #fca5a5;
+    font-weight: bold;
+}
+
+.good {
+    color: #86efac;
+}
+
+.coins {
+    color: #fcd34d;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #a5b4fc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🪙 Coin Change Algorithm Explorer</h1>
+    <p>Explore Four Different Algorithmic Approaches</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+    <h2>01. Problem Introduction</h2>
+
+    <p>
+    The Coin Change Problem finds the minimum number
+    of coins needed to make a given amount.
+    </p>
+
+    <p>
+    <b>Real-life importance:</b>
+    It is useful in cash handling, vending machines,
+    and payment systems.
+    </p>
+
+    <p>
+    <b>Program objective:</b>
+    Compare four algorithms and identify the minimum
+    number of coins required.
+    </p>
+</div>
+
+<div class="card">
+    <h2>02. Enter Your Input</h2>
+
+    <label>Coin denominations (comma separated)</label>
+    <input id="coins" value="1,5,10,25"
+    placeholder="Example: 1,5,10,25">
+
+    <label>Target Amount</label>
+    <input id="amount" type="number"
+    min="0" value="30" placeholder="Enter amount">
+
+    <button onclick="validateInput()">Calculate</button>
+    <button onclick="loadExample()">Load Example</button>
+
+    <p id="message" class="message"></p>
+</div>
+
+<div class="card">
+    <h2>03. Select Algorithm</h2>
+
+    <div class="tabs">
+        <button class="active" onclick="run('brute',this)">
+            Brute Force
+        </button>
+
+        <button onclick="run('greedy',this)">
+            Greedy
+        </button>
+
+        <button onclick="run('dp',this)">
+            Dynamic Programming
+        </button>
+
+        <button onclick="run('back',this)">
+            Backtracking
+        </button>
+    </div>
+
+    <div id="output" class="result">
+        Enter your input and select an algorithm.
+    </div>
+</div>
+
+</div>
+
+<footer>
+    DAA Project | Coin Change Algorithm Explorer
+</footer>
+
+<script>
+
+let denominations = [];
+let target = 0;
+
+function validateInput() {
+
+    let coinText = document.getElementById("coins").value;
+    let amountText = document.getElementById("amount").value;
+
+    if (!coinText.trim() || amountText.trim() === "") {
+        showError("Please enter coins and target amount.");
+        return false;
+    }
+
+    let values = coinText.split(",").map(x => Number(x.trim()));
+
+    if (values.some(x => !Number.isInteger(x) || x <= 0)) {
+        showError("Coins must be positive whole numbers.");
+        return false;
+    }
+
+    if (new Set(values).size !== values.length) {
+        showError("Please enter unique coin denominations.");
+        return false;
+    }
+
+    let amount = Number(amountText);
+
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount > 500) {
+        showError("Target must be a whole number between 0 and 500.");
+        return false;
+    }
+
+    denominations = values.sort((a,b) => a-b);
+    target = amount;
+
+    document.getElementById("message").innerHTML =
+        "Valid input! Select an algorithm.";
+
+    return true;
+}
+
+function showError(text) {
+    document.getElementById("message").innerHTML = text;
+}
+
+function loadExample() {
+    document.getElementById("coins").value = "1,5,10,25";
+    document.getElementById("amount").value = 30;
+    validateInput();
+}
+
+function bruteForce() {
+
+    let best = null;
+
+    function solve(remaining, chosen) {
+
+        if (remaining === 0) {
+            if (best === null || chosen.length < best.length) {
+                best = [...chosen];
+            }
+            return;
+        }
+
+        if (best !== null && chosen.length >= best.length) return;
+
+        for (let coin of denominations) {
+            if (coin <= remaining) {
+                chosen.push(coin);
+                solve(remaining - coin, chosen);
+                chosen.pop();
+            }
+        }
+    }
+
+    solve(target, []);
+
+    return best;
+}
+
+function greedy() {
+
+    let remaining = target;
+    let result = [];
+
+    for (let i = denominations.length - 1; i >= 0; i--) {
+
+        while (remaining >= denominations[i]) {
+            remaining -= denominations[i];
+            result.push(denominations[i]);
+        }
+    }
+
+    return remaining === 0 ? result : null;
+}
+
+function dynamicProgramming() {
+
+    let dp = Array(target + 1).fill(Infinity);
+    let previous = Array(target + 1).fill(-1);
+
+    dp[0] = 0;
+
+    for (let amount = 1; amount <= target; amount++) {
+
+        for (let coin of denominations) {
+
+            if (coin <= amount &&
+                dp[amount - coin] + 1 < dp[amount]) {
+
+                dp[amount] = dp[amount - coin] + 1;
+                previous[amount] = coin;
+            }
+        }
+    }
+
+    if (!Number.isFinite(dp[target])) return null;
+
+    let result = [];
+    let current = target;
+
+    while (current > 0) {
+        let coin = previous[current];
+        result.push(coin);
+        current -= coin;
+    }
+
+    return result;
+}
+
+function backtracking() {
+
+    let best = null;
+
+    function search(remaining, chosen) {
+
+        if (remaining === 0) {
+            if (best === null || chosen.length < best.length) {
+                best = [...chosen];
+            }
+            return;
+        }
+
+        if (best !== null && chosen.length >= best.length) return;
+
+        for (let i = denominations.length - 1; i >= 0; i--) {
+
+            let coin = denominations[i];
+
+            if (coin <= remaining) {
+                chosen.push(coin);
+                search(remaining - coin, chosen);
+                chosen.pop();
+            }
+        }
+    }
+
+    search(target, []);
+
+    return best;
+}
+
+const explanations = {
+
+    brute: {
+        title: "Brute Force Algorithm",
+        complexity: "Exponential",
+        steps: [
+            "Start with the target amount.",
+            "Try every possible coin that does not exceed the remaining amount.",
+            "Continue until the remaining amount becomes zero.",
+            "Compare the solutions and keep the one using the fewest coins."
+        ]
+    },
+
+    greedy: {
+        title: "Greedy Algorithm",
+        complexity: "O(n log n + amount)",
+        steps: [
+            "Sort coins in increasing order.",
+            "Start with the largest coin.",
+            "Choose as many coins of that denomination as possible.",
+            "Move to smaller coins until the amount becomes zero."
+        ]
+    },
+
+    dp: {
+        title: "Dynamic Programming",
+        complexity: "O(n × amount)",
+        steps: [
+            "Create an array to store the minimum coins for every amount.",
+            "Set the minimum coins for amount zero to zero.",
+            "Calculate each smaller amount using available coins.",
+            "Store the best answer and reconstruct the selected coins."
+        ]
+    },
+
+    back: {
+        title: "Backtracking Algorithm",
+        complexity: "Exponential worst case",
+        steps: [
+            "Start with an empty coin combination.",
+            "Try a possible coin.",
+            "Explore the remaining amount recursively.",
+            "Backtrack and try other combinations.",
+            "Keep the combination with the minimum number of coins."
+        ]
+    }
+};
+
+function run(type, button) {
+
+    if (!validateInput()) return;
+
+    document.querySelectorAll(".tabs button")
+        .forEach(b => b.classList.remove("active"));
+
+    if (button) button.classList.add("active");
+
+    let result;
+
+    if (type === "brute") result = bruteForce();
+    if (type === "greedy") result = greedy();
+    if (type === "dp") result = dynamicProgramming();
+    if (type === "back") result = backtracking();
+
+    let info = explanations[type];
+
+    let html = `<h2>${info.title}</h2>`;
+
+    html += `<p><b>Target Amount:</b> ${target}</p>`;
+    html += `<p><b>Time Complexity:</b> ${info.complexity}</p>`;
+
+    html += "<h3>How It Works</h3><ol>";
+
+    info.steps.forEach(step => {
+        html += `<li>${step}</li>`;
+    });
+
+    html += "</ol>";
+
+    if (result === null) {
+
+        html += `<p class="message">
+        No combination of the given coins can make this amount.
+        </p>`;
+
+    } else {
+
+        html += `<h3>Result</h3>`;
+        html += `<p class="coins">${result.join(" + ") || "0"}</p>`;
+        html += `<p class="good"><b>Minimum coins found:</b> ${result.length}</p>`;
+    }
+
+    if (type === "greedy") {
+        html += `<p><b>Note:</b> Greedy does not guarantee the optimal
+        answer for every coin system.</p>`;
+    }
+
+    if (type === "dp") {
+        html += `<p><b>Note:</b> Dynamic Programming finds the
+        optimal minimum-coin answer when a solution exists.</p>`;
+    }
+
+    document.getElementById("output").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>

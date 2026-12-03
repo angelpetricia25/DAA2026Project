@@ -1,59 +1,41 @@
+# Stockroom — Warehouse Inventory Optimizer
 
+A responsive, browser-based Algorithm Explorer for the 0/1 Knapsack version of warehouse inventory selection.
 
-# Smart Task Scheduler Using Four Algorithmic Approaches
+## Files
+- `index.html` — page structure and content
+- `style.css` — responsive monochrome design and theme variables
+- `script.js` — input validation and four algorithm implementations
 
-## 📌 Project Overview
-Smart Task Scheduler is a web-based application that helps users schedule tasks based on their deadlines and priorities. It uses four different algorithmic approaches to find and compare task schedules.
+## Run locally
+1. Extract the ZIP file.
+2. Open the folder in VS Code.
+3. Open `index.html` with Live Server, or double-click `index.html` to open it in a browser.
+4.karthikvarma bhargav siva 
+## Problem definition
+Given a set of products, each with a positive integer storage weight and a non-negative integer value, select each product zero or one time. Maximize the sum of selected product values without exceeding the warehouse's storage capacity.
 
-## 🎯 Objectives
-- Organize tasks based on deadlines and priorities.
-- Maximize the total priority score of completed tasks.
-- Implement four algorithmic approaches.
-- Compare the performance and results of different algorithms.
+This is the 0/1 Knapsack Problem.
 
-## 🧠 Algorithms Used
-1. **Brute Force:** Explores possible task schedules to find the best solution.
-2. **Greedy Algorithm:** Selects tasks based on their priority and available deadlines.
-3. **Dynamic Programming:** Uses previously computed results to find an optimal schedule.
-4. **Backtracking:** Explores possible schedules and prunes branches that cannot improve the result.
+## Algorithms
+- Brute force: checks all subsets; O(2^n) time.
+- Greedy: sorts by value-to-weight ratio; O(n log n) time. This is a heuristic and is not guaranteed to be optimal.
+- Dynamic programming: O(nW) time and O(nW) space, where W is the integer capacity. This is pseudo-polynomial.
+- Backtracking: explores include/exclude decisions and prunes overweight branches; O(2^n) worst-case time and O(n) recursion space.
 
-## ✨ Features
-- Add and manage tasks.
-- Set task deadlines and priorities.
-- Generate schedules using four algorithms.
-- Compare algorithm results.
-- Display total priority scores.
-- Responsive and user-friendly interface.
+All approaches use the same product list, capacity, and objective. The DP result is used as the optimal reference when labeling results.
 
-## 🛠️ Technologies Used
-- HTML
-- CSS
-- JavaScript
+## Theme
+Appearance is set to System by default and follows the operating system preference. Users can also select Light or Dark manually. Warehouse photography remains in its original colour in both themes.
 
-## 📂 Project Structure
-```text
-smart-task-scheduler/
-│
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
+## Notes
+- This is an educational prototype, not a live warehouse-management or logistics system.
+- The execution times are browser measurements and can vary by device and browser.
+- External Google Fonts and Unsplash photographs require an internet connection.
 
-## 🚀 How to Run the Project
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in your web browser.
-4. Add tasks and run the algorithms.
+## Group members and Collabarators
 
-## 📊 Algorithm Comparison
-The application compares the four approaches based on their scheduling results and time complexity.
-
-## 👩‍💻 Author
-
-- **Name:** S. Dilip Reddy
-- **Section:** 6
-- **PRN Number:** 250200117
-
-## 📄 License
-This project is created for educational purposes.
+1. J Muni Bhargav Reddy (250200152)
+2. C Karthik Varma (250200121)
+3. P Siva Kumar Reddy (250200120)
+4. R Rajesh (250200495)

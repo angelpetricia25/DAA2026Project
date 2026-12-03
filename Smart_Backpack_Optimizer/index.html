@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PackSmart - Backpack Optimizer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        nav {
+            height: 88px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #29364d;
+            background: #0f172a;
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: bold;
+            color: #5ee5c4;
+        }
+
+        nav a {
+            color: #e2e8f0;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 20px;
+        }
+
+        nav a:hover {
+            color: #5ee5c4;
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: 35px auto;
+            padding: 40px 48px;
+            background: #141f35;
+            border: 1px solid #29364d;
+            border-radius: 20px;
+        }
+
+        h1, h2, h3 {
+            color: #5ee5c4;
+            margin-bottom: 20px;
+        }
+
+        .intro {
+            margin-bottom: 35px;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 17px;
+            border: 1px solid #394963;
+            border-radius: 11px;
+            background: #0b1223;
+            color: white;
+            font-size: 18px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #5ee5c4;
+        }
+
+        .capacity-box {
+            max-width: 405px;
+            margin-bottom: 45px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 11px;
+            padding: 16px 25px;
+            font-size: 17px;
+            font-weight: bold;
+            background: #354c68;
+            color: #5ee5c4;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .solve-btn {
+            width: 100%;
+            background: #5ee5c4;
+            color: #071629;
+            font-size: 21px;
+            margin-top: 35px;
+        }
+
+        .section {
+            margin-top: 45px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #394963;
+        }
+
+        th {
+            background: #0f172a;
+            color: #5ee5c4;
+            font-size: 19px;
+        }
+
+        .delete-btn {
+            background: #7f293d;
+            color: white;
+            padding: 9px 15px;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #fca5a5;
+        }
+
+        .algorithm-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .algorithm-buttons button.active {
+            background: #5ee5c4;
+            color: #071629;
+        }
+
+        .result-card {
+            background: #0f172a;
+            border: 1px solid #394963;
+            border-radius: 15px;
+            padding: 28px;
+            margin-top: 25px;
+        }
+
+        .result-card h2 {
+            margin-bottom: 15px;
+        }
+
+        .result-card p {
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat {
+            background: #1b2a43;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat small {
+            color: #aab9cc;
+        }
+
+        .stat h3 {
+            margin-top: 10px;
+            margin-bottom: 0;
+            font-size: 25px;
+        }
+
+        .explanation {
+            background: #192a40;
+            border-left: 4px solid #5ee5c4;
+            padding: 20px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .selected-items {
+            margin-top: 20px;
+        }
+
+        .selected-items li {
+            margin: 10px 0 10px 25px;
+        }
+
+        .compare-btn {
+            width: 100%;
+            margin-top: 25px;
+        }
+
+        .about-section {
+            line-height: 1.8;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 750px) {
+            nav {
+                height: auto;
+                padding: 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav a {
+                margin: 0 8px;
+                font-size: 15px;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 22px;
+            }
+
+            .form-grid,
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">🎒 PackSmart</div>
+
+    <div>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#optimizer">Optimizer</a>
+        <a href="#algorithms">Algorithms</a>
+    </div>
+</nav>
+
+<main class="container" id="home">
+
+    <h1>Smart Backpack Optimizer</h1>
+
+    <p class="intro">
+        PackSmart helps you select the most valuable items for your backpack
+        without exceeding its weight capacity. Compare four algorithmic
+        approaches to solve the 0/1 Knapsack Problem.
+    </p>
+
+    <section id="optimizer">
+
+        <div class="capacity-box">
+            <label for="capacity">Backpack Capacity (kg)</label>
+            <input type="number" id="capacity" value="5" min="1" step="1">
+        </div>
+
+        <h2>Enter Your Items</h2>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" placeholder="Example: Laptop">
+            </div>
+
+            <div>
+                <label for="itemWeight">Weight (kg)</label>
+                <input type="number" id="itemWeight" placeholder="Example: 3" min="1" step="1">
+            </div>
+
+            <div>
+                <label for="itemValue">Item Value</label>
+                <input type="number" id="itemValue" placeholder="Example: 90" min="1" step="1">
+            </div>
+
+        </div>
+
+        <button type="button" onclick="addItem()">+ Add Item</button>
+
+        <p id="message" role="status"></p>
+
+        <div class="section">
+            <h2>Your Items</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Weight</th>
+                            <th>Value</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="itemsTable">
+                        <tr>
+                            <td colspan="4">No items added yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <button type="button" class="solve-btn" onclick="startOptimization()">
+            Solve Backpack Problem →
+        </button>
+
+    </section>
+
+    <section class="section" id="algorithms">
+        <h2>Algorithm Results</h2>
+        <p class="intro">
+            Add your items and solve the problem to see the results
+            from all four algorithms.
+        </p>
+
+        <div id="algorithmResults"></div>
+    </section>
+
+    <section class="about-section" id="about">
+        <h2>About PackSmart</h2>
+        <p>
+            PackSmart is an educational project based on the 0/1 Knapsack
+            Problem. It demonstrates Brute Force, Greedy, Dynamic Programming
+            and Backtracking algorithms to find valuable item combinations.
+        </p>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>

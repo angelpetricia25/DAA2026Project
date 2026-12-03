@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<div class="eyebrow">Dynamic Programming</div><h1>DP table</h1>
+<div class="card"><p>Rows are devices, columns are capacities 0…W. <code>dp[i][w] = dp[i-1][w]</code> if energy<sub>i</sub> &gt; w, otherwise <code>max(dp[i-1][w], benefit<sub>i</sub> + dp[i-1][w − energy<sub>i</sub>])</code>. n = number of devices, W = battery capacity (Wh). Time and space are O(n × W), so capacity is limited to 1000 Wh.</p>
+<button class="pri" onclick="play()">▶ Start / Resume</button> <button onclick="pause()">⏸ Pause</button> <button onclick="fwd()">Step ▶</button> <button onclick="back()">◀ Step back</button> <button onclick="reset()">Reset</button> <button onclick="full()">Show full table</button>
+<input type="range" id="spd" min="1" max="100" value="55" style="width:160px;vertical-align:middle"> speed
+<div class="narr" id="narr" style="margin-top:14px"></div></div>
+<div class="card scroll" id="dptab"></div><div class="card" id="sel"></div>
+{% endblock %}{% block scripts %}<script>
+let R,D,st,k=0,T=null,path=[];const c=(i,w)=>$(`c${i}_${w}`);
+function init(){pause();k=0;const n=R.items.length,W=R.capacity;let h="<table><tr><th>device \\ W</th>";for(let w=0;w<=W;w++)h+=`<th>${w}</th>`;h+="</tr><tr><th>0 (none)</th>";for(let w=0;w<=W;w++)h+=`<td id="c0_${w}">0</td>`;h+="</tr>";
+ R.items.forEach((d,i)=>{h+=`<tr><th>${i+1}. ${d.name} (${d.energy}, ${d.benefit})</th>`;for(let w=0;w<=W;w++)h+=`<td id="c${i+1}_${w}"></td>`;h+="</tr>"});$("dptab").innerHTML=h+"</table>";$("sel").innerHTML="";$("narr").textContent="Press Start or Step to fill the table cell by cell."}
+function fwd(){if(k>=st.length){fin();return}const[i,w,ex,inc,dec]=st[k];document.querySelectorAll(".cur").forEach(x=>x.classList.remove("cur"));const e=c(i,w);e.textContent=D.table[i][w];e.className="cur "+(dec=="include"?"inc":"");const d=R.items[i-1];
+ $("narr").textContent=inc===null?`${d.name}, capacity ${w}: needs ${d.energy} Wh, which is more than ${w}. It cannot fit, so dp = exclude = ${ex}.`:`${d.name}, capacity ${w}: exclude → ${ex}. Include → ${d.benefit} + dp[${i-1}][${w-d.energy}] = ${inc}. Take the larger: ${D.table[i][w]} (${dec}).`;k++;e.scrollIntoView({block:"nearest",inline:"nearest"});if(k>=st.length)fin()}
+function back(){pause();if(k<=0)return;k--;const[i,w]=st[k],e=c(i,w);e.textContent="";e.className=""}
+function play(){pause();const t=()=>{if(k>=st.length){fin();return}fwd();T=setTimeout(t,Math.max(5,420-$("spd").value*4))};t()}
+function pause(){clearTimeout(T)}function reset(){if(R)init()}
+function full(){pause();D.table.forEach((r,i)=>r.forEach((v,w)=>c(i,w).textContent=v));k=st.length;fin()}
+function fin(){pause();let w=R.capacity;for(let i=R.items.length;i>0;i--)if(D.table[i][w]!==D.table[i-1][w]){c(i,w).classList.add("sel");w-=R.items[i-1].energy}
+ $("sel").innerHTML=`<h3>Reconstructed selection</h3><b>${D.selected.map(i=>R.items[i].name).join(", ")||"nothing"}</b> · energy ${D.energy}/${R.capacity} Wh · optimal benefit ${D.benefit}`}
+(async()=>{try{R=await solve();D=R.results.dynamic_programming;if(D.error){$("narr").textContent=D.error;return}st=D.steps;init()}catch(e){document.body.insertAdjacentHTML("beforeend","<p class=err>⚠ "+e.message+"</p>")}})();
+</script>{% endblock %}

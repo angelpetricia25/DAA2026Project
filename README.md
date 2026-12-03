@@ -1,59 +1,25 @@
+# Knapsack Algorithm Explorer
 
+## Project Overview
+A web-based application that solves the 0/1 Knapsack Problem using four algorithmic approaches.
 
-# Smart Task Scheduler Using Four Algorithmic Approaches
+## Algorithms Used
+1. Brute Force
+2. Greedy
+3. Dynamic Programming
+4. Backtracking
 
-## 📌 Project Overview
-Smart Task Scheduler is a web-based application that helps users schedule tasks based on their deadlines and priorities. It uses four different algorithmic approaches to find and compare task schedules.
-
-## 🎯 Objectives
-- Organize tasks based on deadlines and priorities.
-- Maximize the total priority score of completed tasks.
-- Implement four algorithmic approaches.
-- Compare the performance and results of different algorithms.
-
-## 🧠 Algorithms Used
-1. **Brute Force:** Explores possible task schedules to find the best solution.
-2. **Greedy Algorithm:** Selects tasks based on their priority and available deadlines.
-3. **Dynamic Programming:** Uses previously computed results to find an optimal schedule.
-4. **Backtracking:** Explores possible schedules and prunes branches that cannot improve the result.
-
-## ✨ Features
-- Add and manage tasks.
-- Set task deadlines and priorities.
-- Generate schedules using four algorithms.
-- Compare algorithm results.
-- Display total priority scores.
-- Responsive and user-friendly interface.
-
-## 🛠️ Technologies Used
+## Technologies Used
 - HTML
 - CSS
 - JavaScript
 
-## 📂 Project Structure
-```text
-smart-task-scheduler/
-│
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
+## How to Run
+1. Open the project folder.
+2. Open index.html in a browser.
+3. Enter item weights, values, and bag capacity.
+4. Select an algorithm and view the result.
 
-## 🚀 How to Run the Project
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in your web browser.
-4. Add tasks and run the algorithms.
-
-## 📊 Algorithm Comparison
-The application compares the four approaches based on their scheduling results and time complexity.
-
-## 👩‍💻 Author
-
-- **Name:** Arkadu mokshitha
-- **Section:** 7
-- **PRN Number:** 250200313
-
-## 📄 License
-This project is created for educational purposes.
+## Author
+Name: Arkadu Mokshitha
+PRN: 250200313

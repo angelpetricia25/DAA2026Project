@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Bag Explorer | Algorithm Visualizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="logo" href="#">BAG<span>WISE</span></a>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#algorithms">Algorithms</a>
+      <a href="#explorer">Try It</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <span class="tag">COLLEGE BAG ALGORITHM PROJECT</span>
+      <h1>Pack Smarter with the <span>College Bag Explorer</span></h1>
+      <p>Choose the most useful stationery and college essentials without exceeding your bag's weight limit. Explore and compare three algorithmic approaches.</p>
+      <a class="primary-link" href="#explorer">Start Exploring</a>
+      <div class="hero-stats">
+        <div><strong>03</strong><small>Algorithms</small></div>
+        <div><strong>01</strong><small>Real-world Problem</small></div>
+        <div><strong>100%</strong><small>Interactive</small></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="problem" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">01 / Understanding the problem</span>
+          <h2>The College Bag Packing Problem</h2>
+          <p>How can a student choose the most useful items while keeping the college bag within a weight limit?</p>
+        </div>
+
+        <div class="two-column">
+          <article class="card">
+            <h3>The Problem</h3>
+            <p>A student has a college bag with limited carrying capacity. There are different stationery items and college essentials. Every item has a weight and a usefulness score. The goal is to choose items with the highest total usefulness without making the bag too heavy.</p>
+            <div class="formula">Goal: Maximize total usefulness while total weight ≤ bag capacity.</div>
+          </article>
+          <article class="card">
+            <h3>Why 0/1 Knapsack?</h3>
+            <p>Each item has only two choices:</p>
+            <p><strong>1 — Select it</strong><br><strong>0 — Leave it</strong></p>
+            <p>You cannot take half a notebook or half a calculator. Each item is either selected completely or not selected.</p>
+          </article>
+        </div>
+
+        <div class="section-heading sub-heading">
+          <span class="eyebrow">Real-world importance</span>
+          <h2>Where can this idea help?</h2>
+        </div>
+        <div class="application-grid">
+          <article class="application"><span>🎒</span><h3>College Bag</h3><p>Pack the most useful books and stationery within a safe weight.</p></article>
+          <article class="application"><span>📚</span><h3>Study Planning</h3><p>Choose important study materials when storage space is limited.</p></article>
+          <article class="application"><span>✏️</span><h3>Stationery Kit</h3><p>Select essential stationery without carrying unnecessary items.</p></article>
+          <article class="application"><span>🧳</span><h3>Travel Packing</h3><p>Choose useful belongings while staying within a luggage limit.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">02 / Sample problem</span>
+          <h2>Example: Packing a College Bag</h2>
+          <p>In this example, usefulness is represented by points. A higher score means the item is more useful to the student.</p>
+        </div>
+        <div class="card">
+          <p><strong>Bag capacity:</strong> 2,000 grams (2 kg)</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Item</th><th>Weight</th><th>Usefulness points</th></tr></thead>
+              <tbody>
+                <tr><td>Textbook</td><td>800 g</td><td>90</td></tr>
+                <tr><td>Notebook</td><td>500 g</td><td>60</td></tr>
+                <tr><td>Calculator</td><td>300 g</td><td>80</td></tr>
+                <tr><td>Pencil Box</td><td>200 g</td><td>30</td></tr>
+                <tr><td>Geometry Box</td><td>250 g</td><td>50</td></tr>
+                <tr><td>Water Bottle</td><td>600 g</td><td>70</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>Remember:</strong> The usefulness points are example values for this educational project. They are not prices or actual measurements.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="algorithms" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">03 / Three algorithmic approaches</span>
+          <h2>How do the algorithms work?</h2>
+          <p>All three algorithms solve the same college bag problem using different techniques.</p>
+        </div>
+        <div class="algorithm-grid">
+          <article class="algorithm-card">
+            <span class="algorithm-number">01</span>
+            <h3>Brute Force</h3>
+            <p>Checks every possible combination of items and chooses the valid combination with the highest usefulness score.</p>
+            <span class="complexity">O(n × 2ⁿ)</span>
+          </article>
+          <article class="algorithm-card">
+            <span class="algorithm-number">02</span>
+            <h3>Greedy Method</h3>
+            <p>Sorts items by usefulness per gram and selects the highest-ratio items that fit in the remaining capacity.</p>
+            <span class="complexity">O(n log n)</span>
+          </article>
+          <article class="algorithm-card">
+            <span class="algorithm-number">03</span>
+            <h3>Dynamic Programming</h3>
+            <p>Uses a table to compare including or excluding each item and finds an optimal selection.</p>
+            <span class="complexity">O(n × W)</span>
+          </article>
+        </div>
+        <div class="note"><strong>Important:</strong> Brute Force and Dynamic Programming find an optimal solution. Greedy is faster for larger inputs, but it does not always give the optimal solution for 0/1 Knapsack.</div>
+      </div>
+    </section>
+
+    <section id="explorer" class="section explorer-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">04 / Interactive experiment</span>
+          <h2>Try packing your college bag</h2>
+          <p>Enter your bag capacity and items. Then run one algorithm or compare all three.</p>
+        </div>
+
+        <div class="explorer-panel">
+          <div class="input-grid">
+            <div class="field">
+              <label for="capacity">Bag capacity (grams)</label>
+              <input type="number" id="capacity" min="1" max="10000" value="2000">
+              <small>Enter a whole number between 1 and 10,000.</small>
+            </div>
+            <div class="field">
+              <label for="items">College items (Name, Weight in grams, Usefulness points)</label>
+              <textarea id="items" spellcheck="false">Textbook, 800, 90
+Notebook, 500, 60
+Calculator, 300, 80
+Pencil Box, 200, 30
+Geometry Box, 250, 50
+Water Bottle, 600, 70</textarea>
+              <small>Enter one item per line. Example: Pen, 20, 10</small>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="button button-light" id="sampleBtn">Load Sample</button>
+            <button class="button button-dark" id="bruteBtn">Brute Force</button>
+            <button class="button button-teal" id="greedyBtn">Greedy</button>
+            <button class="button button-gold" id="dpBtn">Dynamic Programming</button>
+            <button class="button button-outline" id="compareBtn">Compare All</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite">Ready. Load the sample or enter your own college items.</p>
+
+          <div class="results" id="results" hidden>
+            <div class="result-heading">
+              <h3 id="resultTitle">Algorithm Results</h3>
+              <p id="resultSubtitle"></p>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>College Bag Explorer</strong>
+    <p>Brute Force · Greedy · Dynamic Programming</p>
+    <p>An educational 0/1 Knapsack Algorithm Project</p>
+  </footer>
+</body>
+</html>

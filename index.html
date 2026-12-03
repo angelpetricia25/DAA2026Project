@@ -1,246 +1,265 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
+
+    <title>Algorithm Explorer - Job Worker Assignment</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
+    <!-- HEADER -->
+    <header>
+        <h1>Algorithm Explorer</h1>
+        <p>Job–Worker Assignment Optimization</p>
+        <p class="subtitle">
+            Explore how four different algorithms solve the same real-world problem.
+        </p>
     </header>
 
-    <main class="container">
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
+    <main>
+
+        <!-- SECTION 1: PROBLEM INTRODUCTION -->
+        <section class="card" id="problem">
+
+            <h2>1. About the Problem</h2>
+
+            <h3>What is the problem?</h3>
+
             <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
+                A company has multiple workers and multiple jobs.
+                Each worker has a different cost for completing each job.
+                The objective is to assign exactly one job to each worker
+                while minimizing the total assignment cost.
             </p>
+
+            <h3>Why does it matter in real life?</h3>
+
             <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
+                Companies need to distribute tasks among employees
+                efficiently. A good assignment can reduce operational
+                costs, save time, and improve productivity.
             </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
-            </div>
+
+            <h3>What will this program compute?</h3>
+
+            <p>
+                This program calculates the best possible worker-job
+                assignments using four algorithmic approaches:
+                Brute Force, Divide and Conquer, Dynamic Programming,
+                and Greedy.
+            </p>
+
         </section>
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
+
+        <!-- SECTION 2: USER INPUT -->
+        <section class="card" id="inputSection">
+
+            <h2>2. Enter Problem Details</h2>
+
+            <p>
+                Enter the number of workers and jobs.
+                The program will generate a cost matrix for your input.
             </p>
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+            <div class="input-group">
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
-
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
-
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
-
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
                 <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
+                    <label for="workers">Number of Workers:</label>
+                    <input
+                        type="number"
+                        id="workers"
+                        min="1"
+                        max="8"
+                        value="4"
+                    >
                 </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
+
+                <div>
+                    <label for="jobs">Number of Jobs:</label>
+                    <input
+                        type="number"
+                        id="jobs"
+                        min="1"
+                        max="8"
+                        value="4"
+                    >
+                </div>
+
             </div>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <button id="generateMatrixBtn">
+                Generate Cost Matrix
+            </button>
 
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
+            <p id="inputError" class="error"></p>
+
         </section>
 
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
+
+        <!-- SECTION 3: COST MATRIX -->
+        <section class="card" id="matrixSection">
+
+            <h2>3. Cost Matrix</h2>
+
+            <p>
+                Enter the cost for each worker to complete each job.
+                All values must be non-negative numbers.
             </p>
 
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
+            <div id="matrixContainer">
+
+                <!-- JavaScript generates the cost matrix here -->
+
+            </div>
+
+            <button id="runAlgorithmsBtn" class="main-button">
+                Run Selected Algorithm
+            </button>
+
+            <p id="matrixError" class="error"></p>
+
+        </section>
+
+
+        <!-- SECTION 4: ALGORITHM SELECTION -->
+        <section class="card" id="algorithmSection">
+
+            <h2>4. Select an Algorithm</h2>
+
+            <p>
+                Choose an algorithm to see its explanation,
+                working process, complexity, and result.
+            </p>
+
+            <div class="algorithm-buttons">
+
+                <button class="algorithm-btn active"
+                    data-algorithm="brute">
                     Brute Force
                 </button>
 
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
+                <button class="algorithm-btn"
+                    data-algorithm="divide">
+                    Divide and Conquer
                 </button>
 
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
+                <button class="algorithm-btn"
+                    data-algorithm="dynamic">
                     Dynamic Programming
                 </button>
 
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
+                <button class="algorithm-btn"
+                    data-algorithm="greedy">
+                    Greedy
                 </button>
+
             </div>
-        </section>
 
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
-
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
-
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
-            </button>
-
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
+            <div id="selectedAlgorithm">
+                <h3>Brute Force Selected</h3>
+                <p>
+                    Click "Run Selected Algorithm" to see the result.
                 </p>
             </div>
+
         </section>
 
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- SECTION 5: ALGORITHM OUTPUT -->
+        <section class="card" id="outputSection">
+
+            <h2>5. Algorithm Explanation and Working</h2>
+
+            <div id="algorithmExplanation">
+
+                <p>
+                    Select an algorithm and click the Run button
+                    to display its explanation and working.
+                </p>
+
             </div>
 
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
+            <div id="algorithmWorking">
+
+                <!-- Working tables are displayed here -->
+
+            </div>
+
+            <div id="algorithmResult">
+
+                <!-- Final result is displayed here -->
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 6: COMPLEXITY -->
+        <section class="card" id="complexitySection">
+
+            <h2>6. Algorithm Complexity</h2>
+
+            <div id="complexityOutput">
+
+                <p>
+                    Time and space complexity will be displayed
+                    after running an algorithm.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 7: COMPARISON -->
+        <section class="card" id="comparisonSection">
+
+            <h2>7. Compare All Four Algorithms</h2>
+
+            <p>
+                Run all four algorithms to compare their
+                results and performance.
             </p>
+
+            <button id="compareBtn" class="secondary-button">
+                Compare Algorithms
+            </button>
+
+            <div id="comparisonOutput">
+
+                <!-- Comparison table appears here -->
+
+            </div>
+
         </section>
 
     </main>
 
+
+    <!-- FOOTER -->
     <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
+
+        <p>
+            Design and Analysis of Algorithms
+        </p>
+
+        <p>
+            Algorithm Explorer - Job Worker Assignment Optimization
+        </p>
+
     </footer>
 
+
+    <!-- JAVASCRIPT -->
     <script src="script.js"></script>
+
 </body>
+
 </html>

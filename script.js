@@ -1,825 +1,1747 @@
+// =====================================================
+// JOB-WORKER ASSIGNMENT OPTIMIZATION
+// ALGORITHM EXPLORER
+// =====================================================
 
-"use strict";
 
-// =====================================
-// 1. TASK STORAGE
-// =====================================
+// -----------------------------------------------------
+// 1. GLOBAL VARIABLES
+// -----------------------------------------------------
 
-let tasks = [];
+let selectedAlgorithm = "brute";
 
-const MAX_EXACT_TASKS = 12;
+let latestResults = null;
 
-const explanations = {
-    brute: {
-        name: "Brute Force",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Consider every task one by one.",
-            "Try assigning the task to each available day before its deadline.",
-            "Also consider skipping the task.",
-            "Compare all possible schedules and keep the highest score."
-        ]
-    },
+const defaultMatrix = [
+    [1, 2, 9, 9],
+    [2, 100, 9, 9],
+    [9, 9, 1, 9],
+    [9, 9, 9, 1]
+];
 
-    greedy: {
-        name: "Greedy Algorithm",
-        time: "O(n log n + nD)",
-        space: "O(n + D)",
-        steps: [
-            "Sort all tasks by priority from highest to lowest.",
-            "Select the highest-priority task.",
-            "Find the latest available day before its deadline.",
-            "Assign the task to that day.",
-            "Repeat until all tasks have been considered."
-        ]
-    },
 
-    dp: {
-        name: "Dynamic Programming",
-        time: "O(n × 2^n)",
-        space: "O(n × 2^n)",
-        steps: [
-            "Create a table representing subsets of tasks.",
-            "Start with an empty schedule and score zero.",
-            "Add an unscheduled task if its deadline permits.",
-            "Store the best schedule for each task subset.",
-            "Choose the subset with the highest priority score."
-        ]
-    },
+// -----------------------------------------------------
+// 2. GENERATE COST MATRIX
+// -----------------------------------------------------
 
-    backtracking: {
-        name: "Backtracking",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Try assigning a task to an available day.",
-            "Explore the remaining tasks recursively.",
-            "Undo a choice and explore another possibility.",
-            "Prune branches that cannot improve the best score."
-        ]
-    }
-};
+function generateMatrix() {
 
-// =====================================
-// 2. HELPER FUNCTIONS
-// =====================================
-
-function getMaxDay() {
-    if (tasks.length === 0) return 0;
-
-    return Math.min(
-        tasks.length,
-        Math.max(...tasks.map(task => task.deadline))
-    );
-}
-
-function calculateScore(schedule) {
-    return schedule.reduce(
-        (sum, task) => sum + task.priority,
-        0
-    );
-}
-
-function showMessage(message, type) {
-    const element = document.getElementById("message");
-
-    element.textContent = message;
-    element.className = "message " + type;
-}
-
-// =====================================
-// 3. ADD TASK
-// =====================================
-
-document.getElementById("taskForm").addEventListener(
-    "submit",
-    function(event) {
-        event.preventDefault();
-
-        const name = document.getElementById("taskName")
-            .value.trim();
-
-        const deadlineValue =
-            document.getElementById("deadline").value;
-
-        const priorityValue =
-            document.getElementById("priority").value;
-
-        const deadline = Number(deadlineValue);
-        const priority = Number(priorityValue);
-
-        if (!name) {
-            showMessage("Please enter a task name.", "error");
-            return;
-        }
-
-        if (
-            deadlineValue === "" ||
-            !Number.isSafeInteger(deadline) ||
-            deadline < 1
-        ) {
-            showMessage(
-                "Deadline must be a positive whole number.",
-                "error"
-            );
-            return;
-        }
-
-        if (
-            priorityValue === "" ||
-            !Number.isInteger(priority) ||
-            priority < 1 ||
-            priority > 10
-        ) {
-            showMessage(
-                "Priority must be between 1 and 10.",
-                "error"
-            );
-            return;
-        }
-
-        if (
-            tasks.some(
-                task => task.name.toLowerCase() === name.toLowerCase()
-            )
-        ) {
-            showMessage("This task already exists.", "error");
-            return;
-        }
-
-        tasks.push({
-            id: Date.now() + Math.random(),
-            name: name,
-            deadline: deadline,
-            priority: priority
-        });
-
-        showMessage("Task added successfully!", "success");
-
-        this.reset();
-
-        displayTasks();
-        clearResults();
-    }
-);
-
-// =====================================
-// 4. DISPLAY TASKS
-// =====================================
-
-function displayTasks() {
-    const list = document.getElementById("taskList");
-
-    list.replaceChildren();
-
-    document.getElementById("taskCount").textContent =
-        "Total tasks: " + tasks.length;
-
-    if (tasks.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 4;
-        cell.className = "empty";
-        cell.textContent = "No tasks added yet.";
-
-        row.appendChild(cell);
-        list.appendChild(row);
-
-        return;
-    }
-
-    tasks.forEach(task => {
-        const row = document.createElement("tr");
-
-        const nameCell = document.createElement("td");
-        nameCell.textContent = task.name;
-
-        const deadlineCell = document.createElement("td");
-        deadlineCell.textContent = task.deadline;
-
-        const priorityCell = document.createElement("td");
-        priorityCell.textContent = task.priority;
-
-        const actionCell = document.createElement("td");
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-btn";
-
-        deleteButton.addEventListener("click", function() {
-            tasks = tasks.filter(item => item.id !== task.id);
-
-            displayTasks();
-            clearResults();
-
-            showMessage("Task deleted.", "success");
-        });
-
-        actionCell.appendChild(deleteButton);
-
-        row.append(
-            nameCell,
-            deadlineCell,
-            priorityCell,
-            actionCell
-        );
-
-        list.appendChild(row);
-    });
-}
-
-// =====================================
-// 5. CLEAR ALL TASKS
-// =====================================
-
-document.getElementById("clearBtn").addEventListener(
-    "click",
-    function() {
-        tasks = [];
-
-        displayTasks();
-        clearResults();
-
-        showMessage("All tasks cleared.", "success");
-    }
-);
-
-// =====================================
-// 6. GREEDY ALGORITHM
-// =====================================
-
-function greedyAlgorithm() {
-    const sorted = [...tasks].sort((a, b) =>
-        b.priority - a.priority ||
-        a.deadline - b.deadline
+    const workers = Number(
+        document.getElementById("workers").value
     );
 
-    const maxDay = getMaxDay();
+    const jobs = Number(
+        document.getElementById("jobs").value
+    );
 
-    const slots = Array(maxDay).fill(null);
+    const error = document.getElementById("inputError");
 
-    for (const task of sorted) {
+    const container = document.getElementById("matrixContainer");
 
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = lastDay - 1; day >= 0; day--) {
-
-            if (slots[day] === null) {
-                slots[day] = {
-                    ...task,
-                    day: day + 1
-                };
-
-                break;
-            }
-        }
-    }
-
-    return slots.filter(Boolean);
-}
-
-// =====================================
-// 7. BRUTE FORCE ALGORITHM
-// =====================================
-
-function bruteForceAlgorithm() {
-    const maxDay = getMaxDay();
-
-    let bestScore = 0;
-    let bestSchedule = [];
-
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
-
-    function solve(index, score) {
-
-        if (index === tasks.length) {
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestSchedule = [...schedule];
-            }
-
-            return;
-        }
-
-        const task = tasks[index];
-
-        // Option 1: Skip this task
-        solve(index + 1, score);
-
-        // Option 2: Assign this task to an available day
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                solve(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
-    }
-
-    solve(0, 0);
-
-    return bestSchedule;
-}
-
-// =====================================
-// 8. DYNAMIC PROGRAMMING ALGORITHM
-// =====================================
-
-function dpAlgorithm() {
-    const n = tasks.length;
-    const maxDay = getMaxDay();
-
-    const totalStates = 1 << n;
-
-    const dp = new Array(totalStates).fill(null);
-
-    dp[0] = {
-        score: 0,
-        schedule: []
-    };
-
-    for (let mask = 0; mask < totalStates; mask++) {
-
-        if (dp[mask] === null) continue;
-
-        // Count the tasks already selected
-        let day = 0;
-
-        for (let i = 0; i < n; i++) {
-            if (mask & (1 << i)) {
-                day++;
-            }
-        }
-
-        if (day >= maxDay) continue;
-
-        // Try adding every unused task
-        for (let i = 0; i < n; i++) {
-
-            if (mask & (1 << i)) continue;
-
-            const task = tasks[i];
-
-            if (task.deadline < day + 1) continue;
-
-            const nextMask = mask | (1 << i);
-
-            const newScore =
-                dp[mask].score + task.priority;
-
-            if (
-                dp[nextMask] === null ||
-                newScore > dp[nextMask].score
-            ) {
-
-                dp[nextMask] = {
-                    score: newScore,
-                    schedule: [
-                        ...dp[mask].schedule,
-                        {
-                            ...task,
-                            day: day + 1
-                        }
-                    ]
-                };
-            }
-        }
-    }
-
-    let best = {
-        score: 0,
-        schedule: []
-    };
-
-    for (const state of dp) {
-
-        if (
-            state !== null &&
-            state.score > best.score
-        ) {
-            best = state;
-        }
-    }
-
-    return best.schedule;
-}
-
-// =====================================
-// 9. BACKTRACKING ALGORITHM
-// =====================================
-
-function backtrackingAlgorithm() {
-    const maxDay = getMaxDay();
-
-    let bestScore = 0;
-    let bestSchedule = [];
-
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
-
-    // Calculate remaining possible priority
-    const remaining = new Array(tasks.length + 1).fill(0);
-
-    for (let i = tasks.length - 1; i >= 0; i--) {
-        remaining[i] =
-            remaining[i + 1] + tasks[i].priority;
-    }
-
-    function search(index, score) {
-
-        // Prune branches that cannot beat the best score
-        if (score + remaining[index] <= bestScore) {
-            return;
-        }
-
-        if (index === tasks.length) {
-
-            bestScore = score;
-            bestSchedule = [...schedule];
-
-            return;
-        }
-
-        const task = tasks[index];
-
-        // Option 1: Skip task
-        search(index + 1, score);
-
-        // Option 2: Try available days
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                search(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
-    }
-
-    search(0, 0);
-
-    return bestSchedule;
-}
-
-// =====================================
-// 10. DISPLAY ALGORITHM RESULT
-// =====================================
-
-function runAlgorithm(type) {
-
-    const resultDiv = document.getElementById("result");
-
-    if (tasks.length === 0) {
-        resultDiv.textContent =
-            "Please add tasks before running an algorithm.";
-        return;
-    }
+    error.textContent = "";
 
     if (
-        tasks.length > MAX_EXACT_TASKS &&
-        type !== "greedy"
+        !Number.isInteger(workers) ||
+        !Number.isInteger(jobs) ||
+        workers < 1 ||
+        jobs < 1 ||
+        workers > 7 ||
+        jobs > 7
     ) {
-        resultDiv.textContent =
-            "Please use 12 or fewer tasks for this algorithm.";
+        error.textContent =
+            "Enter whole numbers between 1 and 7.";
+
+        container.innerHTML = "";
         return;
     }
 
-    const info = explanations[type];
+    if (workers !== jobs) {
 
-    if (!info) return;
+        error.textContent =
+            "The number of workers and jobs must be equal.";
 
-    const start = performance.now();
-
-    const schedule = algorithms[type]();
-
-    const executionTime = performance.now() - start;
-
-    displayResult(
-        info,
-        schedule,
-        executionTime
-    );
-
-    // Highlight selected algorithm
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.algorithm === type
-        );
-    });
-}
-
-function algorithmsRunner(type) {
-    const methods = {
-        brute: bruteForceAlgorithm,
-        greedy: greedyAlgorithm,
-        dp: dpAlgorithm,
-        backtracking: backtrackingAlgorithm
-    };
-
-    return methods[type]();
-}
-
-// Convenient algorithm lookup
-const algorithms = {
-    brute: bruteForceAlgorithm,
-    greedy: greedyAlgorithm,
-    dp: dpAlgorithm,
-    backtracking: backtrackingAlgorithm
-};
-
-// =====================================
-// 11. RENDER RESULT
-// =====================================
-
-function displayResult(info, schedule, executionTime) {
-
-    const resultDiv = document.getElementById("result");
-
-    const score = calculateScore(schedule);
-
-    resultDiv.replaceChildren();
-
-    const header = document.createElement("div");
-    header.className = "result-header";
-
-    const title = document.createElement("h3");
-    title.textContent = info.name;
-
-    const subtitle = document.createElement("p");
-    subtitle.textContent =
-        "Your scheduling result is ready.";
-
-    header.append(title, subtitle);
-
-    const metrics = document.createElement("div");
-    metrics.className = "result-metrics";
-
-    const metricData = [
-        ["Total Priority", score],
-        ["Selected Tasks", schedule.length],
-        ["Execution Time", executionTime.toFixed(4) + " ms"]
-    ];
-
-    metricData.forEach(([label, value]) => {
-
-        const box = document.createElement("div");
-        box.className = "metric";
-
-        const name = document.createElement("span");
-        name.textContent = label;
-
-        const number = document.createElement("strong");
-        number.textContent = value;
-
-        box.append(name, number);
-        metrics.appendChild(box);
-    });
-
-    const explanation = document.createElement("div");
-    explanation.className = "explanation";
-
-    const explanationTitle = document.createElement("h4");
-    explanationTitle.textContent = "How This Algorithm Works";
-
-    const steps = document.createElement("ol");
-
-    info.steps.forEach(step => {
-        const item = document.createElement("li");
-        item.textContent = step;
-        steps.appendChild(item);
-    });
-
-    explanation.append(explanationTitle, steps);
-
-    const complexity = document.createElement("div");
-    complexity.className = "explanation";
-
-    const complexityTitle = document.createElement("h4");
-    complexityTitle.textContent = "Complexity Analysis";
-
-    const time = document.createElement("p");
-    time.textContent = "Time Complexity: " + info.time;
-
-    const space = document.createElement("p");
-    space.textContent = "Space Complexity: " + info.space;
-
-    complexity.append(complexityTitle, time, space);
-
-    const taskSection = document.createElement("div");
-    taskSection.className = "result-tasks";
-
-    const taskTitle = document.createElement("h4");
-    taskTitle.textContent = "Selected Tasks";
-
-    taskSection.appendChild(taskTitle);
-
-    if (schedule.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No tasks scheduled.";
-        taskSection.appendChild(empty);
-    }
-
-    [...schedule]
-        .sort((a, b) => a.day - b.day)
-        .forEach(task => {
-
-            const row = document.createElement("div");
-            row.className = "result-task";
-
-            const taskName = document.createElement("span");
-            taskName.textContent =
-                "Day " + task.day + ": " + task.name;
-
-            const badge = document.createElement("span");
-            badge.className = "score-badge";
-            badge.textContent =
-                "Priority " + task.priority;
-
-            row.append(taskName, badge);
-
-            taskSection.appendChild(row);
-        });
-
-    resultDiv.append(
-        header,
-        metrics,
-        explanation,
-        complexity,
-        taskSection
-    );
-}
-
-// =====================================
-// 12. COMPARE ALL ALGORITHMS
-// =====================================
-
-document.getElementById("compareBtn").addEventListener(
-    "click",
-    compareAlgorithms
-);
-
-function compareAlgorithms() {
-
-    const output = document.getElementById("comparison");
-
-    output.replaceChildren();
-
-    if (tasks.length === 0) {
-        output.textContent = "Please add tasks first.";
+        container.innerHTML = "";
         return;
     }
 
-    if (tasks.length > MAX_EXACT_TASKS) {
-        output.textContent =
-            "Please use 12 or fewer tasks for comparison.";
-        return;
+    let html = `
+        <div class="table-container">
+        <table id="costTable">
+
+        <thead>
+            <tr>
+                <th>Worker / Job</th>
+    `;
+
+    for (let j = 0; j < jobs; j++) {
+
+        html += `<th>Job ${j + 1}</th>`;
     }
 
-    const methods = [
-        ["brute", "Brute Force"],
-        ["greedy", "Greedy"],
-        ["dp", "Dynamic Programming"],
-        ["backtracking", "Backtracking"]
-    ];
+    html += `
+            </tr>
+        </thead>
 
-    const comparisonTitle = document.createElement("h3");
-    comparisonTitle.textContent = "Algorithm Comparison";
+        <tbody>
+    `;
 
-    const grid = document.createElement("div");
-    grid.className = "comparison-grid";
+    for (let i = 0; i < workers; i++) {
 
-    const results = [];
+        html += `
+            <tr>
+                <th>Worker ${i + 1}</th>
+        `;
 
-    methods.forEach(([type, name]) => {
+        for (let j = 0; j < jobs; j++) {
 
-        const start = performance.now();
+            let value;
 
-        const schedule = algorithms[type]();
+            if (workers === 4) {
 
-        const elapsed = performance.now() - start;
+                value = defaultMatrix[i][j];
 
-        results.push({
-            name: name,
-            score: calculateScore(schedule),
-            time: elapsed
-        });
+            } else {
 
-        const item = document.createElement("div");
-        item.className = "comparison-item";
+                value = i === j ? 1 : 9;
+            }
 
-        const heading = document.createElement("h4");
-        heading.textContent = name;
+            html += `
+                <td>
+                    <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="${value}"
+                        aria-label="Cost for worker ${i + 1}, job ${j + 1}"
+                    >
+                </td>
+            `;
+        }
 
-        const score = document.createElement("p");
-        score.textContent =
-            "Total Priority: " +
-            calculateScore(schedule);
+        html += "</tr>";
+    }
 
-        const count = document.createElement("p");
-        count.textContent =
-            "Tasks Scheduled: " + schedule.length;
-
-        const runtime = document.createElement("p");
-        runtime.textContent =
-            "Execution Time: " + elapsed.toFixed(4) + " ms";
-
-        item.append(heading, score, count, runtime);
-
-        grid.appendChild(item);
-    });
-
-    const optimalScore = Math.max(
-        ...results
-            .filter(result =>
-                result.name !== "Greedy Algorithm"
-            )
-            .map(result => result.score)
-    );
-
-    const note = document.createElement("p");
-    note.className = "complexity-note";
-    note.textContent =
-        "Best score: " + optimalScore +
-        ". Greedy is a heuristic and may return a different score. " +
-        "Execution times are measured locally and may vary.";
-
-    output.append(comparisonTitle, grid, note);
-}
-
-// =====================================
-// 13. CLEAR OLD RESULTS
-// =====================================
-
-function clearResults() {
-
-    document.getElementById("result").innerHTML = `
-        <div class="empty-result">
-            <div class="empty-icon">📊</div>
-            <h3>No Results Yet</h3>
-            <p>Add tasks and select an algorithm to see results.</p>
+    html += `
+        </tbody>
+        </table>
         </div>
     `;
 
-    document.getElementById("comparison").textContent =
-        "Your comparison will appear here.";
+    container.innerHTML = html;
 
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.remove("active");
-    });
+    clearResults();
 }
 
-// =====================================
-// 14. ALGORITHM BUTTON EVENTS
-// =====================================
 
-document.querySelectorAll(".algorithm-btn").forEach(button => {
+// -----------------------------------------------------
+// 3. READ AND VALIDATE COST MATRIX
+// -----------------------------------------------------
+
+function getCostMatrix() {
+
+    const table = document.getElementById("costTable");
+
+    if (!table) {
+
+        throw new Error(
+            "Please generate the cost matrix first."
+        );
+    }
+
+    const rows = table.querySelectorAll("tbody tr");
+
+    const matrix = [];
+
+    for (let row of rows) {
+
+        const inputs = row.querySelectorAll("input");
+
+        const values = [];
+
+        for (let input of inputs) {
+
+            const value = input.value.trim();
+
+            if (
+                value === "" ||
+                !Number.isFinite(Number(value)) ||
+                Number(value) < 0 ||
+                !Number.isSafeInteger(Number(value))
+            ) {
+
+                throw new Error(
+                    "Enter valid non-negative whole numbers in every cost cell."
+                );
+            }
+
+            values.push(Number(value));
+        }
+
+        matrix.push(values);
+    }
+
+    const n = matrix.length;
+
+    if (
+        n === 0 ||
+        matrix.some(row => row.length !== n)
+    ) {
+
+        throw new Error(
+            "The number of workers and jobs must be equal."
+        );
+    }
+
+    return matrix;
+}
+
+
+// -----------------------------------------------------
+// 4. COMMON HELPER FUNCTIONS
+// -----------------------------------------------------
+
+// Calculate total assignment cost
+function calculateCost(matrix, assignment) {
+
+    let total = 0;
+
+    for (let worker = 0; worker < assignment.length; worker++) {
+
+        total += matrix[worker][assignment[worker]];
+    }
+
+    return total;
+}
+
+
+// Display assignments
+function assignmentText(assignment) {
+
+    return assignment.map((job, worker) => {
+
+        return `Worker ${worker + 1} → Job ${job + 1}`;
+
+    }).join("<br>");
+}
+
+
+// Generate all permutations
+function getPermutations(items) {
+
+    if (items.length === 0) {
+
+        return [[]];
+    }
+
+    const result = [];
+
+    for (let i = 0; i < items.length; i++) {
+
+        const current = items[i];
+
+        const remaining = items.filter(
+            (_, index) => index !== i
+        );
+
+        const smallerPermutations =
+            getPermutations(remaining);
+
+        for (let permutation of smallerPermutations) {
+
+            result.push([current, ...permutation]);
+        }
+    }
+
+    return result;
+}
+
+
+// Generate all combinations
+function getCombinations(items, size) {
+
+    const result = [];
+
+    function generate(start, current) {
+
+        if (current.length === size) {
+
+            result.push([...current]);
+
+            return;
+        }
+
+        for (let i = start; i < items.length; i++) {
+
+            current.push(items[i]);
+
+            generate(i + 1, current);
+
+            current.pop();
+        }
+    }
+
+    generate(0, []);
+
+    return result;
+}
+
+
+// Create HTML table
+function createTable(headers, rows) {
+
+    let html = `
+        <div class="table-container">
+        <table>
+        <thead>
+        <tr>
+    `;
+
+    headers.forEach(header => {
+
+        html += `<th>${header}</th>`;
+    });
+
+    html += "</tr></thead><tbody>";
+
+    rows.forEach(row => {
+
+        html += "<tr>";
+
+        row.forEach(value => {
+
+            html += `<td>${value}</td>`;
+        });
+
+        html += "</tr>";
+    });
+
+    html += "</tbody></table></div>";
+
+    return html;
+}
+
+
+// -----------------------------------------------------
+// 5. BRUTE FORCE ALGORITHM
+// -----------------------------------------------------
+
+function bruteForce(matrix) {
+
+    const n = matrix.length;
+
+    let minimumCost = Infinity;
+
+    let bestAssignment = [];
+
+    const allAssignments = [];
+
+    function generate(worker, assignment, usedJobs) {
+
+        // Base case: every worker has a job
+        if (worker === n) {
+
+            const cost = calculateCost(
+                matrix,
+                assignment
+            );
+
+            allAssignments.push({
+
+                assignment: [...assignment],
+
+                cost: cost
+            });
+
+            if (cost < minimumCost) {
+
+                minimumCost = cost;
+
+                bestAssignment = [...assignment];
+            }
+
+            return;
+        }
+
+        // Try every available job
+        for (let job = 0; job < n; job++) {
+
+            if (!usedJobs.includes(job)) {
+
+                assignment.push(job);
+
+                usedJobs.push(job);
+
+                generate(
+                    worker + 1,
+                    assignment,
+                    usedJobs
+                );
+
+                // Backtracking
+                assignment.pop();
+
+                usedJobs.pop();
+            }
+        }
+    }
+
+    generate(0, [], []);
+
+    return {
+
+        minimumCost,
+
+        bestAssignment,
+
+        allAssignments
+    };
+}
+
+
+// -----------------------------------------------------
+// 6. DIVIDE AND CONQUER ALGORITHM
+// -----------------------------------------------------
+
+function divideConquer(matrix) {
+
+    const n = matrix.length;
+
+    // Divide workers into two groups
+    const middle = Math.floor(n / 2);
+
+    const firstGroup = Array.from(
+        { length: middle },
+        (_, i) => i
+    );
+
+    const secondGroup = Array.from(
+        { length: n - middle },
+        (_, i) => middle + i
+    );
+
+    const jobs = Array.from(
+        { length: n },
+        (_, i) => i
+    );
+
+    let minimumCost = Infinity;
+
+    let bestAssignment = [];
+
+    let assignmentsChecked = 0;
+
+    const combinationResults = [];
+
+    // Generate combinations of jobs
+    const combinations = getCombinations(
+        jobs,
+        firstGroup.length
+    );
+
+    // Process every combination
+    for (let firstJobs of combinations) {
+
+        const secondJobs = jobs.filter(
+            job => !firstJobs.includes(job)
+        );
+
+        // Generate permutations for both groups
+        const firstPermutations =
+            getPermutations(firstJobs);
+
+        const secondPermutations =
+            getPermutations(secondJobs);
+
+        let groupBestCost = Infinity;
+
+        let groupBestAssignment = [];
+
+        // Combine both groups
+        for (let firstAssignment of firstPermutations) {
+
+            for (let secondAssignment of secondPermutations) {
+
+                const completeAssignment =
+                    Array(n).fill(-1);
+
+                firstGroup.forEach((worker, index) => {
+
+                    completeAssignment[worker] =
+                        firstAssignment[index];
+                });
+
+                secondGroup.forEach((worker, index) => {
+
+                    completeAssignment[worker] =
+                        secondAssignment[index];
+                });
+
+                const cost = calculateCost(
+                    matrix,
+                    completeAssignment
+                );
+
+                assignmentsChecked++;
+
+                if (cost < groupBestCost) {
+
+                    groupBestCost = cost;
+
+                    groupBestAssignment =
+                        [...completeAssignment];
+                }
+
+                if (cost < minimumCost) {
+
+                    minimumCost = cost;
+
+                    bestAssignment =
+                        [...completeAssignment];
+                }
+            }
+        }
+
+        combinationResults.push({
+
+            firstJobs,
+
+            secondJobs,
+
+            groupBestCost,
+
+            groupBestAssignment
+        });
+    }
+
+    return {
+
+        minimumCost,
+
+        bestAssignment,
+
+        firstGroup,
+
+        secondGroup,
+
+        combinationResults,
+
+        assignmentsChecked
+    };
+}
+
+
+// -----------------------------------------------------
+// 7. DYNAMIC PROGRAMMING ALGORITHM
+// -----------------------------------------------------
+
+function dynamicProgramming(matrix) {
+
+    const n = matrix.length;
+
+    const memo = new Map();
+
+    function solve(worker, mask) {
+
+        // Base case
+        if (worker === n) {
+
+            return 0;
+        }
+
+        const key = `${worker}-${mask}`;
+
+        // Reuse an already calculated answer
+        if (memo.has(key)) {
+
+            return memo.get(key).cost;
+        }
+
+        let minimumCost = Infinity;
+
+        let selectedJob = -1;
+
+        // Try every unused job
+        for (let job = 0; job < n; job++) {
+
+            const bit = 1 << job;
+
+            // Check whether job is unused
+            if ((mask & bit) === 0) {
+
+                const newMask = mask | bit;
+
+                const currentCost =
+                    matrix[worker][job] +
+                    solve(worker + 1, newMask);
+
+                if (currentCost < minimumCost) {
+
+                    minimumCost = currentCost;
+
+                    selectedJob = job;
+                }
+            }
+        }
+
+        // Store the answer
+        memo.set(key, {
+
+            cost: minimumCost,
+
+            selectedJob
+        });
+
+        return minimumCost;
+    }
+
+    const minimumCost = solve(0, 0);
+
+    // Reconstruct optimal assignment
+    const bestAssignment = [];
+
+    let mask = 0;
+
+    for (let worker = 0; worker < n; worker++) {
+
+        const key = `${worker}-${mask}`;
+
+        const stored = memo.get(key);
+
+        const job = stored.selectedJob;
+
+        bestAssignment.push(job);
+
+        // Mark job as assigned
+        mask = mask | (1 << job);
+    }
+
+    return {
+
+        minimumCost,
+
+        bestAssignment,
+
+        memo
+    };
+}
+
+
+// -----------------------------------------------------
+// 8. GREEDY ALGORITHM
+// -----------------------------------------------------
+
+function greedy(matrix) {
+
+    const n = matrix.length;
+
+    const pairs = [];
+
+    // Create all worker-job pairs
+    for (let worker = 0; worker < n; worker++) {
+
+        for (let job = 0; job < n; job++) {
+
+            pairs.push({
+
+                worker,
+
+                job,
+
+                cost: matrix[worker][job]
+            });
+        }
+    }
+
+    // Sort according to increasing cost
+    pairs.sort((a, b) => a.cost - b.cost);
+
+    const usedWorkers = new Set();
+
+    const usedJobs = new Set();
+
+    const assignment = Array(n).fill(-1);
+
+    const steps = [];
+
+    let totalCost = 0;
+
+    // Select cheapest available pairs
+    for (let pair of pairs) {
+
+        const worker = pair.worker;
+
+        const job = pair.job;
+
+        if (
+            !usedWorkers.has(worker) &&
+            !usedJobs.has(job)
+        ) {
+
+            usedWorkers.add(worker);
+
+            usedJobs.add(job);
+
+            assignment[worker] = job;
+
+            totalCost += pair.cost;
+
+            steps.push({
+
+                worker,
+
+                job,
+
+                cost: pair.cost,
+
+                decision: "Selected"
+            });
+
+        } else {
+
+            steps.push({
+
+                worker,
+
+                job,
+
+                cost: pair.cost,
+
+                decision: "Rejected"
+            });
+        }
+
+        if (usedWorkers.size === n) {
+
+            break;
+        }
+    }
+
+    return {
+
+        minimumCost: totalCost,
+
+        bestAssignment: assignment,
+
+        steps
+    };
+}
+
+
+// -----------------------------------------------------
+// 9. ALGORITHM EXPLANATIONS
+// -----------------------------------------------------
+
+const explanations = {
+
+    brute: {
+
+        name: "Brute Force",
+
+        description:
+            "Brute Force checks every possible assignment of jobs to workers and selects the assignment with the minimum total cost.",
+
+        steps: [
+            "Generate all possible job permutations.",
+            "Assign one job to each worker.",
+            "Calculate the total cost of every assignment.",
+            "Compare all costs.",
+            "Select the assignment with the minimum cost."
+        ],
+
+        time: "O(n! × n)",
+
+        space: "O(n! × n) including stored permutations."
+    },
+
+    divide: {
+
+        name: "Divide and Conquer",
+
+        description:
+            "Divide and Conquer divides workers into smaller groups, solves each group separately, and combines their assignments.",
+
+        steps: [
+            "Divide workers into two groups.",
+            "Generate combinations of jobs for the first group.",
+            "Give the remaining jobs to the second group.",
+            "Generate permutations within both groups.",
+            "Combine the assignments.",
+            "Calculate costs and select the minimum-cost assignment."
+        ],
+
+        time: "O(n! × n) for this exhaustive implementation.",
+
+        space: "O(n! × n) including displayed assignment records."
+    },
+
+    dynamic: {
+
+        name: "Dynamic Programming",
+
+        description:
+            "Dynamic Programming stores previously calculated answers to avoid solving the same subproblem repeatedly. This implementation uses memoization and bitmasking.",
+
+        steps: [
+            "Start with the first worker and an empty bitmask.",
+            "Try every job that has not been assigned.",
+            "Use a bitmask to track assigned jobs.",
+            "Calculate current job cost plus minimum remaining cost.",
+            "Store the result in the memoization table.",
+            "Reconstruct the minimum-cost assignment."
+        ],
+
+        time: "O(n × 2ⁿ)",
+
+        space: "O(2ⁿ) memoized states."
+    },
+
+    greedy: {
+
+        name: "Greedy",
+
+        description:
+            "Greedy selects the cheapest available worker-job pair at each step without reconsidering previous choices.",
+
+        steps: [
+            "Create all possible worker-job pairs.",
+            "Calculate the cost of every pair.",
+            "Sort pairs in increasing order of cost.",
+            "Select the cheapest pair if both are available.",
+            "Reject pairs that reuse a worker or job.",
+            "Continue until every worker has a job."
+        ],
+
+        time: "O(n² log n)",
+
+        space: "O(n²) for storing worker-job pairs."
+    }
+};
+
+
+// -----------------------------------------------------
+// 10. SELECT ALGORITHM
+// -----------------------------------------------------
+
+function selectAlgorithm(algorithm) {
+
+    selectedAlgorithm = algorithm;
+
+    document.querySelectorAll(
+        ".algorithm-btn"
+    ).forEach(button => {
+
+        button.classList.remove("active");
+
+        if (button.dataset.algorithm === algorithm) {
+
+            button.classList.add("active");
+        }
+    });
+
+    document.getElementById(
+        "selectedAlgorithm"
+    ).innerHTML = `
+
+        <h3>${explanations[algorithm].name} Selected</h3>
+
+        <p>
+            Click "Run Selected Algorithm" to see
+            the explanation, working, and result.
+        </p>
+    `;
+}
+
+
+// -----------------------------------------------------
+// 11. DISPLAY EXPLANATION
+// -----------------------------------------------------
+
+function displayExplanation(algorithm) {
+
+    const info = explanations[algorithm];
+
+    let html = `
+
+        <div class="explanation-box">
+
+            <h3>${info.name}: How It Works</h3>
+
+            <p>${info.description}</p>
+
+            <h3>Step-by-Step Explanation</h3>
+    `;
+
+    info.steps.forEach((step, index) => {
+
+        html += `
+
+            <div class="step-box">
+
+                <strong>Step ${index + 1}</strong>
+
+                <p>${step}</p>
+
+            </div>
+        `;
+    });
+
+    html += "</div>";
+
+    document.getElementById(
+        "algorithmExplanation"
+    ).innerHTML = html;
+}
+
+
+// -----------------------------------------------------
+// 12. BRUTE FORCE WORKING TABLE
+// -----------------------------------------------------
+
+function displayBruteWorking(result) {
+
+    let html = `
+
+        <h3>Brute Force: Complete Working</h3>
+
+        <p>
+            Number of possible permutations:
+            ${result.allAssignments.length}
+        </p>
+
+        <p>
+            For four workers:
+            4! = 4 × 3 × 2 × 1 = 24 permutations.
+        </p>
+
+        <p>
+            Each row shows one permutation
+            and its total assignment cost.
+        </p>
+    `;
+
+    const rows = result.allAssignments.map(
+        (item, index) => [
+
+            index + 1,
+
+            item.assignment.map(
+                job => `J${job + 1}`
+            ).join(", "),
+
+            item.cost
+        ]
+    );
+
+    html += createTable(
+
+        [
+            "Permutation No.",
+            "Job Assignment (W1, W2, W3, W4)",
+            "Total Cost"
+        ],
+
+        rows
+    );
+
+    html += `
+
+        <div class="result-box">
+
+            <h3>Optimal Assignment</h3>
+
+            <p>${assignmentText(result.bestAssignment)}</p>
+
+            <p class="success">
+                Minimum Cost: ${result.minimumCost}
+            </p>
+
+        </div>
+    `;
+
+    return html;
+}
+
+
+// -----------------------------------------------------
+// 13. DIVIDE AND CONQUER WORKING TABLES
+// -----------------------------------------------------
+
+function displayDivideWorking(result, matrix) {
+
+    const n = matrix.length;
+
+    const middle = Math.floor(n / 2);
+
+    const allJobs = Array.from(
+        { length: n },
+        (_, i) => i
+    );
+
+    // Generate all combinations again for display
+    const allCombinations = getCombinations(
+        allJobs,
+        middle
+    );
+
+    let html = `
+
+        <h3>Divide and Conquer: Complete Working</h3>
+
+        <h4>Step 1: Divide Workers</h4>
+
+        <div class="step-box">
+
+            <p>
+                First Group:
+                ${result.firstGroup.map(
+                    w => `W${w + 1}`
+                ).join(", ")}
+            </p>
+
+            <p>
+                Second Group:
+                ${result.secondGroup.map(
+                    w => `W${w + 1}`
+                ).join(", ")}
+            </p>
+
+        </div>
+
+        <h4>Step 2: Generate Combinations</h4>
+
+        <p>
+            Select jobs for the first group.
+            The remaining jobs automatically go
+            to the second group.
+        </p>
+
+        <p>
+            Number of combinations:
+            ${allCombinations.length}
+        </p>
+    `;
+
+    // TABLE 1: COMBINATIONS
+
+    const combinationRows = allCombinations.map(
+        (combination, index) => {
+
+            const remaining = allJobs.filter(
+                job => !combination.includes(job)
+            );
+
+            return [
+
+                index + 1,
+
+                combination.map(
+                    job => `J${job + 1}`
+                ).join(", "),
+
+                remaining.map(
+                    job => `J${job + 1}`
+                ).join(", ")
+            ];
+        }
+    );
+
+    html += createTable(
+
+        [
+            "Combination No.",
+            "First Group Jobs",
+            "Second Group Jobs"
+        ],
+
+        combinationRows
+    );
+
+
+    // STEP 3: GENERATE PERMUTATIONS
+
+    html += `
+
+        <h4>Step 3: Generate Permutations</h4>
+
+        <p>
+            For every combination, generate all
+            permutations within both groups.
+            Then combine them into complete assignments.
+        </p>
+    `;
+
+
+    // TABLE 2: COMPLETE ASSIGNMENTS
+
+    const permutationRows = [];
+
+    let count = 0;
+
+    let minimumCost = Infinity;
+
+    let bestAssignment = [];
+
+    for (
+        let combinationIndex = 0;
+        combinationIndex < allCombinations.length;
+        combinationIndex++
+    ) {
+
+        const firstJobs = allCombinations[combinationIndex];
+
+        const secondJobs = allJobs.filter(
+            job => !firstJobs.includes(job)
+        );
+
+        const firstPermutations =
+            getPermutations(firstJobs);
+
+        const secondPermutations =
+            getPermutations(secondJobs);
+
+        for (let p1 of firstPermutations) {
+
+            for (let p2 of secondPermutations) {
+
+                const assignment = Array(n).fill(-1);
+
+                result.firstGroup.forEach((worker, index) => {
+
+                    assignment[worker] = p1[index];
+                });
+
+                result.secondGroup.forEach((worker, index) => {
+
+                    assignment[worker] = p2[index];
+                });
+
+                const cost = calculateCost(
+                    matrix,
+                    assignment
+                );
+
+                count++;
+
+                permutationRows.push([
+
+                    count,
+
+                    combinationIndex + 1,
+
+                    p1.map(
+                        job => `J${job + 1}`
+                    ).join(", "),
+
+                    p2.map(
+                        job => `J${job + 1}`
+                    ).join(", "),
+
+                    assignment.map(
+                        job => `J${job + 1}`
+                    ).join(", "),
+
+                    cost
+                ]);
+
+                if (cost < minimumCost) {
+
+                    minimumCost = cost;
+
+                    bestAssignment = [...assignment];
+                }
+            }
+        }
+    }
+
+    html += `
+
+        <p>
+            Total complete assignments:
+            ${count}
+        </p>
+    `;
+
+    html += createTable(
+
+        [
+            "No.",
+            "Combination",
+            "First Group Permutation",
+            "Second Group Permutation",
+            "Complete Assignment",
+            "Total Cost"
+        ],
+
+        permutationRows
+    );
+
+
+    // FINAL RESULT
+
+    html += `
+
+        <div class="result-box">
+
+            <h3>Final Result</h3>
+
+            <p>${assignmentText(bestAssignment)}</p>
+
+            <p class="success">
+                Minimum Cost: ${minimumCost}
+            </p>
+
+            <p>
+                Combinations checked:
+                ${allCombinations.length}
+            </p>
+
+            <p>
+                Complete assignments checked:
+                ${count}
+            </p>
+
+        </div>
+    `;
+
+    return html;
+}
+
+
+// -----------------------------------------------------
+// 14. DYNAMIC PROGRAMMING WORKING TABLE
+// -----------------------------------------------------
+
+function displayDynamicWorking(result, matrix) {
+
+    const n = matrix.length;
+
+    let html = `
+
+        <h3>Dynamic Programming: Complete Working</h3>
+
+        <p>
+            Dynamic Programming uses memoization
+            and bitmasking to remember assigned jobs.
+        </p>
+
+        <h4>Step 1: Understand Bitmasking</h4>
+
+        <p>
+            0 means the job is not assigned.
+            1 means the job is assigned.
+        </p>
+
+        <p>
+            For ${n} jobs, each position in the binary
+            number represents one job.
+        </p>
+    `;
+
+    const maskRows = [];
+
+    for (let mask = 0; mask < (1 << n); mask++) {
+
+        const assignedJobs = [];
+
+        for (let job = 0; job < n; job++) {
+
+            if ((mask & (1 << job)) !== 0) {
+
+                assignedJobs.push(`J${job + 1}`);
+            }
+        }
+
+        maskRows.push([
+
+            mask.toString(2).padStart(n, "0"),
+
+            assignedJobs.length === 0
+                ? "No jobs assigned"
+                : assignedJobs.join(", ")
+        ]);
+    }
+
+    html += createTable(
+
+        [
+            "Bitmask",
+            "Assigned Jobs"
+        ],
+
+        maskRows
+    );
+
+
+    // MEMOIZATION TABLE
+
+    html += `
+
+        <h4>Step 2: Memoization Table</h4>
+
+        <p>
+            Previously calculated states are stored
+            so they do not need to be calculated again.
+        </p>
+    `;
+
+    const memoRows = [];
+
+    for (let [key, value] of result.memo.entries()) {
+
+        const [worker, mask] = key.split("-");
+
+        const binary = Number(mask)
+            .toString(2)
+            .padStart(n, "0");
+
+        memoRows.push([
+
+            `Worker ${Number(worker) + 1}`,
+
+            binary,
+
+            value.selectedJob === -1
+                ? "-"
+                : `Job ${value.selectedJob + 1}`,
+
+            value.cost
+        ]);
+    }
+
+    html += createTable(
+
+        [
+            "Worker",
+            "Used Jobs (Bitmask)",
+            "Chosen Job",
+            "Minimum Remaining Cost"
+        ],
+
+        memoRows
+    );
+
+
+    // FINAL RESULT
+
+    html += `
+
+        <div class="result-box">
+
+            <h3>Optimal Assignment</h3>
+
+            <p>${assignmentText(result.bestAssignment)}</p>
+
+            <p class="success">
+                Minimum Cost: ${result.minimumCost}
+            </p>
+
+            <p>
+                Memoized states:
+                ${result.memo.size}
+            </p>
+
+        </div>
+    `;
+
+    return html;
+}
+
+
+// -----------------------------------------------------
+// 15. GREEDY WORKING TABLE
+// -----------------------------------------------------
+
+function displayGreedyWorking(result) {
+
+    let html = `
+
+        <h3>Greedy: Complete Working</h3>
+
+        <p>
+            First, create all possible worker-job pairs.
+            Then sort them according to increasing cost.
+        </p>
+
+        <p>
+            Select a pair only if both the worker
+            and the job are available.
+        </p>
+    `;
+
+    const rows = result.steps.map(
+        (step, index) => [
+
+            index + 1,
+
+            `Worker ${step.worker + 1}`,
+
+            `Job ${step.job + 1}`,
+
+            step.cost,
+
+            step.decision
+        ]
+    );
+
+    html += createTable(
+
+        [
+            "Step",
+            "Worker",
+            "Job",
+            "Cost",
+            "Decision"
+        ],
+
+        rows
+    );
+
+    html += `
+
+        <div class="result-box">
+
+            <h3>Greedy Assignment</h3>
+
+            <p>${assignmentText(result.bestAssignment)}</p>
+
+            <p class="success">
+                Total Cost: ${result.minimumCost}
+            </p>
+
+        </div>
+    `;
+
+    return html;
+}
+
+
+// -----------------------------------------------------
+// 16. DISPLAY COMPLEXITY
+// -----------------------------------------------------
+
+function displayComplexity(algorithm) {
+
+    const info = explanations[algorithm];
+
+    document.getElementById(
+        "complexityOutput"
+    ).innerHTML = `
+
+        <div class="complexity-box">
+
+            <h3>${info.name}</h3>
+
+            <p>
+                <strong>Time Complexity:</strong>
+                ${info.time}
+            </p>
+
+            <p>
+                <strong>Space Complexity:</strong>
+                ${info.space}
+            </p>
+
+        </div>
+    `;
+}
+
+
+// -----------------------------------------------------
+// 17. RUN SELECTED ALGORITHM
+// -----------------------------------------------------
+
+function runSelectedAlgorithm() {
+
+    const error = document.getElementById("matrixError");
+
+    error.textContent = "";
+
+    try {
+
+        const matrix = getCostMatrix();
+
+        let result;
+
+        switch (selectedAlgorithm) {
+
+            case "brute":
+
+                result = bruteForce(matrix);
+
+                break;
+
+            case "divide":
+
+                result = divideConquer(matrix);
+
+                break;
+
+            case "dynamic":
+
+                result = dynamicProgramming(matrix);
+
+                break;
+
+            case "greedy":
+
+                result = greedy(matrix);
+
+                break;
+
+            default:
+
+                throw new Error(
+                    "Select a valid algorithm."
+                );
+        }
+
+        latestResults = latestResults || {};
+
+        latestResults[selectedAlgorithm] = result;
+
+        displayExplanation(selectedAlgorithm);
+
+        let workingHTML = "";
+
+        if (selectedAlgorithm === "brute") {
+
+            workingHTML = displayBruteWorking(result);
+        }
+
+        if (selectedAlgorithm === "divide") {
+
+            workingHTML = displayDivideWorking(
+                result,
+                matrix
+            );
+        }
+
+        if (selectedAlgorithm === "dynamic") {
+
+            workingHTML = displayDynamicWorking(
+                result,
+                matrix
+            );
+        }
+
+        if (selectedAlgorithm === "greedy") {
+
+            workingHTML = displayGreedyWorking(result);
+        }
+
+        document.getElementById(
+            "algorithmWorking"
+        ).innerHTML = workingHTML;
+
+        displayComplexity(selectedAlgorithm);
+
+        document.getElementById(
+            "outputSection"
+        ).scrollIntoView({
+
+            behavior: "smooth"
+        });
+
+    } catch (err) {
+
+        error.textContent = err.message;
+    }
+}
+
+
+// -----------------------------------------------------
+// 18. COMPARE ALL FOUR ALGORITHMS
+// -----------------------------------------------------
+
+function compareAlgorithms() {
+
+    const error = document.getElementById("matrixError");
+
+    error.textContent = "";
+
+    try {
+
+        const matrix = getCostMatrix();
+
+        const brute = bruteForce(matrix);
+
+        const divide = divideConquer(matrix);
+
+        const dynamic = dynamicProgramming(matrix);
+
+        const greedyResult = greedy(matrix);
+
+        const results = [
+
+            [
+                "Brute Force",
+                brute.minimumCost,
+                "O(n! × n)"
+            ],
+
+            [
+                "Divide and Conquer",
+                divide.minimumCost,
+                "O(n! × n)"
+            ],
+
+            [
+                "Dynamic Programming",
+                dynamic.minimumCost,
+                "O(n × 2ⁿ)"
+            ],
+
+            [
+                "Greedy",
+                greedyResult.minimumCost,
+                "O(n² log n)"
+            ]
+        ];
+
+        let html = `
+
+            <h3>Algorithm Comparison Results</h3>
+
+            <p>
+                All four algorithms were run using
+                the same input cost matrix.
+            </p>
+        `;
+
+        html += createTable(
+
+            [
+                "Algorithm",
+                "Total Assignment Cost",
+                "Time Complexity"
+            ],
+
+            results
+        );
+
+        html += `
+
+            <div class="result-box">
+
+                <h3>Final Observation</h3>
+
+                <p>
+                    Brute Force, Divide and Conquer,
+                    and Dynamic Programming find the
+                    optimal assignment.
+                </p>
+
+                <p>
+                    Greedy uses locally cheapest choices
+                    and is not guaranteed to find the
+                    globally optimal assignment.
+                </p>
+
+                <p>
+                    Optimal cost for this input:
+                    <strong>${brute.minimumCost}</strong>
+                </p>
+
+            </div>
+        `;
+
+        document.getElementById(
+            "comparisonOutput"
+        ).innerHTML = html;
+
+        latestResults = {
+
+            brute,
+
+            divide,
+
+            dynamic,
+
+            greedy: greedyResult
+        };
+
+    } catch (err) {
+
+        error.textContent = err.message;
+    }
+}
+
+
+// -----------------------------------------------------
+// 19. CLEAR OLD RESULTS
+// -----------------------------------------------------
+
+function clearResults() {
+
+    document.getElementById(
+        "algorithmExplanation"
+    ).innerHTML = "";
+
+    document.getElementById(
+        "algorithmWorking"
+    ).innerHTML = "";
+
+    document.getElementById(
+        "algorithmResult"
+    ).innerHTML = "";
+
+    document.getElementById(
+        "complexityOutput"
+    ).innerHTML = `
+        <p>
+            Run an algorithm to see its time
+            and space complexity.
+        </p>
+    `;
+
+    document.getElementById(
+        "comparisonOutput"
+    ).innerHTML = "";
+
+    latestResults = null;
+}
+
+
+// -----------------------------------------------------
+// 20. CONNECT BUTTONS
+// -----------------------------------------------------
+
+// Generate matrix button
+document.getElementById(
+    "generateMatrixBtn"
+).addEventListener("click", generateMatrix);
+
+
+// Run selected algorithm button
+document.getElementById(
+    "runAlgorithmsBtn"
+).addEventListener("click", runSelectedAlgorithm);
+
+
+// Compare algorithms button
+document.getElementById(
+    "compareBtn"
+).addEventListener("click", compareAlgorithms);
+
+
+// Algorithm selection buttons
+document.querySelectorAll(
+    ".algorithm-btn"
+).forEach(button => {
 
     button.addEventListener("click", function() {
 
-        const type = this.dataset.algorithm;
-
-        runAlgorithm(type);
+        selectAlgorithm(
+            this.dataset.algorithm
+        );
     });
 });
 
-// =====================================
-// 15. INITIAL DISPLAY
-// =====================================
 
-displayTasks();
+// Generate default matrix when page opens
+generateMatrix();
+
+
+// =====================================================
+// END OF PROGRAM
+// =====================================================

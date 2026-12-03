@@ -1,59 +1,98 @@
+💻 Data Structures and Algorithms Using JavaScript
 
+📌 Project Overview
 
-# Smart Task Scheduler Using Four Algorithmic Approaches
+This project is developed to demonstrate the implementation of important Data Structures and Algorithms concepts using JavaScript.
 
-## 📌 Project Overview
-Smart Task Scheduler is a web-based application that helps users schedule tasks based on their deadlines and priorities. It uses four different algorithmic approaches to find and compare task schedules.
+The main objective of this project is to understand how different algorithms work, how they solve computational problems, and how they can be implemented through simple programming logic.
 
-## 🎯 Objectives
-- Organize tasks based on deadlines and priorities.
-- Maximize the total priority score of completed tasks.
-- Implement four algorithmic approaches.
-- Compare the performance and results of different algorithms.
+This project includes graph algorithms and problem-solving techniques with easy-to-understand JavaScript code.
 
-## 🧠 Algorithms Used
-1. **Brute Force:** Explores possible task schedules to find the best solution.
-2. **Greedy Algorithm:** Selects tasks based on their priority and available deadlines.
-3. **Dynamic Programming:** Uses previously computed results to find an optimal schedule.
-4. **Backtracking:** Explores possible schedules and prunes branches that cannot improve the result.
+🎯 Objectives
 
-## ✨ Features
-- Add and manage tasks.
-- Set task deadlines and priorities.
-- Generate schedules using four algorithms.
-- Compare algorithm results.
-- Display total priority scores.
-- Responsive and user-friendly interface.
+- To understand fundamental algorithm concepts.
+- To implement algorithms using JavaScript.
+- To learn graph traversal and shortest path techniques.
+- To understand different approaches to solving computational problems.
+- To improve logical thinking and problem-solving skills.
 
-## 🛠️ Technologies Used
-- HTML
-- CSS
+🚀 Algorithms Implemented
+
+1. Bellman-Ford Algorithm
+
+Bellman-Ford is a shortest-path algorithm used to find the shortest distance from a source vertex to all other vertices in a weighted graph. It can also detect negative-weight cycles.
+
+File: "bellman-ford.js"
+
+2. Brute Force Algorithm
+
+The Brute Force technique solves a problem by checking possible solutions directly until the required solution is found.
+
+File: "brute-force.js"
+
+3. Dijkstra's Algorithm
+
+Dijkstra's algorithm finds the shortest path from a source vertex to other vertices in a weighted graph with non-negative edge weights.
+
+File: "dijkstra.js"
+
+4. Floyd-Warshall Algorithm
+
+Floyd-Warshall is an all-pairs shortest path algorithm that calculates the shortest distances between every pair of vertices in a graph.
+
+File: "floyd-warshall.js"
+
+🛠️ Technologies Used
+
 - JavaScript
+- HTML
+- Visual Studio Code
+- Web Browser
 
-## 📂 Project Structure
-```text
-smart-task-scheduler/
+📂 Project Structure
+
+DSA-Algorithms/
 │
+├── bellman-ford.js
+├── brute-force.js
+├── dijkstra.js
+├── floyd-warshall.js
 ├── index.html
-├── style.css
-├── script.js
 └── README.md
-```
 
-## 🚀 How to Run the Project
-1. Download or clone this repository.
-2. Open the project folder.
-3. Open `index.html` in your web browser.
-4. Add tasks and run the algorithms.
+⚙️ Installation and Execution
 
-## 📊 Algorithm Comparison
-The application compares the four approaches based on their scheduling results and time complexity.
+1. Download or clone the repository.
+2. Open the project folder in Visual Studio Code.
+3. Open the required JavaScript file.
+4. Execute the JavaScript file using Node.js if the code is written for Node.js.
 
-## 👩‍💻 Author
+Example:
 
-- **Name:** S. Dilip Reddy
-- **Section:** 6
-- **PRN Number:** 250200117
+node dijkstra.js
 
-## 📄 License
-This project is created for educational purposes.
+You can also open "index.html" using Live Server if it is configured to display the project interface.
+
+
+📚 Learning Outcomes
+
+Through this project, I gained knowledge about:
+
+- Shortest path algorithms.
+- Weighted graphs.
+- Negative-weight cycle detection.
+- Algorithmic problem-solving.
+- JavaScript programming.
+- Understanding algorithm logic and execution.
+
+👩‍💻 Author
+
+Narayanavanam Gowthami -250200554 ,sai segu sreeja -250200570
+
+📝 Conclusion
+
+This project provides a practical understanding of important Data Structures and Algorithms concepts through JavaScript implementations. It helps in improving programming skills, logical thinking, and understanding of algorithmic techniques.
+
+---
+
+⭐ Thank you for visiting this repository!

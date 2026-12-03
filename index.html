@@ -2,245 +2,1688 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ROUTE·E | Food Delivery Optimization</title>
+
+<style>
+:root {
+    --cream: #F5EFE6;
+    --sand: #DCC7B0;
+    --taupe: #B89B83;
+    --brown: #6F5646;
+    --dark: #3E3028;
+    --rose: #C58F91;
+    --white: #FFFCF8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--cream);
+    color: var(--dark);
+    font-family: Arial, sans-serif;
+}
+
+/* Navigation */
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--white);
+    border-bottom: 1px solid var(--sand);
+    padding: 16px 5%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--brown);
+    margin-right: auto;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--brown);
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: var(--rose);
+}
+
+/* Buttons */
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    background: var(--sand);
+    color: var(--dark);
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.primary {
+    background: var(--brown);
+    color: white;
+}
+
+/* Hero */
+
+.hero {
+    padding: 80px 6%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+}
+
+.kicker {
+    color: var(--rose);
+    letter-spacing: 3px;
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(40px, 5vw, 70px);
+    line-height: 1.05;
+    color: var(--brown);
+    margin-bottom: 25px;
+}
+
+.hero p {
+    color: #806B5B;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+/* Sections */
+
+section {
+    padding: 55px 6%;
+    border-top: 1px solid var(--sand);
+}
+
+.heading {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.number {
+    color: var(--rose);
+    font-weight: bold;
+}
+
+h2 {
+    color: var(--brown);
+    font-size: 28px;
+}
+
+h3 {
+    color: var(--brown);
+    margin-bottom: 15px;
+}
+
+.description {
+    color: #806B5B;
+    line-height: 1.8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--sand);
+    border-radius: 16px;
+    padding: 25px;
+}
+
+/* Form */
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: var(--brown);
+    font-weight: bold;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--sand);
+    border-radius: 9px;
+    background: var(--cream);
+    color: var(--dark);
+    font-size: 15px;
+}
+
+.choice-label {
+    display: block;
+    margin: 15px 0 8px;
+    color: var(--brown);
+    font-weight: bold;
+}
+
+.location-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.location-choice {
+    padding: 9px 12px;
+    border: 1px solid var(--sand);
+    background: var(--cream);
+    color: var(--brown);
+    font-size: 13px;
+}
+
+.location-choice.selected {
+    border-color: var(--brown);
+    background: var(--brown);
+    color: white;
+}
+
+.message {
+    margin-top: 15px;
+    color: var(--rose);
+    font-weight: bold;
+}
+
+/* Floating route graph */
+
+.graph-canvas {
+    background:
+        radial-gradient(circle, rgba(184, 155, 131, 0.18) 1px, transparent 1.5px),
+        radial-gradient(ellipse at center, var(--white), #EFE1D2);
+    background-size: 22px 22px, 100% 100%;
+    border: 1px solid var(--sand);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.route-graph {
+    width: 100%;
+    height: auto;
+    min-height: 300px;
+    display: block;
+}
+
+.graph-edge {
+    stroke: #B89B83;
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0.75;
+}
+
+.graph-edge.route-edge {
+    stroke: #E4B7BA;
+    stroke-width: 4;
+    opacity: 1;
+}
+
+.graph-edge.route-edge.active {
+    stroke: #C05863;
+    stroke-width: 6;
+}
+
+.graph-traveler-halo {
+    fill: #C58F91;
+    opacity: 0.55;
+}
+
+.graph-traveler-dot {
+    fill: var(--brown);
+    stroke: #FFFCF8;
+    stroke-width: 3;
+}
+
+.graph-distance {
+    fill: #6F5646;
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #FFFCF8;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+}
+
+.graph-distance.route-edge {
+    fill: #A84F59;
+}
+
+.graph-node circle {
+    fill: #FFFCF8;
+    stroke: #B89B83;
+    stroke-width: 3;
+    filter: drop-shadow(0 5px 5px rgba(62, 48, 40, 0.2));
+}
+
+.graph-node.route circle {
+    fill: #F1DEDF;
+    stroke: #C58F91;
+    stroke-width: 4;
+}
+
+.graph-node.start circle {
+    fill: #527455;
+    stroke: #3F6242;
+}
+
+.graph-node.destination circle {
+    fill: #A84F59;
+    stroke: #843A43;
+}
+
+.graph-node-marker {
+    fill: #FFFCF8;
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.graph-node.route:not(.start):not(.destination) .graph-node-marker {
+    fill: var(--brown);
+}
+
+.graph-node-label {
+    fill: var(--brown);
+    font-size: 13px;
+    font-weight: bold;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #FFFCF8;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.graph-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+    color: #806B5B;
+    font-size: 13px;
+}
+
+.graph-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.graph-legend i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #C58F91;
+}
+
+.graph-legend .legend-start {
+    background: #527455;
+}
+
+.graph-legend .legend-destination {
+    background: #A84F59;
+}
+
+/* Results */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.metric {
+    background: var(--cream);
+    padding: 15px;
+    border-radius: 10px;
+    color: var(--brown);
+    font-size: 13px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 22px;
+    margin-top: 8px;
+    color: var(--rose);
+}
+
+.steps {
+    padding-left: 20px;
+    line-height: 1.9;
+    color: #806B5B;
+}
+
+.route-comparisons {
+    display: grid;
+    gap: 8px;
+    padding-left: 30px;
+    margin-top: 12px;
+    color: #806B5B;
+}
+
+.route-comparisons li {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--cream);
+}
+
+.route-comparison-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.route-comparison-path {
+    color: var(--dark);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.route-comparison-distance {
+    flex-shrink: 0;
+    color: var(--brown);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.route-comparisons li.shortest {
+    border: 2px solid var(--rose);
+    background: #F1DEDF;
+}
+
+.route-comparisons li.shortest .route-comparison-distance {
+    color: #A84F59;
+}
+
+.algorithm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.algorithm-tab {
+    padding: 9px 11px;
+    border: 1px solid var(--sand);
+    background: var(--cream);
+    color: var(--brown);
+    font-size: 12px;
+}
+
+.algorithm-tab[aria-pressed="true"] {
+    border-color: var(--brown);
+    background: var(--brown);
+    color: white;
+}
+
+.algorithm-panel {
+    padding: 16px;
+    border: 1px solid var(--sand);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.algorithm-panel h4 {
+    margin-bottom: 8px;
+    color: var(--brown);
+    font-size: 18px;
+}
+
+.algorithm-method {
+    padding-left: 20px;
+    margin-top: 10px;
+    color: #806B5B;
+    line-height: 1.7;
+}
+
+.algorithm-complexities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.algorithm-complexities p {
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--brown);
+    font-size: 13px;
+}
+
+.algorithm-result {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 4px solid var(--rose);
+    border-radius: 6px;
+    background: #F1DEDF;
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+.best-algorithm-note {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #EFE1D2;
+    color: var(--brown);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.algorithm-analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.analysis-card {
+    border: 1px solid var(--sand);
+    border-radius: 14px;
+    background: var(--white);
+    padding: 20px;
+}
+
+.analysis-card.recommended {
+    border: 2px solid #527455;
+    background: #F3F7F1;
+    box-shadow: 0 8px 22px rgba(82, 116, 85, 0.14);
+}
+
+.analysis-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.analysis-card-header h3 {
+    margin-bottom: 8px;
+}
+
+.analysis-badge {
+    flex-shrink: 0;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #527455;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+}
+
+.analysis-strategy {
+    margin-bottom: 12px;
+    color: var(--rose);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.analysis-card p {
+    margin-top: 9px;
+    color: #806B5B;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.analysis-complexities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.analysis-complexities span {
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--cream);
+    color: var(--brown);
+    font-size: 12px;
+}
+
+.analysis-fit {
+    padding-top: 10px;
+    border-top: 1px solid var(--sand);
+}
+
+.recommendation-callout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    border-left: 5px solid #527455;
+    border-radius: 10px;
+    background: #EAF1E7;
+}
+
+.recommendation-callout strong {
+    color: #36583A;
+}
+
+.recommendation-callout p {
+    color: #49624A;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.shortest-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: #A84F59;
+    color: white;
+    font-size: 9px;
+    vertical-align: middle;
+}
+
+footer {
+    padding: 30px;
+    text-align: center;
+    background: var(--brown);
+    color: white;
+}
+
+@media(max-width: 800px) {
+    .hero,
+    .grid,
+    .algorithm-analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-callout {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    h1 {
+        font-size: 42px;
+    }
+}
+</style>
 </head>
+
 <body>
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
-    </header>
+<nav>
+    <div class="logo">🍽 ROUTE·E</div>
 
-    <main class="container">
+    <a href="#problem">Problem</a>
+    <a href="#input">Input</a>
+    <a href="#algorithm">Algorithm</a>
+    <a href="#lab">Laboratory</a>
+    <a href="#complexity">Complexity</a>
+</nav>
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
-            <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
-            </p>
-            <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
-            </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
-            </div>
-        </section>
+<!-- HERO -->
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
-            </p>
+<header class="hero">
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+    <div>
+        <div class="kicker">
+            DESIGN & ANALYSIS OF ALGORITHMS
+        </div>
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
+        <h1>
+            FOOD DELIVERY<br>
+            ROUTE OPTIMIZATION
+        </h1>
 
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
+        <p>
+            Find the shortest delivery route using
+            Dijkstra's shortest path algorithm.
+            Save distance and make deliveries smarter.
+        </p>
 
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
-
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
-
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
-                </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
-        </section>
-
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
-            </p>
-
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
-                    Brute Force
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
-                    Dynamic Programming
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
-                </button>
-            </div>
-        </section>
-
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
-
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
-
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
+        <div class="buttons">
+            <button class="primary"
+                onclick="document.querySelector('#lab').scrollIntoView()">
+                START SIMULATION
             </button>
 
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
-                </p>
-            </div>
-        </section>
+            <button
+                onclick="document.querySelector('#algorithm').scrollIntoView()">
+                LEARN DIJKSTRA
+            </button>
+        </div>
+    </div>
 
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
+    <div class="graph-canvas">
+        <svg id="heroGraph" class="route-graph" viewBox="0 0 740 430"
+            role="img" aria-label="Delivery route graph"></svg>
+    </div>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+</header>
 
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
+<!-- PROBLEM -->
+
+<section id="problem">
+
+    <div class="heading">
+        <span class="number">01</span>
+        <h2>The Problem</h2>
+    </div>
+
+    <p class="description">
+        A food delivery rider starts from a restaurant
+        and travels through connected roads to reach
+        a customer's location. Each road has a distance.
+        The program finds the route with the minimum
+        total distance.
+    </p>
+
+    <div class="grid" style="margin-top:20px">
+
+        <div class="card">
+            <h3>Why it matters</h3>
+            <p class="description">
+                Shorter delivery routes can reduce fuel
+                usage, travel distance, and delivery time.
             </p>
-        </section>
+        </div>
 
-    </main>
+        <div class="card">
+            <h3>What we compute</h3>
+            <p class="description">
+                Shortest route, total distance, visited
+                locations, and algorithm steps.
+            </p>
+        </div>
 
-    <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
-    </footer>
+    </div>
+</section>
 
-    <script src="script.js"></script>
+<!-- INPUT -->
+
+<section id="input">
+
+    <div class="heading">
+        <span class="number">02</span>
+        <h2>Delivery Input</h2>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Select Delivery Route</h3>
+
+            <span class="choice-label" id="start-label">Starting location</span>
+            <div class="location-choices" id="startChoices"
+                role="group" aria-labelledby="start-label"></div>
+
+            <span class="choice-label" id="end-label">Destination</span>
+            <div class="location-choices" id="endChoices"
+                role="group" aria-labelledby="end-label"></div>
+
+            <br><br>
+
+            <button class="primary" onclick="runSelectedAlgorithm(true)">
+                FIND SHORTEST ROUTE
+            </button>
+
+            <p class="message" id="message"></p>
+        </div>
+
+        <div class="card">
+            <h3>Delivery Network</h3>
+
+            <p class="description">
+                Sample restaurant and customer locations
+                connected by roads with different distances.
+            </p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    Locations
+                    <strong id="count">7</strong>
+                </div>
+
+                <div class="metric">
+                    Roads
+                    <strong id="roadCount">10</strong>
+                </div>
+
+                <div class="metric">
+                    Unit
+                    <strong>km</strong>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ALGORITHM -->
+
+<section id="algorithm">
+
+    <div class="heading">
+        <span class="number">03</span>
+        <h2>Dijkstra's Algorithm</h2>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>How it works</h3>
+
+            <ol class="steps">
+                <li>Set restaurant distance to zero.</li>
+                <li>Set other distances to infinity.</li>
+                <li>Select the nearest unvisited location.</li>
+                <li>Check its neighboring locations.</li>
+                <li>Update distance if a shorter route is found.</li>
+                <li>Mark the current location visited.</li>
+                <li>Repeat until the customer is reached.</li>
+                <li>Reconstruct the shortest route.</li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h3>Algorithm concept</h3>
+
+            <p class="description">
+                Dijkstra is a greedy algorithm. It chooses
+                the unvisited location with the smallest
+                known distance from the restaurant.
+            </p>
+
+            <br>
+
+            <p class="description">
+                It works with weighted graphs containing
+                non-negative edge weights.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- LABORATORY -->
+
+<section id="lab">
+
+    <div class="heading">
+        <span class="number">04</span>
+        <h2>Delivery Laboratory</h2>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Route Graph</h3>
+
+            <div class="graph-canvas">
+                <svg id="routeGraph" class="route-graph" viewBox="0 0 740 430"
+                    role="img" aria-label="Delivery route graph"></svg>
+            </div>
+            <div class="graph-legend" aria-label="Route graph legend">
+                <span><i class="legend-start"></i>Start</span>
+                <span><i class="legend-destination"></i>Destination</span>
+                <span><i></i>Shortest route</span>
+            </div>
+
+            <p class="description">
+                Nodes are locations, lines show roads, and labels show road
+                distances. A courier traces your selected route; the completed
+                path stays highlighted.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3 id="routeResult">Route Result</h3>
+
+            <div class="algorithm-tabs" role="group"
+                aria-label="Choose a route-finding algorithm">
+                <button type="button" class="algorithm-tab"
+                    data-algorithm="dijkstra" aria-pressed="true">
+                    Dijkstra
+                </button>
+                <button type="button" class="algorithm-tab"
+                    data-algorithm="bellmanFord" aria-pressed="false">
+                    Bellman-Ford
+                </button>
+                <button type="button" class="algorithm-tab"
+                    data-algorithm="floydWarshall" aria-pressed="false">
+                    Floyd-Warshall
+                </button>
+                <button type="button" class="algorithm-tab"
+                    data-algorithm="bruteForce" aria-pressed="false">
+                    Brute Force
+                </button>
+            </div>
+
+            <div class="algorithm-panel" aria-live="polite">
+                <h4 id="algorithmName"></h4>
+                <p class="description" id="algorithmSummary"></p>
+                <ol class="algorithm-method" id="algorithmMethod"></ol>
+                <div class="algorithm-complexities">
+                    <p>Time: <strong id="algorithmTime"></strong></p>
+                    <p>Space: <strong id="algorithmSpace"></strong></p>
+                </div>
+                <p class="algorithm-result" id="algorithmResult"></p>
+            </div>
+
+            <p class="best-algorithm-note">
+                <strong>Best fit for this topic: Dijkstra.</strong>
+                Campus road distances are non-negative, and this task needs
+                one shortest route. Bellman-Ford is useful if negative
+                weights are possible; Floyd-Warshall suits many all-pairs
+                queries; brute force is useful for small networks and
+                comparing every possible route.
+            </p>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    Distance
+                    <strong id="distance">—</strong>
+                </div>
+
+                <div class="metric">
+                    Visited
+                    <strong id="visited">—</strong>
+                </div>
+
+                <div class="metric">
+                    Roads
+                    <strong id="edges">—</strong>
+                </div>
+
+            </div>
+
+            <p class="description" id="routeText">
+                Select locations and run the algorithm.
+            </p>
+
+            <h3 style="margin-top:20px">Route Comparison</h3>
+            <p class="description" id="routeComparisonSummary">
+                Select Brute Force to compare all routes without repeated stops.
+            </p>
+            <ol class="route-comparisons" id="routeComparisons"></ol>
+
+            <h3 style="margin-top:20px">Algorithm Steps</h3>
+
+            <ol class="steps" id="log"></ol>
+        </div>
+
+    </div>
+</section>
+
+<!-- COMPLEXITY -->
+
+<section id="complexity">
+
+    <div class="heading">
+        <span class="number">05</span>
+        <h2>Four-Algorithm Analysis</h2>
+    </div>
+
+    <div class="recommendation-callout" aria-label="Recommended algorithm">
+        <strong>BEST FIT: DIJKSTRA</strong>
+        <p>
+            This network has non-negative road distances and asks for one
+            start-to-destination route. Dijkstra solves that exact task without
+            the extra work of checking every pair or enumerating every route.
+        </p>
+    </div>
+
+    <div class="algorithm-analysis-grid">
+
+        <article class="analysis-card recommended">
+            <div class="analysis-card-header">
+                <h3>Dijkstra</h3>
+                <span class="analysis-badge">BEST FIT</span>
+            </div>
+            <div class="analysis-strategy">Greedy · one shortest route</div>
+            <p>
+                <strong>How it works:</strong> Repeatedly selects the
+                unvisited location with the smallest known distance, then
+                improves distances to its neighbors.
+            </p>
+            <div class="analysis-complexities">
+                <span><strong>Time:</strong> O(V² + E)</span>
+                <span><strong>Space:</strong> O(V + E)</span>
+            </div>
+            <p>
+                <strong>Strength:</strong> Efficient for a single route when
+                every road distance is non-negative.
+            </p>
+            <p>
+                <strong>Limitation:</strong> Not valid when a road has a
+                negative weight.
+            </p>
+            <p class="analysis-fit">
+                <strong>Fit here:</strong> Excellent — matches this map's
+                positive distances and one-route request.
+            </p>
+        </article>
+
+        <article class="analysis-card">
+            <div class="analysis-card-header">
+                <h3>Bellman-Ford</h3>
+            </div>
+            <div class="analysis-strategy">Repeated edge relaxation</div>
+            <p>
+                <strong>How it works:</strong> Checks every road repeatedly,
+                updating a route whenever a shorter distance is found; stops
+                early if a pass makes no changes.
+            </p>
+            <div class="analysis-complexities">
+                <span><strong>Time:</strong> O(VE)</span>
+                <span><strong>Space:</strong> O(V + E)</span>
+            </div>
+            <p>
+                <strong>Strength:</strong> The classic method can handle
+                negative edges when no reachable negative cycle exists.
+            </p>
+            <p>
+                <strong>Limitation:</strong> Repeated passes make it slower
+                than Dijkstra on this positive-weight map.
+            </p>
+            <p class="analysis-fit">
+                <strong>Fit here:</strong> Useful for negative-weight
+                problems, but unnecessary for these roads.
+            </p>
+        </article>
+
+        <article class="analysis-card">
+            <div class="analysis-card-header">
+                <h3>Floyd-Warshall</h3>
+            </div>
+            <div class="analysis-strategy">Dynamic programming · all pairs</div>
+            <p>
+                <strong>How it works:</strong> Tries each location as an
+                intermediate stop and updates the best known distance for
+                every pair of locations.
+            </p>
+            <div class="analysis-complexities">
+                <span><strong>Time:</strong> O(V³)</span>
+                <span><strong>Space:</strong> O(V²)</span>
+            </div>
+            <p>
+                <strong>Strength:</strong> Answers shortest-route queries
+                between all pairs after one computation.
+            </p>
+            <p>
+                <strong>Limitation:</strong> Uses a full distance matrix,
+                which is excessive for one route.
+            </p>
+            <p class="analysis-fit">
+                <strong>Fit here:</strong> Better when many start and
+                destination pairs must be queried.
+            </p>
+        </article>
+
+        <article class="analysis-card">
+            <div class="analysis-card-header">
+                <h3>Brute Force</h3>
+            </div>
+            <div class="analysis-strategy">Exhaustive search · all simple routes</div>
+            <p>
+                <strong>How it works:</strong> Explores every route without
+                repeating a location, totals its distances, and chooses the
+                shortest.
+            </p>
+            <div class="analysis-complexities">
+                <span><strong>Time:</strong> O(V! × V) worst case</span>
+                <span><strong>Space:</strong> O(V! × V)</span>
+            </div>
+            <p>
+                <strong>Strength:</strong> Shows every candidate route, so
+                it is easy to compare and verify on a tiny map.
+            </p>
+            <p>
+                <strong>Limitation:</strong> The number of routes grows
+                factorially as locations are added.
+            </p>
+            <p class="analysis-fit">
+                <strong>Fit here:</strong> Good for learning and checking
+                this small example; not scalable to a large campus.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<footer>
+    ROUTE·E | Food Delivery Route Optimization
+</footer>
+
+<script src="dijkstra.js"></script>
+<script src="bellman-ford.js"></script>
+<script src="floyd-warshall.js"></script>
+<script src="brute-force.js"></script>
+
+<script>
+
+// Delivery locations
+
+const locations = [
+    "Restaurant",
+    "Market",
+    "Bakery",
+    "Apartment A",
+    "Apartment B",
+    "Office",
+    "Customer"
+];
+
+const graphPositions = {
+    "Restaurant": [360, 205],
+    "Market": [210, 90],
+    "Bakery": [510, 85],
+    "Apartment A": [90, 205],
+    "Apartment B": [230, 340],
+    "Office": [500, 300],
+    "Customer": [650, 185]
+};
+
+// Roads and distances
+
+const roads = [
+    ["Restaurant", "Market", 4],
+    ["Restaurant", "Bakery", 6],
+    ["Restaurant", "Apartment B", 5],
+    ["Market", "Apartment A", 3],
+    ["Market", "Bakery", 4],
+    ["Apartment A", "Apartment B", 6],
+    ["Apartment B", "Office", 3],
+    ["Bakery", "Office", 5],
+    ["Bakery", "Customer", 7],
+    ["Office", "Customer", 2]
+];
+
+// Create graph
+
+const graph = {};
+let startLocation = "Restaurant";
+let endLocation = "Customer";
+let routeAnimationFrame = 0;
+let selectedAlgorithm = "dijkstra";
+
+locations.forEach(location => {
+    graph[location] = {};
+});
+
+roads.forEach(([a, b, distance]) => {
+    graph[a][b] = distance;
+    graph[b][a] = distance;
+});
+
+const algorithmDefinitions = {
+    dijkstra: {
+        name: "Dijkstra's Algorithm",
+        summary: "Greedy shortest-path search for non-negative road distances.",
+        time: "O(V² + E)",
+        space: "O(V + E)",
+        explanation: [
+            "Set the start distance to zero and all others to infinity.",
+            "Choose the unvisited location with the smallest known distance.",
+            "Update its neighbors when a shorter distance is found.",
+            "Repeat until the destination is reached, then rebuild the path."
+        ],
+        run: window.RouteAlgorithms.dijkstra
+    },
+    bellmanFord: {
+        name: "Bellman-Ford Algorithm",
+        summary: "Relaxes every road repeatedly; it also supports negative edge weights.",
+        time: "O(VE)",
+        space: "O(V + E)",
+        explanation: [
+            "Set the start distance to zero and all others to infinity.",
+            "For up to V - 1 passes, check every road in both directions.",
+            "Update a location whenever a shorter distance is found.",
+            "Stop early if a full pass makes no updates, then rebuild the path."
+        ],
+        run: window.RouteAlgorithms.bellmanFord
+    },
+    floydWarshall: {
+        name: "Floyd-Warshall Algorithm",
+        summary: "Dynamic programming computes shortest distances for every pair of locations.",
+        time: "O(V³)",
+        space: "O(V²)",
+        explanation: [
+            "Create a distance matrix from the roads.",
+            "Consider each location as a possible intermediate stop.",
+            "For every pair, keep the direct route or the shorter route through that stop.",
+            "Reconstruct the selected start-to-destination path from the next-stop matrix."
+        ],
+        run: window.RouteAlgorithms.floydWarshall
+    },
+    bruteForce: {
+        name: "Brute-Force Search",
+        summary: "Enumerates every route without repeated locations and chooses the least distance.",
+        time: "O(V! × V) worst case",
+        space: "O(V! × V) when storing every route",
+        explanation: [
+            "Use depth-first search to explore each route without revisiting a location.",
+            "Add each road's distance to that route's total.",
+            "Record every completed route and compare their total distances.",
+            "Return the route with the smallest total distance."
+        ],
+        run: window.RouteAlgorithms.bruteForce
+    }
+};
+
+// Build location selection buttons
+
+function fillInputs() {
+
+    const groups = [
+        {
+            id: "startChoices",
+            selectLocation: location => {
+                startLocation = location;
+            }
+        },
+        {
+            id: "endChoices",
+            selectLocation: location => {
+                endLocation = location;
+            }
+        }
+    ];
+
+    groups.forEach(group => {
+
+        const container = document.getElementById(group.id);
+
+        locations.forEach(location => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "location-choice";
+            button.textContent = location;
+            button.addEventListener("click", () => {
+                group.selectLocation(location);
+                updateChoiceButtons();
+                runSelectedAlgorithm(true);
+            });
+
+            container.appendChild(button);
+        });
+    });
+
+    updateChoiceButtons();
+
+    document.getElementById("count").textContent =
+        locations.length;
+
+    document.getElementById("roadCount").textContent =
+        roads.length;
+}
+
+function updateChoiceButtons() {
+
+    [
+        ["#startChoices", startLocation],
+        ["#endChoices", endLocation]
+    ].forEach(([selector, selectedLocation]) => {
+
+        document.querySelectorAll(selector + " .location-choice")
+            .forEach(button => {
+                const isSelected = button.textContent === selectedLocation;
+                button.classList.toggle("selected", isSelected);
+                button.setAttribute(
+                    "aria-pressed",
+                    isSelected ? "true" : "false"
+                );
+            });
+    });
+}
+
+function updateAlgorithmTabs() {
+
+    document.querySelectorAll(".algorithm-tab").forEach(button => {
+        const isSelected = button.dataset.algorithm === selectedAlgorithm;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute(
+            "aria-pressed",
+            isSelected ? "true" : "false"
+        );
+    });
+}
+
+function initializeAlgorithmTabs() {
+
+    document.querySelectorAll(".algorithm-tab").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedAlgorithm = button.dataset.algorithm;
+            updateAlgorithmTabs();
+            runSelectedAlgorithm();
+        });
+    });
+}
+
+function renderAlgorithmDetails(algorithm, result) {
+
+    document.getElementById("algorithmName").textContent = algorithm.name;
+    document.getElementById("algorithmSummary").textContent =
+        algorithm.summary;
+    document.getElementById("algorithmTime").textContent = algorithm.time;
+    document.getElementById("algorithmSpace").textContent = algorithm.space;
+
+    const method = document.getElementById("algorithmMethod");
+    method.innerHTML = "";
+
+    algorithm.explanation.forEach(step => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        method.appendChild(item);
+    });
+
+    const route = result.path.length
+        ? result.path.join(" → ")
+        : "No route found";
+    const distance = Number.isFinite(result.distance)
+        ? result.distance + " km"
+        : "No finite distance";
+
+    document.getElementById("algorithmResult").textContent =
+        "Result: " + route + " — " + distance;
+}
+
+function renderRouteComparisons(routes, shortestPath) {
+
+    const list = document.getElementById("routeComparisons");
+    const summary = document.getElementById("routeComparisonSummary");
+
+    list.innerHTML = "";
+
+    if (routes.length === 0) {
+        summary.textContent = "No route is available for this selection.";
+        return;
+    }
+
+    const shortestDistance = Math.min(
+        ...routes.map(route => route.distance)
+    );
+    const shortestPathText = shortestPath.join(" → ");
+
+    routes.sort((a, b) => {
+        if (a.distance !== b.distance) {
+            return b.distance - a.distance;
+        }
+
+        const aIsSelected = a.path.join(" → ") === shortestPathText;
+        const bIsSelected = b.path.join(" → ") === shortestPathText;
+        return Number(aIsSelected) - Number(bIsSelected);
+    });
+
+    summary.textContent =
+        routes.length +
+        " possible routes compared (no repeated locations), sorted longest to shortest.";
+
+    routes.forEach(route => {
+
+        const isShortest = route.distance === shortestDistance;
+        const item = document.createElement("li");
+        const row = document.createElement("div");
+        const path = document.createElement("span");
+        const distance = document.createElement("span");
+
+        row.className = "route-comparison-row";
+        path.className = "route-comparison-path";
+        distance.className = "route-comparison-distance";
+        path.textContent = route.path.join(" → ");
+        distance.textContent = route.distance + " km";
+
+        if (isShortest) {
+            const badge = document.createElement("span");
+            item.classList.add("shortest");
+            badge.className = "shortest-badge";
+            badge.textContent = "SHORTEST";
+            distance.appendChild(badge);
+        }
+
+        row.append(path, distance);
+        item.appendChild(row);
+        list.appendChild(item);
+    });
+}
+
+// Render the weighted graph and highlight the selected shortest route
+
+function renderGraph(svgId, result, animateRoute = false) {
+
+    const svg = document.getElementById(svgId);
+    const route = result.path;
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const routeEdges = [];
+
+    while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+    }
+
+    svg.setAttribute(
+        "aria-label",
+        "Shortest route from " + startLocation +
+        " to " + endLocation + ": " + route.join(", ")
+    );
+
+    roads.forEach(([a, b, distance]) => {
+
+        const [x1, y1] = graphPositions[a];
+        const [x2, y2] = graphPositions[b];
+        const indexA = route.indexOf(a);
+        const indexB = route.indexOf(b);
+        const isRoute =
+            indexA !== -1 &&
+            indexB !== -1 &&
+            Math.abs(indexA - indexB) === 1;
+
+        const edge = document.createElementNS(svgNamespace, "line");
+        edge.setAttribute("x1", x1);
+        edge.setAttribute("y1", y1);
+        edge.setAttribute("x2", x2);
+        edge.setAttribute("y2", y2);
+        edge.setAttribute(
+            "class",
+            "graph-edge" + (isRoute ? " route-edge" : "")
+        );
+
+        if (isRoute) {
+            routeEdges[Math.min(indexA, indexB)] = edge;
+            if (!animateRoute) {
+                edge.classList.add("active");
+            }
+        }
+
+        svg.appendChild(edge);
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        const label = document.createElementNS(svgNamespace, "text");
+        const offset = 12;
+
+        label.setAttribute(
+            "x",
+            (x1 + x2) / 2 - (dy / length) * offset
+        );
+        label.setAttribute(
+            "y",
+            (y1 + y2) / 2 + (dx / length) * offset
+        );
+        label.setAttribute(
+            "class",
+            "graph-distance" + (isRoute ? " route-edge" : "")
+        );
+        label.textContent = distance + " km";
+        svg.appendChild(label);
+    });
+
+    locations.forEach(location => {
+
+        const [x, y] = graphPositions[location];
+        const routeIndex = route.indexOf(location);
+        const isStart = location === startLocation;
+        const isDestination = location === endLocation;
+        const node = document.createElementNS(svgNamespace, "g");
+        const circle = document.createElementNS(svgNamespace, "circle");
+        const marker = document.createElementNS(svgNamespace, "text");
+        const label = document.createElementNS(svgNamespace, "text");
+        const title = document.createElementNS(svgNamespace, "title");
+        let markerText = "";
+
+        node.setAttribute("class", "graph-node");
+
+        if (routeIndex !== -1) {
+            node.classList.add("route");
+        }
+
+        if (isStart) {
+            node.classList.add("start");
+        }
+
+        if (isDestination) {
+            node.classList.add("destination");
+        }
+
+        circle.setAttribute("cx", x);
+        circle.setAttribute("cy", y);
+        circle.setAttribute("r", 24);
+
+        if (isStart && isDestination) {
+            markerText = "S/D";
+        } else if (isStart) {
+            markerText = "S";
+        } else if (isDestination) {
+            markerText = "D";
+        } else if (routeIndex > 0 && routeIndex < route.length - 1) {
+            markerText = String(routeIndex + 1);
+        }
+
+        marker.setAttribute("x", x);
+        marker.setAttribute("y", y);
+        marker.setAttribute("class", "graph-node-marker");
+        marker.textContent = markerText;
+
+        label.setAttribute("x", x);
+        label.setAttribute("y", y + 43);
+        label.setAttribute("class", "graph-node-label");
+        label.textContent = location;
+
+        title.textContent = location +
+            (isStart ? ", start" : "") +
+            (isDestination ? ", destination" : "") +
+            (routeIndex !== -1 ? ", route step " + (routeIndex + 1) : "");
+
+        node.append(title, circle, marker, label);
+        svg.appendChild(node);
+    });
+
+    if (animateRoute) {
+        animateCourier(svg, route, routeEdges);
+    } else {
+        routeEdges.forEach(edge => edge.classList.add("active"));
+    }
+}
+
+function animateCourier(svg, route, routeEdges) {
+
+    if (routeAnimationFrame) {
+        cancelAnimationFrame(routeAnimationFrame);
+        routeAnimationFrame = 0;
+    }
+
+    if (route.length < 2) {
+        routeEdges.forEach(edge => edge.classList.add("active"));
+        return;
+    }
+
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const points = route.map(location => graphPositions[location]);
+    const traveler = document.createElementNS(svgNamespace, "g");
+    const halo = document.createElementNS(svgNamespace, "circle");
+    const dot = document.createElementNS(svgNamespace, "circle");
+    const segmentDuration = 850;
+    const startedAt = performance.now();
+    let activeSegment = -1;
+
+    traveler.setAttribute("class", "graph-traveler");
+    traveler.setAttribute("aria-label", "Courier following the shortest route");
+    halo.setAttribute("r", 15);
+    halo.setAttribute("class", "graph-traveler-halo");
+    dot.setAttribute("r", 9);
+    dot.setAttribute("class", "graph-traveler-dot");
+    traveler.append(halo, dot);
+    svg.appendChild(traveler);
+
+    function move(timestamp) {
+
+        const elapsed = Math.max(timestamp - startedAt, 0);
+        const segmentIndex = Math.max(
+            0,
+            Math.min(
+                Math.floor(elapsed / segmentDuration),
+                points.length - 2
+            )
+        );
+        const progress = Math.min(
+            (elapsed - segmentIndex * segmentDuration) / segmentDuration,
+            1
+        );
+        const [startX, startY] = points[segmentIndex];
+        const [endX, endY] = points[segmentIndex + 1];
+        const x = startX + (endX - startX) * progress;
+        const y = startY + (endY - startY) * progress;
+
+        if (segmentIndex !== activeSegment) {
+            if (routeEdges[segmentIndex]) {
+                routeEdges[segmentIndex].classList.add("active");
+            }
+            activeSegment = segmentIndex;
+        }
+
+        traveler.setAttribute("transform", "translate(" + x + " " + y + ")");
+
+        if (elapsed < segmentDuration * (points.length - 1)) {
+            routeAnimationFrame = requestAnimationFrame(move);
+        } else {
+            routeEdges.forEach(edge => edge.classList.add("active"));
+            routeAnimationFrame = 0;
+        }
+    }
+
+    routeAnimationFrame = requestAnimationFrame(move);
+}
+
+// Run only the selected route-finding algorithm
+
+function runSelectedAlgorithm(scrollToResults = false) {
+
+    const start = startLocation;
+    const end = endLocation;
+    const algorithm = algorithmDefinitions[selectedAlgorithm];
+    const message = document.getElementById("message");
+
+    message.textContent = "";
+
+    let routeCandidates = null;
+    if (selectedAlgorithm === "bruteForce") {
+        routeCandidates =
+            window.RouteAlgorithms.enumerateSimpleRoutes(start, end, graph);
+    }
+
+    const result = algorithm.run(
+        start,
+        end,
+        graph,
+        locations,
+        roads,
+        routeCandidates
+    );
+
+    renderAlgorithmDetails(algorithm, result);
+
+    document.getElementById("distance").textContent =
+        result.distance + " km";
+
+    document.getElementById("visited").textContent =
+        result.visited.length;
+
+    document.getElementById("edges").textContent =
+        result.path.length - 1;
+
+    document.getElementById("routeText").textContent =
+        result.path.join(" → ");
+
+    if (selectedAlgorithm === "bruteForce") {
+        renderRouteComparisons(routeCandidates, result.path);
+    } else {
+        document.getElementById("routeComparisons").innerHTML = "";
+        document.getElementById("routeComparisonSummary").textContent =
+            "Select Brute Force to compare all routes without repeated stops.";
+    }
+
+    // Show steps
+
+    const log = document.getElementById("log");
+
+    log.innerHTML = "";
+
+    result.steps.forEach(step => {
+
+        const li = document.createElement("li");
+
+        li.textContent = step;
+
+        log.appendChild(li);
+    });
+
+    // Update both route graphs
+
+    renderGraph("heroGraph", result);
+    renderGraph("routeGraph", result, true);
+
+    if (scrollToResults) {
+        document.getElementById("routeText").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
+
+// Initial website
+
+fillInputs();
+initializeAlgorithmTabs();
+runSelectedAlgorithm();
+
+</script>
+
 </body>
 </html>

@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knapsack Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Knapsack Algorithm Explorer</h
+
+        <section class="intro">
+            <h2>About the Problem</h2>
+            <p>
+                The Knapsack Problem is a real-world optimization problem.
+                Imagine carrying items in a bag with limited capacity.
+                Each item has a weight and a value.
+                Our goal is to select items that provide maximum value
+                without exceeding the bag c1>
+        <p>Explore four algorithms to solve the 0/1 Knapsack Problem</p>
+    </header>
+
+    <main class="container">apacity.
+            </p>
+        </section>
+
+        <section class="input-section">
+            <h2>Enter Your Items</h2>
+
+            <label for="capacity">Bag Capacity (kg)</label>
+            <input type="number" id="capacity" placeholder="Enter capacity">
+
+            <h3>Item Details</h3>
+
+            <div class="item-inputs">
+                <input type="text" id="itemName" placeholder="Item name">
+                <input type="number" id="weight" placeholder="Weight">
+                <input type="number" id="value" placeholder="Value">
+                <button type="button" onclick="addItem()">Add Item</button>
+            </div>
+
+            <div id="itemList"></div>
+
+            <button type="button" class="clear-btn" onclick="clearItems()">
+                Clear Items
+            </button>
+        </section>
+
+        <section class="algorithm-section">
+            <h2>Choose an Algorithm</h2>
+
+           <div class="buttons">
+    <button onclick="solve('brute')">Brute Force</button>
+    <button onclick="solve('greedy')">Greedy</button>
+    <button onclick="solve('dp')">Dynamic Programming</button>
+    <button onclick="solve('backtracking')">Backtracking</button>
+    <button class="compare-btn" onclick="compareAll()">
+        Compare All Algorithms
+    </button>
+</div> 
+        </section>
+
+        <section class="result-section">
+            <section class="comparison-section">
+    <h2>Algorithm Comparison Dashboard</h2>
+
+    <p>Compare the performance and results of all four algorithms.</p>
+
+    <div id="comparison">
+        <p>Click Compare All Algorithms to see the comparison.</p>
+    </div>
+</section>
+            <h2>Algorithm Results</h2>
+
+            <div id="result">
+                <p>Select an algorithm to view its result.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Algorithm Explorer Web App | Knapsack Problem</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

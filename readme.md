@@ -1,4 +1,13 @@
-# Student Timetable Optimizer – Algorithm Explorer.
+## Team Members
+
+1. **M. SHIVA NANDHESWARA REDDY** — 250200545
+2. **J. KALYAN RAM** — 250200020
+3. **V. SATYA BHASKARA VARUN** — 250200172
+4. **T. VENKATA LIKITH** — 250200017
+
+---
+
+# Student Timetable Optimizer – Algorithm Explorer
 
 A full-stack Flask web application that creates and compares student study timetables using four algorithms: Brute Force, Greedy, Dynamic Programming, and Backtracking.
 
@@ -30,16 +39,20 @@ The `render.yaml` file in this repository contains the deployment settings.
 
 ## 3. Run locally in VS Code
 
+Create a virtual environment:
+
 ```bash
 python -m venv venv
 ```
 
-Windows:
+Activate it on Windows:
+
 ```bash
 venv\Scripts\activate
 ```
 
-macOS / Linux:
+On macOS / Linux:
+
 ```bash
 source venv/bin/activate
 ```
@@ -51,7 +64,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000.
+Open http://127.0.0.1:5000 in your browser.
 
 ## Troubleshooting
 

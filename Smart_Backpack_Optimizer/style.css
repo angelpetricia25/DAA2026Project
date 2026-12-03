@@ -1,0 +1,152 @@
+
+/* =================================
+   BRUTE FORCE RESULT DESIGN
+================================= */
+
+.result-card {
+    margin-top: 35px;
+    padding: 30px;
+    background: #10172a;
+    border: 1px solid #65e6c5;
+    border-radius: 15px;
+    animation: resultAppear 0.5s ease;
+}
+
+@keyframes resultAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.result-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.result-number {
+    background: #65e6c5;
+    color: #0b1020;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.result-heading h2 {
+    color: #65e6c5;
+    font-size: 25px;
+    margin: 0;
+}
+
+.result-description {
+    color: #aab7ca;
+    margin-bottom: 25px;
+}
+
+.complexity-box {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.complexity-box div {
+    background: #18243a;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.complexity-box small,
+.result-stats small {
+    color: #aab7ca;
+}
+
+.complexity-box h3 {
+    color: #65e6c5;
+    font-size: 25px;
+}
+
+.selected-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0 25px;
+}
+
+.selected-item {
+    background: #1d4945;
+    color: #65e6c5;
+    border: 1px solid #397c70;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.result-stats div {
+    background: #18243a;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.result-stats h2 {
+    color: #65e6c5;
+    margin-top: 8px;
+}
+
+.explanation-box {
+    background: #18243a;
+    padding: 25px;
+    border-radius: 10px;
+    margin-top: 25px;
+}
+
+.explanation-box h3 {
+    color: #65e6c5;
+    margin-bottom: 15px;
+}
+
+.explanation-box ol {
+    padding-left: 22px;
+    color: #c5cee0;
+}
+
+.explanation-box li {
+    margin: 10px 0;
+}
+
+.result-note {
+    margin-top: 20px;
+    color: #65e6c5;
+}
+
+@media (max-width: 650px) {
+
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .complexity-box {
+        grid-template-columns: 1fr;
+    }
+
+    .result-card {
+        padding: 18px;
+    }
+
+    .result-heading h2 {
+        font-size: 20px;
+    }
+}

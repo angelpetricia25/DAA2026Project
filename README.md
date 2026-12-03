@@ -1,4 +1,14 @@
+## Final Submission Details
 
+**Student Name:** D Sai Harshith Reddy
+
+**PRN:** 250200587
+
+**GitHub Repository:**
+https://github.com/harshitreddy-1692/DAA2026Project
+
+**Live Visualization:**
+https://packsmart-vwe7.onrender.com/
 
 # Smart Task Scheduler Using Four Algorithmic Approaches
 

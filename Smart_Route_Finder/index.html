@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Route Finder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Route Finder</h1>
+    <p>Algorithm Explorer - Find the Shortest Route</p>
+</header>
+
+<section class="intro">
+    <h2>About the Project</h2>
+    <p>
+        Smart Route Finder helps users find routes between
+        different locations using four algorithms.
+        It compares different approaches to solve the
+        shortest route problem.
+    </p>
+</section>
+
+<section class="container">
+
+    <h2>Enter Your Journey</h2>
+
+    <label>Starting Location:</label>
+    <select id="start"></select>
+
+    <label>Destination:</label>
+    <select id="end"></select>
+
+    <button onclick="compareAlgorithms()">
+        Find Route
+    </button>
+
+    <p id="message"></p>
+
+</section>
+
+<section class="container">
+
+    <h2>Choose Algorithm</h2>
+
+    <div class="tabs">
+        <button onclick="showResult('bfs')">BFS</button>
+        <button onclick="showResult('dfs')">DFS</button>
+        <button onclick="showResult('dijkstra')">Dijkstra</button>
+        <button onclick="showResult('astar')">A*</button>
+    </div>
+
+    <div id="result">
+        Select locations and click Find Route.
+    </div>
+
+</section>
+
+<footer>
+    <p>Smart Route Finder | DAA Group Project</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

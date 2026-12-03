@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Explorer: Lost & Found</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            cyan: '#00D2D3',
+                            cyanDark: '#01a3a4',
+                            yellow: '#FF9F43',
+                            yellowDark: '#ee5253'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; color: #222f3e; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .tab-active { 
+            background-color: #FF9F43; 
+            color: white; 
+            font-weight: 800; 
+            border-bottom: 4px solid #ee5253;
+        }
+        .tab-inactive { 
+            background-color: #f8f9fa; 
+            color: #576574; 
+            font-weight: 600; 
+            border-bottom: 4px solid transparent;
+        }
+        .tab-inactive:hover { 
+            background-color: #e8eaed; 
+            color: #00D2D3; 
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #00D2D3; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen relative py-8 px-4 sm:px-8">
+
+    <div class="fixed inset-0 z-[-1] bg-brand-cyan bg-[url('https://images.unsplash.com/photo-1516738901171-8eb4fc13bd20?auto=format&fit=crop&q=80&w=2000')] bg-cover bg-center bg-blend-multiply opacity-100"></div>
+
+    <main class="max-w-7xl mx-auto space-y-8">
+        <!-- Header -->
+        <header class="text-center text-white mb-6 drop-shadow-md">
+            <h1 class="text-4xl sm:text-6xl font-black mb-3 uppercase tracking-tighter">Lost & Found Hub</h1>
+            <p class="text-lg sm:text-xl font-semibold max-w-3xl mx-auto opacity-90">
+                Compare how four algorithmic paradigms search through a registry of found items.
+            </p>
+        </header>
+
+        <!-- Required Problem Overview Section -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-panel p-5 rounded-2xl">
+                <h2 class="text-sm font-black uppercase tracking-wider text-brand-cyanDark mb-2">1. What the Problem Is</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    Given a lost item's <strong>name, color, and date</strong>, find the best matching record inside a registry of found items—even when descriptions vary slightly (e.g., <em>"Phone"</em> vs. <em>"iPhone"</em>).
+                </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl">
+                <h2 class="text-sm font-black uppercase tracking-wider text-brand-cyanDark mb-2">2. Why It Matters in Real Life</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    Airports, campuses, and transit hubs process thousands of lost-item claims weekly. Faster, smarter matching reduces manual lookups and reunites people with valuables even with imperfect descriptions.
+                </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl">
+                <h2 class="text-sm font-black uppercase tracking-wider text-brand-cyanDark mb-2">3. What This Program Computes</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    Each algorithm computes a <strong>match percentage</strong> (33% Name + 33% Color + 34% Date), tracks the exact number of <strong>computation steps</strong>, and classifies the result as Exact (100%), Probable (&ge;66%), or Not Found.
+                </p>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Found Registry -->
+            <div class="lg:col-span-4 space-y-6">
+                <section class="glass-panel p-6 rounded-3xl">
+                    <h2 class="text-2xl font-black text-brand-cyanDark mb-4 uppercase">Found Registry</h2>
+                    
+                    <div class="bg-gray-50 p-4 rounded-2xl mb-6 border-2 border-gray-100">
+                        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Register Found Item</h3>
+                        <div class="space-y-3">
+                            <input type="text" id="regItem" placeholder="Item Name (e.g., Phone)" class="w-full px-4 py-2 rounded-xl border focus:ring-2 focus:ring-brand-cyan outline-none font-medium">
+                            <div class="flex gap-2">
+                                <input type="text" id="regColor" placeholder="Color" class="w-1/2 px-4 py-2 rounded-xl border focus:ring-2 focus:ring-brand-cyan outline-none font-medium">
+                                <input type="date" id="regDate" class="w-1/2 px-4 py-2 rounded-xl border focus:ring-2 focus:ring-brand-cyan outline-none text-gray-600 font-medium">
+                            </div>
+                            <button onclick="addToRegistry()" class="w-full bg-brand-cyan hover:bg-brand-cyanDark text-white font-black py-3 rounded-xl transition-colors shadow-lg shadow-cyan-500/30 uppercase tracking-wider mt-2">
+                                Add to Registry
+                            </button>
+                            <div id="addError" class="hidden text-red-500 text-xs font-bold mt-1"></div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Current Items (<span id="regCount">0</span>)</h3>
+                    <div id="registryList" class="max-h-[300px] overflow-y-auto space-y-2 pr-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Search & Algorithm Tabs -->
+            <div class="lg:col-span-8 space-y-6">
+                <section class="glass-panel p-6 rounded-3xl bg-brand-cyan text-white border-none shadow-2xl shadow-cyan-900/50">
+                    <h2 class="text-2xl font-black mb-4 uppercase text-brand-yellow drop-shadow">Search Lost Item</h2>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <input type="text" id="searchItem" placeholder="What did you lose?" value="Phone" class="flex-[2] px-5 py-3 rounded-2xl text-gray-900 font-bold focus:ring-4 focus:ring-brand-yellow outline-none text-lg placeholder-gray-400">
+                        <input type="text" id="searchColor" placeholder="Color" value="Black" class="flex-1 px-5 py-3 rounded-2xl text-gray-900 font-bold focus:ring-4 focus:ring-brand-yellow outline-none placeholder-gray-400">
+                        <input type="date" id="searchDate" value="2023-10-03" class="flex-1 px-5 py-3 rounded-2xl text-gray-900 font-bold focus:ring-4 focus:ring-brand-yellow outline-none">
+                    </div>
+                    <button onclick="executeAlgorithms()" class="w-full mt-4 bg-brand-yellow hover:bg-[#ff8c00] text-white text-xl font-black py-4 rounded-2xl shadow-xl transition-transform transform hover:-translate-y-1 uppercase tracking-widest">
+                        Run All 4 Algorithms
+                    </button>
+                    <div id="searchError" class="hidden text-red-100 font-bold mt-3 bg-red-900/60 p-3 rounded-xl text-sm"></div>
+                </section>
+
+                <section id="resultsSection" class="glass-panel rounded-3xl overflow-hidden hidden">
+                    <div class="flex flex-wrap sm:flex-nowrap w-full">
+                        <button onclick="switchTab('brute')" id="tab-brute" class="flex-1 py-4 px-2 text-sm sm:text-base tab-active transition-colors">Brute Force</button>
+                        <button onclick="switchTab('divide')" id="tab-divide" class="flex-1 py-4 px-2 text-sm sm:text-base tab-inactive transition-colors">Divide & Conquer</button>
+                        <button onclick="switchTab('greedy')" id="tab-greedy" class="flex-1 py-4 px-2 text-sm sm:text-base tab-inactive transition-colors">Greedy</button>
+                        <button onclick="switchTab('dynamic')" id="tab-dynamic" class="flex-1 py-4 px-2 text-sm sm:text-base tab-inactive transition-colors">Dynamic Prog.</button>
+                    </div>
+
+                    <div class="p-6 sm:p-8">
+                        <div class="mb-6 pb-6 border-b border-gray-200">
+                            <h3 class="text-xl font-black text-brand-cyanDark mb-3 uppercase">How It Works (Step by Step)</h3>
+                            <ol id="algoExplanation" class="list-decimal list-inside space-y-1.5 text-gray-700 font-medium text-base leading-relaxed"></ol>
+                            <div class="mt-5 flex flex-wrap gap-3">
+                                <span class="bg-brand-cyan/10 text-brand-cyanDark px-4 py-1.5 rounded-xl font-bold border border-brand-cyan/20 text-sm">Time Complexity: <span id="algoTime"></span></span>
+                                <span class="bg-brand-yellow/10 text-brand-yellowDark px-4 py-1.5 rounded-xl font-bold border border-brand-yellow/30 text-sm">Space Complexity: <span id="algoSpace"></span></span>
+                            </div>
+                        </div>
+
+                        <div id="resultBox" class="p-6 rounded-2xl border-4 transition-all">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                                <h3 class="text-2xl sm:text-3xl font-black uppercase tracking-tight" id="resultStatus">Waiting...</h3>
+                                <div id="computationSteps" class="text-base sm:text-lg font-black px-4 py-2 rounded-xl text-white"></div>
+                            </div>
+                            
+                            <div class="bg-white/80 rounded-xl p-5 font-mono shadow-inner border border-gray-100">
+                                <span class="text-gray-400 font-bold uppercase text-xs block mb-1">Result Summary:</span>
+                                <div id="resultDetails" class="text-gray-800 font-medium text-base">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const EXACT_MATCH_THRESHOLD = 100;
+        const PROBABLE_MATCH_THRESHOLD = 66; // 2 of 3 fields matching (66%+) or strong DP similarity
+
+        let registry = [
+            { id: 1, item: "iPhone", color: "Black", date: "2023-10-03" },
+            { id: 2, item: "Keys", color: "Silver", date: "2023-10-02" },
+            { id: 3, item: "Wallet", color: "Brown", date: "2023-10-04" },
+            { id: 4, item: "Backpack", color: "Blue", date: "2023-10-05" }, 
+            { id: 5, item: "Water Bottle", color: "Red", date: "2023-10-06" },
+            { id: 6, item: "ID Card", color: "White", date: "2023-10-02" },
+            { id: 7, item: "Glasses", color: "Black", date: "2023-10-03" },
+            { id: 8, item: "Earbuds", color: "White", date: "2023-10-04" },
+            { id: 9, item: "Laptop", color: "Silver", date: "2023-10-05" },
+            { id: 10, item: "Umbrella", color: "Black", date: "2023-10-06" }
+        ];
+        let nextId = 11;
+        let searchResults = {};
+        let currentTab = 'brute';
+        let currentTarget = null;
+
+        const descriptions = {
+            brute: {
+                steps: [
+                    "Start at the first item in the registry (index 0) and inspect every record one by one.",
+                    "Calculate the exact-field match score for each item (33% Name + 33% Color + 34% Date).",
+                    "Do not stop early—evaluate all n items to guarantee finding the global highest score.",
+                    "Return the item with the highest match percentage found across the entire registry."
+                ],
+                time: "O(n)",
+                space: "O(1)"
+            },
+            divide: {
+                steps: [
+                    "Create a copy of the registry and sort it alphabetically by item name.",
+                    "Set left and right pointers to the bounds of the sorted array and inspect the midpoint.",
+                    "Compare the midpoint's name alphabetically against the target to discard half of the remaining items each step.",
+                    "Stop when an exact name match is found or the search window is empty, returning the best match encountered."
+                ],
+                time: "O(n log n) sort + O(log n) search",
+                space: "O(n) for sorted array copy"
+            },
+            greedy: {
+                steps: [
+                    "Scan the unsorted registry sequentially from the beginning.",
+                    "Evaluate each item's exact-field match score as soon as it is visited.",
+                    "Make a locally optimal choice: immediately accept and stop at the first item scoring at least 66% (2 of 3 fields matching).",
+                    "Trade-off: minimizes steps on average, but can miss a 100% exact match located later in the list."
+                ],
+                time: "O(n) worst case, O(1) best case",
+                space: "O(1)"
+            },
+            dynamic: {
+                steps: [
+                    "For each registry item, build a 2D DP table of size (m+1) × (k+1) to compute the Longest Common Subsequence (LCS) between the item names.",
+                    "Reuse previously computed subproblem lengths in dp[i][j] so shared ordered letters (like 'Phone' inside 'iPhone') earn partial credit.",
+                    "Combine partial name similarity ((LCS / maxLength) × 33%) with color (33%) and date (34%).",
+                    "Return the highest-scoring fuzzy match across the registry."
+                ],
+                time: "O(n · m · k)",
+                space: "O(m · k) for DP table"
+            }
+        };
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderRegistry() {
+            const listEl = document.getElementById('registryList');
+            document.getElementById('regCount').innerText = registry.length;
+            listEl.innerHTML = '';
+            
+            registry.forEach((entry) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-3 rounded-xl border border-gray-100 flex justify-between items-center shadow-sm";
+                card.innerHTML = `
+                    <div>
+                        <div class="font-black text-gray-800">${escapeHtml(entry.item)}</div>
+                        <div class="text-xs text-gray-500 font-medium">${escapeHtml(entry.color)} • ${escapeHtml(entry.date)}</div>
+                    </div>
+                    <div class="text-gray-400 text-xs font-mono">#${entry.id}</div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function addToRegistry() {
+            const itemInput = document.getElementById('regItem').value.trim();
+            const colorInput = document.getElementById('regColor').value.trim();
+            const dateInput = document.getElementById('regDate').value;
+            const errDiv = document.getElementById('addError');
+
+            if (!itemInput || !colorInput || !dateInput) {
+                errDiv.innerText = "All fields (Item Name, Color, and Date) are required to register an item.";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+            
+            errDiv.classList.add('hidden');
+            registry.push({ id: nextId++, item: itemInput, color: colorInput, date: dateInput });
+            
+            document.getElementById('regItem').value = '';
+            document.getElementById('regColor').value = '';
+            renderRegistry();
+        }
+
+        renderRegistry();
+
+        // Exact-field scoring (33% Name + 33% Color + 34% Date = 100%)
+        function getMatchScore(entry, target) {
+            let percentage = 0;
+            if (entry.item.toLowerCase() === target.item.toLowerCase()) percentage += 33;
+            if (entry.color.toLowerCase() === target.color.toLowerCase()) percentage += 33;
+            if (entry.date === target.date) percentage += 34;
+            return percentage;
+        }
+
+        // 1. Brute Force: Exhaustively checks ALL items to guarantee global best exact match
+        function bruteForceSearch(target) {
+            let steps = 0;
+            let bestMatch = null;
+            let maxPercent = 0;
+
+            for (let i = 0; i < registry.length; i++) {
+                steps++;
+                const entry = registry[i];
+                const percent = getMatchScore(entry, target);
+
+                if (percent > maxPercent) {
+                    maxPercent = percent;
+                    bestMatch = entry;
+                }
+            }
+
+            return {
+                match: bestMatch,
+                percent: maxPercent,
+                steps,
+                note: `Exhaustively checked all ${registry.length} items in the registry.`
+            };
+        }
+
+        // 2. Divide & Conquer: Sorts by name, then uses Binary Search
+        function divideAndConquerSearch(target) {
+            let sortSteps = 0;
+            const sortedReg = [...registry].sort((a, b) => {
+                sortSteps++;
+                return a.item.localeCompare(b.item);
+            });
+
+            let searchSteps = 0;
+            let left = 0;
+            let right = sortedReg.length - 1;
+            let bestMatch = null;
+            let bestPercent = 0;
+
+            while (left <= right) {
+                searchSteps++;
+                const mid = Math.floor((left + right) / 2);
+                const midEntry = sortedReg[mid];
+                const midItemName = midEntry.item.toLowerCase();
+                const targetName = target.item.toLowerCase();
+
+                const percent = getMatchScore(midEntry, target);
+                if (percent > bestPercent) {
+                    bestPercent = percent;
+                    bestMatch = midEntry;
+                }
+
+                if (midItemName === targetName) {
+                    return {
+                        match: midEntry,
+                        percent,
+                        steps: sortSteps + searchSteps,
+                        note: `${sortSteps} sort comparisons + ${searchSteps} binary search probes.`
+                    };
+                } else if (midItemName < targetName) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
+
+            return {
+                match: bestMatch,
+                percent: bestPercent,
+                steps: sortSteps + searchSteps,
+                note: `${sortSteps} sort comparisons + ${searchSteps} binary search probes (no exact name match).`
+            };
+        }
+
+        // 3. Greedy: Commits immediately to the first acceptable match (>= 66%)
+        function greedySearch(target) {
+            let steps = 0;
+            let bestMatch = null;
+            let bestPercent = 0;
+
+            for (let i = 0; i < registry.length; i++) {
+                steps++;
+                const entry = registry[i];
+                const percent = getMatchScore(entry, target);
+
+                if (percent > bestPercent) {
+                    bestPercent = percent;
+                    bestMatch = entry;
+                }
+
+                // Locally optimal greedy choice: stop at the first "good enough" match
+                if (percent >= PROBABLE_MATCH_THRESHOLD) {
+                    return {
+                        match: entry,
+                        percent,
+                        steps,
+                        note: `Stopped early at item #${entry.id} because it met the ${PROBABLE_MATCH_THRESHOLD}% greedy threshold (skipped ${registry.length - steps} remaining items).`
+                    };
+                }
+            }
+
+            return {
+                match: bestMatch,
+                percent: bestPercent,
+                steps,
+                note: `No item met the ${PROBABLE_MATCH_THRESHOLD}% greedy threshold after scanning all ${steps} items.`
+            };
+        }
+
+        // 4. Dynamic Programming: Longest Common Subsequence (LCS) for fuzzy name matching
+        function longestCommonSubsequence(s1, s2) {
+            const m = s1.length;
+            const n = s2.length;
+            const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+            let calcs = 0;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    calcs++;
+                    if (s1[i - 1] === s2[j - 1]) {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+            }
+
+            return { lcsLen: dp[m][n], calcs };
+        }
+
+        function dynamicProgrammingSearch(target) {
+            let totalSteps = 0;
+            let bestMatch = null;
+            let bestPercent = 0;
+            let bestLcs = 0;
+
+            for (let i = 0; i < registry.length; i++) {
+                const entry = registry[i];
+                const regName = entry.item.toLowerCase();
+                const targetName = target.item.toLowerCase();
+                const res = longestCommonSubsequence(regName, targetName);
+                totalSteps += res.calcs;
+
+                const maxLen = Math.max(regName.length, targetName.length, 1);
+                const exactName = regName === targetName;
+                const nameSim = exactName ? 1 : (res.lcsLen / maxLen);
+                const colorMatch = entry.color.toLowerCase() === target.color.toLowerCase() ? 1 : 0;
+                const dateMatch = entry.date === target.date ? 1 : 0;
+
+                const percent = (exactName && colorMatch && dateMatch)
+                    ? 100
+                    : Math.min(99, Math.round((nameSim * 33) + (colorMatch * 33) + (dateMatch * 34)));
+
+                if (percent > bestPercent) {
+                    bestPercent = percent;
+                    bestMatch = entry;
+                    bestLcs = res.lcsLen;
+                }
+            }
+
+            return {
+                match: bestMatch,
+                percent: bestPercent,
+                steps: totalSteps,
+                note: bestMatch
+                    ? `Filled ${totalSteps} DP table cells across ${registry.length} items (best LCS length: ${bestLcs} chars).`
+                    : `Filled ${totalSteps} DP table cells.`
+            };
+        }
+
+        // Execution & UI Rendering
+        function executeAlgorithms() {
+            const sItem = document.getElementById('searchItem').value.trim();
+            const sColor = document.getElementById('searchColor').value.trim();
+            const sDate = document.getElementById('searchDate').value;
+            const errDiv = document.getElementById('searchError');
+
+            if (!sItem || !sColor || !sDate) {
+                errDiv.innerText = "Invalid input: Please fill in Item Name, Color, and Date before searching.";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+            if (registry.length === 0) {
+                errDiv.innerText = "The registry is empty. Register at least one found item first.";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            errDiv.classList.add('hidden');
+            currentTarget = { item: sItem, color: sColor, date: sDate };
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            searchResults = {
+                brute: bruteForceSearch(currentTarget),
+                divide: divideAndConquerSearch(currentTarget),
+                greedy: greedySearch(currentTarget),
+                dynamic: dynamicProgrammingSearch(currentTarget)
+            };
+
+            renderResults();
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            ['brute', 'divide', 'greedy', 'dynamic'].forEach(id => {
+                const el = document.getElementById(`tab-${id}`);
+                el.className = id === tabId
+                    ? "flex-1 py-4 px-2 text-sm sm:text-base tab-active transition-colors"
+                    : "flex-1 py-4 px-2 text-sm sm:text-base tab-inactive transition-colors";
+            });
+
+            if (currentTarget !== null) {
+                renderResults();
+            }
+        }
+
+        function renderResults() {
+            const info = descriptions[currentTab];
+            const explanationEl = document.getElementById('algoExplanation');
+            explanationEl.innerHTML = info.steps.map(step => `<li>${step}</li>`).join('');
+            document.getElementById('algoTime').innerText = info.time;
+            document.getElementById('algoSpace').innerText = info.space;
+
+            const res = searchResults[currentTab];
+            const resultBox = document.getElementById('resultBox');
+            const statusLabel = document.getElementById('resultStatus');
+            const stepsLabel = document.getElementById('computationSteps');
+            const detailsBox = document.getElementById('resultDetails');
+            
+            stepsLabel.innerText = `${res.steps} Steps`;
+
+            if (res.percent === EXACT_MATCH_THRESHOLD && res.match) {
+                resultBox.className = "p-6 rounded-2xl border-4 border-brand-cyan bg-brand-cyan/10 text-brand-cyanDark transition-all";
+                statusLabel.innerText = "Match Found ✓";
+                stepsLabel.className = "text-base sm:text-lg font-black px-4 py-2 rounded-xl text-white bg-brand-cyan";
+                
+                detailsBox.innerHTML = `
+                    <div class="mb-1 text-brand-cyanDark font-bold">Match Percentage: 100% • Steps Taken: ${res.steps}</div>
+                    <div class="text-xs text-gray-500 mb-3">${res.note}</div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-white p-3 rounded border"><strong>Item:</strong> <br>${escapeHtml(res.match.item)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Color:</strong> <br>${escapeHtml(res.match.color)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Date:</strong> <br>${escapeHtml(res.match.date)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Reg ID:</strong> <br>#${res.match.id}</div>
+                    </div>
+                `;
+            } else if (res.percent >= PROBABLE_MATCH_THRESHOLD && res.match) {
+                resultBox.className = "p-6 rounded-2xl border-4 border-brand-yellow bg-brand-yellow/15 text-amber-900 transition-all";
+                statusLabel.innerText = "Probably Match Found ~";
+                stepsLabel.className = "text-base sm:text-lg font-black px-4 py-2 rounded-xl text-white bg-brand-yellow";
+                
+                detailsBox.innerHTML = `
+                    <div class="mb-1 text-amber-800 font-bold">Match Percentage: ${res.percent}% • Steps Taken: ${res.steps}</div>
+                    <div class="text-xs text-gray-600 mb-3">${res.note}</div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-white p-3 rounded border"><strong>Item:</strong> <br>${escapeHtml(res.match.item)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Color:</strong> <br>${escapeHtml(res.match.color)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Date:</strong> <br>${escapeHtml(res.match.date)}</div>
+                        <div class="bg-white p-3 rounded border"><strong>Reg ID:</strong> <br>#${res.match.id}</div>
+                    </div>
+                `;
+            } else {
+                resultBox.className = "p-6 rounded-2xl border-4 border-red-400 bg-red-50 text-red-900 transition-all";
+                statusLabel.innerText = "Not Found ✕";
+                stepsLabel.className = "text-base sm:text-lg font-black px-4 py-2 rounded-xl text-white bg-red-500";
+                
+                detailsBox.innerHTML = `
+                    <div class="text-red-700 font-bold">Highest Match Percentage: ${res.percent}% • Steps Taken: ${res.steps}</div>
+                    <div class="text-xs text-red-600 mt-1">${res.note}</div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -38,7 +38,7 @@ const explanations = {
 
     dp: {
         name: "Dynamic Programming",
-        time: "O(n × 2^n)",
+        time: "O(n² × 2^n)",
         space: "O(n × 2^n)",
         steps: [
             "Create a table representing subsets of tasks.",
@@ -764,19 +764,13 @@ function compareAlgorithms() {
         grid.appendChild(item);
     });
 
-    const optimalScore = Math.max(
-        ...results
-            .filter(result =>
-                result.name !== "Greedy Algorithm"
-            )
-            .map(result => result.score)
-    );
+    const bestScore = Math.max(...results.map(result => result.score));
 
     const note = document.createElement("p");
     note.className = "complexity-note";
     note.textContent =
-        "Best score: " + optimalScore +
-        ". Greedy is a heuristic and may return a different score. " +
+        "Best score: " + bestScore +
+        ". All four methods should find this optimum for unit-time tasks with positive priorities. " +
         "Execution times are measured locally and may vary.";
 
     output.append(comparisonTitle, grid, note);

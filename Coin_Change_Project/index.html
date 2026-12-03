@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore and compare four algorithms for the minimum coin change problem.">
+  <title>Coin Change Lab | Algorithm Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <a class="brand" href="#top">ALGORITHM EXPLORER</a>
+    <p class="eyebrow">A hands-on algorithms lab</p>
+    <h1 id="top">Coin Change</h1>
+    <p class="hero-copy">Find the fewest coins for an amount, then see how four strategies solve it.</p>
+  </header>
+
+  <main class="container">
+    <section class="card intro">
+      <div>
+        <p class="eyebrow">THE CHALLENGE</p>
+        <h2>Make exact change. Use fewer coins.</h2>
+        <p>Given an amount and a set of coin denominations, find a combination that adds up exactly to the target using the minimum number of coins.</p>
+      </div>
+      <aside class="insight">
+        <span class="insight-label">Why compare?</span>
+        <p>Greedy is quick, but can miss the best answer. Dynamic programming guarantees a minimum; exhaustive methods show how search explores the choices.</p>
+      </aside>
+    </section>
+
+    <section class="card" aria-labelledby="input-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / INPUT</p>
+          <h2 id="input-heading">Set up a problem</h2>
+        </div>
+        <button id="sampleButton" class="text-button" type="button">Load example</button>
+      </div>
+
+      <form id="coinForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="amount">Target amount</label>
+            <input id="amount" type="number" min="1" step="1" placeholder="e.g. 6" required>
+            <span class="field-hint">Enter a positive whole number.</span>
+          </div>
+          <div class="field">
+            <label for="coins">Coin denominations</label>
+            <input id="coins" type="text" placeholder="e.g. 1, 3, 4" required>
+            <span class="field-hint">Separate positive whole numbers with commas.</span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Explore algorithms <span aria-hidden="true">→</span></button>
+          <p id="errorMessage" class="message error" role="alert"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="algorithmSection" class="card hidden" aria-labelledby="algorithm-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">02 / EXPLORE</p>
+          <h2 id="algorithm-heading">Choose an approach</h2>
+        </div>
+        <p id="problemSummary" class="problem-summary"></p>
+      </div>
+
+      <div class="algorithm-grid" role="group" aria-label="Choose an algorithm">
+        <button class="algorithm-button" type="button" data-algorithm="brute">
+          <span class="algorithm-number">01</span><span>Brute Force</span>
+        </button>
+        <button class="algorithm-button" type="button" data-algorithm="greedy">
+          <span class="algorithm-number">02</span><span>Greedy</span>
+        </button>
+        <button class="algorithm-button" type="button" data-algorithm="dp">
+          <span class="algorithm-number">03</span><span>Dynamic Programming</span>
+        </button>
+        <button class="algorithm-button" type="button" data-algorithm="backtracking">
+          <span class="algorithm-number">04</span><span>Backtracking</span>
+        </button>
+      </div>
+
+      <div id="algorithmContent" class="result-panel" aria-live="polite">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">↗</span>
+          <h3>Your results will appear here</h3>
+          <p>Choose an algorithm above to see its steps, complexity, and coin combination.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparisonSection" class="card hidden" aria-labelledby="comparison-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">03 / COMPARE</p>
+          <h2 id="comparison-heading">All results at a glance</h2>
+        </div>
+        <p class="section-desc">Compare coin counts and see when Greedy differs from the optimum.</p>
+      </div>
+      <div id="comparison" class="comparison-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Coin Change Lab <span aria-hidden="true">·</span> Four approaches, one optimization problem</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

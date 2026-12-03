@@ -32,12 +32,12 @@ Smart Task Scheduler is a web-based application that helps users schedule tasks 
 
 ## 📂 Project Structure
 ```text
-smart-task-scheduler/
-│
+DAA2026Project/
 ├── index.html
 ├── style.css
 ├── script.js
-└── README.md
+├── Coin_Change_Project/
+└── Smart_Logistics_Project/
 ```
 
 ## 🚀 How to Run the Project
@@ -47,7 +47,12 @@ smart-task-scheduler/
 4. Add tasks and run the algorithms.
 
 ## 📊 Algorithm Comparison
-The application compares the four approaches based on their scheduling results and time complexity.
+The application compares the four approaches based on their scheduling results and measured execution time. For this unit-time task model with positive priorities, the priority-ordered Greedy algorithm is also optimal; all four methods should return the same maximum score.
+
+The subset-based Dynamic Programming implementation takes O(n² × 2ⁿ) time and O(n × 2ⁿ) space because it scans task subsets and stores a schedule for each state.
+
+## 🪙 Coin Change Explorer
+The `Coin_Change_Project` folder contains a second interactive visualization that compares Brute Force, Greedy, Dynamic Programming, and Backtracking for the minimum coin change problem. Open `Coin_Change_Project/index.html` in a browser to run it.
 
 ## 👩‍💻 Author
 

@@ -1,101 +1,62 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive explorer comparing four algorithms for the 0/1 Knapsack Problem.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Algorithm Explorer | Knapsack Lab</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">A</span><span>ALGO<span class="brand-light">LAB</span></span></a>
-    <div class="top-meta"><span class="live-dot"></span> INTERACTIVE DAA PROJECT <span class="top-divider">/</span> 0/1 KNAPSACK</div>
-    <a class="github-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub ↗</a>
+  <header class="hero">
+    <h1>Algorithm Explorer</h1>
+    <p>Explore and compare algorithms for the 0/1 Knapsack Problem</p>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="eyebrow"><span>01</span> &nbsp; THE OPTIMIZATION CHALLENGE</div>
-      <h1>Pack smarter.<br><span>Compare algorithms.</span></h1>
-      <p class="hero-copy">Four classic algorithmic strategies. One real-world problem. Explore how different approaches make decisions—and why their results can differ.</p>
-      <div class="hero-tags"><span>DESIGN & ANALYSIS OF ALGORITHMS</span><span>•</span><span>0/1 KNAPSACK</span><span>•</span><span>4 APPROACHES</span></div>
-    </section>
+  <main class="container">
+    <section class="panel">
+      <h2>Problem Setup</h2>
+      <label for="capacity">Knapsack Capacity</label>
+      <input type="number" id="capacity" min="1" max="2000" value="10">
 
-    <section class="intro-grid">
-      <article class="intro-card">
-        <div class="card-icon">▣</div><h2>The problem</h2>
-        <p>You have a bag with a fixed weight limit and a set of items. Each item has a weight and a value. Choose each item either once or not at all.</p>
-      </article>
-      <article class="intro-card">
-        <div class="card-icon">↗</div><h2>Why it matters</h2>
-        <p>Similar decisions appear in cargo loading, budget allocation, selecting projects, and choosing what to carry when resources are limited.</p>
-      </article>
-      <article class="intro-card">
-        <div class="card-icon">◎</div><h2>What we compute</h2>
-        <p>Find a set of items whose total weight stays within capacity while maximizing total value. Compare the result and cost of four methods.</p>
-      </article>
-    </section>
+      <h3>Items</h3>
+      <div id="items-container"></div>
 
-    <section class="workspace">
-      <div class="section-heading"><div><div class="eyebrow"><span>02</span> &nbsp; DEFINE YOUR INPUT</div><h2>Set up your knapsack</h2></div><button id="sampleBtn" class="text-button">↻ Load sample data</button></div>
-      <div class="input-layout">
-        <div class="panel input-panel">
-          <label class="field-label" for="capacity">KNAPSACK CAPACITY <span class="unit">weight units</span></label>
-          <input id="capacity" type="number" min="1" max="2000" value="15">
-          <div class="items-heading"><span class="field-label">AVAILABLE ITEMS</span><span id="itemCount" class="count-pill">5 ITEMS</span></div>
-          <div class="items-table-wrap">
-            <table class="items-table"><thead><tr><th>ITEM</th><th>WEIGHT</th><th>VALUE</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table>
-          </div>
-          <div class="input-actions"><button id="addItemBtn" class="secondary-button">＋ Add item</button><button id="solveBtn" class="primary-button">Run all algorithms <span>→</span></button></div>
-          <p id="validation" class="validation" role="alert" aria-live="polite">Enter positive whole numbers. Each item can be selected at most once.</p>
-        </div>
-        <aside class="panel insight-panel">
-          <div class="mini-label">YOUR RESOURCE LIMIT</div><div class="capacity-display"><strong id="capacityPreview">15</strong><span>units</span></div>
-          <div class="meter-track"><div id="capacityMeter" class="meter-fill"></div></div>
-          <div class="insight-row"><span>Items available</span><strong id="previewCount">5</strong></div>
-          <div class="insight-row"><span>Maximum item count</span><strong>12</strong></div>
-          <div class="insight-note"><span>ⓘ</span><p>For a fair comparison, every algorithm receives exactly the same input data.</p></div>
-        </aside>
+      <div class="actions">
+        <button id="add-item">Add Item</button>
+        <button id="run-all">Run All Algorithms</button>
       </div>
     </section>
 
-    <section class="results-section" id="results">
-      <div class="section-heading"><div><div class="eyebrow"><span>03</span> &nbsp; ALGORITHM PLAYGROUND</div><h2>Explore the approaches</h2></div><span class="result-status" id="resultStatus">READY TO RUN</span></div>
-      <div class="algorithm-tabs" role="tablist" aria-label="Algorithm approaches">
-        <button class="algorithm-tab active" data-algo="brute" role="tab" aria-selected="true"><span class="tab-number">01</span><span>Brute force</span><small>Exhaustive search</small></button>
-        <button class="algorithm-tab" data-algo="greedy" role="tab" aria-selected="false"><span class="tab-number">02</span><span>Greedy</span><small>Local best choice</small></button>
-        <button class="algorithm-tab" data-algo="dp" role="tab" aria-selected="false"><span class="tab-number">03</span><span>Dynamic programming</span><small>Build optimal subproblems</small></button>
-        <button class="algorithm-tab" data-algo="backtrack" role="tab" aria-selected="false"><span class="tab-number">04</span><span>Backtracking</span><small>Explore and prune</small></button>
+    <section class="panel">
+      <h2>Algorithm Selection</h2>
+      <div class="algorithm-tabs">
+        <button class="tab active" data-algorithm="brute">Brute Force</button>
+        <button class="tab" data-algorithm="greedy">Greedy</button>
+        <button class="tab" data-algorithm="dp">Dynamic Programming</button>
+        <button class="tab" data-algorithm="backtracking">Backtracking</button>
       </div>
-      <div class="panel result-panel">
-        <div class="result-top">
-          <div><div class="mini-label" id="algorithmKicker">APPROACH 01 / EXHAUSTIVE SEARCH</div><h3 id="algorithmTitle">Brute force</h3><p id="algorithmSubtitle">Try every possible subset and keep the best valid one.</p></div>
-          <div class="result-value"><span>MAXIMUM VALUE FOUND</span><strong id="bestValue">—</strong></div>
-        </div>
-        <div class="stats-grid">
-          <div class="stat"><span>SELECTED WEIGHT</span><strong id="totalWeight">—</strong></div>
-          <div class="stat"><span>ITEMS SELECTED</span><strong id="selectedCount">—</strong></div>
-          <div class="stat"><span>TIME COMPLEXITY</span><strong id="timeComplexity">O(2ⁿ)</strong></div>
-          <div class="stat"><span>SPACE COMPLEXITY</span><strong id="spaceComplexity">O(n)</strong></div>
-        </div>
-        <div class="result-content">
-          <div class="selected-block"><div class="subheading">SELECTED ITEMS <span id="selectedLabel">—</span></div><div id="selectedItems" class="selected-items"><span class="muted">Run the algorithms to see the result.</span></div></div>
-          <div class="explanation-block"><div class="subheading">HOW IT WORKS</div><ol id="stepsList" class="steps-list"><li>Enter your capacity and items.</li><li>Choose “Run all algorithms”.</li><li>Switch tabs to compare approaches.</li></ol></div>
-        </div>
-        <div class="note-strip" id="algorithmNote">The optimal value is the highest total value among all valid combinations.</div>
+      <div id="algorithm-description"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Results</h2>
+      <div id="results">
+        <p>Run an algorithm to see its results.</p>
       </div>
-      <div class="comparison panel">
-        <div class="comparison-head"><div><div class="mini-label">SIDE-BY-SIDE SUMMARY</div><h3>One input, four outcomes</h3></div><span class="comparison-caption">Results update when you run the algorithms</span></div>
-        <div class="comparison-grid" id="comparisonGrid"><div class="comparison-empty">Your comparison will appear here.</div></div>
-      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Algorithm Comparison</h2>
+      <div id="comparison"></div>
     </section>
   </main>
-  <footer><div class="brand"><span class="brand-mark">A</span><span>ALGO<span class="brand-light">LAB</span></span></div><p>Built for learning · Design & Analysis of Algorithms</p><span class="footer-code">KNAPSACK / 0-1 / 2026</span></footer>
+
+  <footer>
+    <p>Algorithm Explorer – 0/1 Knapsack | DAA Individual Project</p>
+    <p>PRN: 250200204</p>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>

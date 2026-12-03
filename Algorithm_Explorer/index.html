@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Algorithm Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">T</div><div><h2>TaskFlow</h2><small>Algorithm Explorer</small></div></div>
+    <p class="nav-label">WORKSPACE</p>
+    <nav><a class="nav-link active" href="#overview">⌂ &nbsp; Overview</a><a class="nav-link" href="#input">▤ &nbsp; Task Planner</a><a class="nav-link" href="#results">⌘ &nbsp; Algorithms</a><a class="nav-link" href="#comparison">▥ &nbsp; Comparison</a></nav>
+    <div class="sidebar-bottom"><div class="side-card"><div class="side-icon">✦</div><h3>Learn by exploring</h3><p>Compare four algorithmic approaches to planning your day.</p></div><div class="side-footer">Algorithm Explorer · Student Project</div></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow">ALGORITHM EXPLORER</p><h1>Task Scheduling Explorer</h1></div><div class="top-badge"><span class="status-dot"></span> Ready to explore</div></header>
+    <section class="hero" id="overview"><div class="hero-content"><span class="hero-tag">OPTIMIZE YOUR DAY</span><h2>Plan smarter.<br><span>Compare algorithms.</span></h2><p>Choose the tasks that matter most within your available time. Explore how four algorithms solve the same scheduling problem.</p><a class="primary-link" href="#input">Start planning&nbsp; →</a></div><div class="hero-graphic"><div class="graphic-ring ring-one"></div><div class="graphic-ring ring-two"></div><div class="graphic-center">⌘</div><span class="graphic-label label-one">BRUTE FORCE</span><span class="graphic-label label-two">GREEDY</span><span class="graphic-label label-three">DYNAMIC</span></div></section>
+    <div class="stats-grid"><div class="stat-card"><div class="stat-icon purple">◷</div><p>Available time</p><h3 id="statTime">5 hrs</h3><small>Time budget</small></div><div class="stat-card"><div class="stat-icon blue">▤</div><p>Tasks added</p><h3 id="statTasks">0</h3><small>Planning list</small></div><div class="stat-card"><div class="stat-icon green">★</div><p>Best priority</p><h3 id="statPriority">0</h3><small>Current algorithm</small></div><div class="stat-card"><div class="stat-icon orange">⌘</div><p>Approaches</p><h3>4</h3><small>Algorithms compared</small></div></div>
+    <section class="section" id="input"><div class="section-heading"><h2>Build your task list</h2><p class="section-description">Enter a task, its duration and its importance. Priority ranges from 1 (low) to 10 (high).</p></div><div class="input-card"><div class="budget-row"><div class="field"><label for="timeLimit">Available hours</label><input id="timeLimit" type="number" min="1" max="100" step="1" value="5"></div><button class="secondary-btn" id="sampleBtn">↻ Load Sample Data</button></div><div class="task-form"><div class="field"><label for="taskName">Task name</label><input id="taskName" type="text" maxlength="60" placeholder="e.g. Study for exam"></div><div class="field"><label for="taskDuration">Duration (hours)</label><input id="taskDuration" type="number" min="1" max="100" step="1" placeholder="2"></div><div class="field"><label for="taskPriority">Priority (1–10)</label><input id="taskPriority" type="number" min="1" max="10" step="1" placeholder="8"></div><button class="add-btn" id="addTaskBtn">+ Add Task</button></div><p class="message" id="message" aria-live="polite"></p><div class="task-table-wrapper"><table><thead><tr><th>Task</th><th>Duration</th><th>Priority</th><th>Action</th></tr></thead><tbody id="taskTable"><tr><td colspan="4" class="empty">No tasks added yet.</td></tr></tbody></table></div><button class="solve-btn" id="solveBtn">Run All Algorithms →</button></div></section>
+    <section class="section" id="results"><div class="section-heading"><h2>Explore algorithms</h2><p class="section-description">Run the algorithms, then switch tabs to see how each approach works.</p></div><div class="algorithm-tabs" id="algorithmTabs"><button class="tab active" data-algo="brute">Brute Force</button><button class="tab" data-algo="divide">Divide &amp; Conquer</button><button class="tab" data-algo="dp">Dynamic Programming</button><button class="tab" data-algo="greedy">Greedy</button></div><div class="result-card" id="resultCard"><div class="result-placeholder"><div class="placeholder-icon">⌘</div><h3>Ready to explore?</h3><p>Add tasks and run all algorithms to see results.</p></div></div></section>
+    <section class="section" id="comparison"><div class="section-heading"><h2>Algorithm comparison</h2><p class="section-description">Compare the results and complexity of all four approaches.</p></div><div class="comparison-card" id="comparisonCard"><p class="empty">Run the algorithms to see the comparison.</p></div></section>
+    <footer><span>TaskFlow · Algorithm Explorer</span><span>Built for learning algorithmic problem-solving</span></footer>
+  </main>
+</div>
+<script type="module" src="script.js"></script>
+</body>
+</html>

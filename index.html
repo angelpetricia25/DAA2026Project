@@ -1,246 +1,355 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Room Booking Optimizer · Algorithm Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#04090b;--glass:rgba(12,20,22,.74);--line:rgba(45,212,191,.25);--h:#E6F1F0;--b:#9FB0B2;--acc:#2DD4BF;--code:#050b0c}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--b);font:400 15px/1.6 "Segoe UI",system-ui,sans-serif;
+background-image:radial-gradient(900px 500px at 10% -5%,#0b2a2b 0,transparent 70%),radial-gradient(800px 600px at 95% 15%,#101a1d 0,transparent 70%);background-attachment:fixed}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 48px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin-bottom:20px}
+h1{color:var(--h);font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{color:var(--h);font-size:17px;margin:0 0 12px}h3{color:var(--h);font-size:17px;margin:0}
+p{margin:0 0 12px;max-width:78ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.cols>div{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:rgba(0,0,0,.35)}
+.cols h2{font-size:14px;color:var(--acc);margin:0 0 6px}.cols p{font-size:13.5px;margin:0}
+label{display:block;color:var(--h);font-weight:500;font-size:13px;margin-bottom:6px}
+input{width:100%;height:44px;background:rgba(3,8,9,.75);border:1px solid var(--line);border-radius:10px;color:var(--h);padding:0 14px;font:400 13.5px Consolas,monospace}
+input::placeholder{color:#5f7275}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{font-size:12px;color:#6f8386;margin:6px 0 0}
+.fields{display:grid;grid-template-columns:230px 1fr;gap:18px;margin-bottom:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn-link{font:600 13.5px "Segoe UI",sans-serif;border-radius:10px;padding:11px 18px;cursor:pointer;color:var(--h);text-decoration:none;display:inline-flex;align-items:center}
+.btn-s{background:rgba(12,20,22,.8);border:1px solid var(--line)}.btn-s:hover{background:rgba(45,212,191,.12)}
+.btn-p{background:linear-gradient(180deg,#5eead4,#14a394);color:#031311;border:1px solid rgba(94,234,212,.5)}
+.err{display:none;background:rgba(127,29,29,.35);border:1px solid rgba(220,38,38,.45);color:#FCA5A5;border-radius:10px;padding:11px 15px;margin-bottom:16px;font-size:13.5px}
+#out{display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin-bottom:22px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.filters button{background:transparent;border:1px solid transparent;color:var(--b);padding:8px 15px}
+.filters button.on{background:rgba(45,212,191,.16);border-color:rgba(94,234,212,.5);color:var(--h)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid .glass{margin:0;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{font:500 12px Consolas,monospace;color:var(--acc);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);border-radius:999px;padding:3px 11px}
+ol{margin:0;padding-left:20px;font-size:14px}li{margin-bottom:3px}
+.res{border:1px solid var(--line);border-radius:12px;padding:16px;background:rgba(3,8,9,.45)}
+.res.opt{border-color:rgba(45,212,191,.6);background:rgba(45,212,191,.08)}.res.sub{border-color:rgba(220,38,38,.4);background:rgba(127,29,29,.16)}
+.verdict{font-weight:600;font-size:13px;margin-bottom:10px}.opt .verdict{color:var(--acc)}.sub .verdict{color:#FCA5A5}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}
+.meter i{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#0f766e,#2DD4BF,#99f6e4)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:26px}
+.tag{background:rgba(30,50,55,.7);border:1px solid rgba(148,190,190,.22);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--h)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;font-size:13px}
+.stats span{display:block;font-size:12px}.stats b{color:var(--h);font:500 15px Consolas,monospace}
+.codehead{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.codehead button{padding:6px 14px;font-size:12.5px}
+pre{margin:0;background:var(--code);border:1px solid rgba(160,200,200,.14);border-radius:12px;padding:16px;overflow:auto;max-height:340px}
+code{font:400 12.5px/1.6 Consolas,monospace;color:#cfe3e3;white-space:pre}
+.badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:500 11.5px Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:rgba(45,212,191,.08);margin-bottom:14px}
+footer{text-align:center;padding:8px 20px 36px}
+footer p{margin:12px auto 0;font:500 12px Consolas,monospace;letter-spacing:.08em;color:#5eead4}
+dialog{background:rgba(7,12,13,.98);color:var(--b);border:1px solid var(--line);border-radius:16px;max-width:720px;width:calc(100% - 32px);padding:28px;max-height:85vh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.modal-top h2{margin:0;font-size:16px}.modal-top .btn-s,.modal-top .btn-link{padding:6px 14px;font-size:12.5px}
+#readmeBody{white-space:pre-wrap;font:400 13px/1.65 Consolas,monospace;color:var(--h)}
+@media(max-width:860px){.grid,.cols,.fields{grid-template-columns:1fr}.glass{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
+<main class="wrap">
+<section class="glass">
+<div class="badge">Algorithm Explorer // Weighted Interval Scheduling</div>
+<h1>Room Booking Revenue Optimizer</h1>
+<div class="cols">
+<div><h2>What the problem is</h2><p>A venue has one hall. Customers send booking requests, each with a start hour, an end hour and a price. Two bookings that overlap cannot both be accepted. Choose the set of non-overlapping bookings with the highest total price.</p></div>
+<div><h2>Why it matters in real life</h2><p>Wedding halls, meeting rooms, recording studios and cinema screens earn money by the hour. Accepting the first or shortest requests can block a much better booking and leave revenue on the table.</p></div>
+<div><h2>What this program computes</h2><p>For your booking requests, each of the four algorithms shows the bookings it accepts, the total revenue, how far it is from the best possible revenue, its step count and its run time.</p></div>
+</div>
+</section>
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
-    </header>
+<section class="glass" id="form">
+<h2>Configure Booking Requests</h2>
+<div class="err" id="err" role="alert"></div>
+<div class="fields">
+<div><label for="hours">Hall open until (hour)</label><input id="hours" inputmode="numeric" placeholder="e.g., 24"><p class="hint">Whole number, 1 to 24</p></div>
+<div><label for="items">Booking Requests (Name: start-end: price)</label><input id="items" placeholder="e.g., Wedding: 9-14: 900, Yoga: 8-10: 200, Seminar: 10-12: 150" autocomplete="off"><p class="hint">Comma-separated. Name is optional (9-14: 900). Times are whole hours. 2 to 18 requests.</p></div>
+</div>
+<div class="btns"><button class="btn-p" id="run" type="button">Run All 4 Algorithms</button><button class="btn-s" id="sample" type="button">Load Sample Data (Greedy Trap)</button><button class="btn-s" id="random" type="button">Generate Random Test Case</button><button class="btn-s" id="reset" type="button">Reset</button></div>
+</section>
 
-    <main class="container">
+<section id="out">
+<div class="filters" id="filters" role="tablist"></div>
+<div class="grid" id="grid"></div>
+</section>
+</main>
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
-            <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
-            </p>
-            <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
-            </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
-            </div>
-        </section>
+<footer>
+<button class="btn-s" id="readmeBtn" type="button">README</button>
+<p>DAA GROUP PROJECT · ALGORITHM EXPLORER</p>
+</footer>
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
-            </p>
+<dialog id="readme">
+<div class="modal-top"><h2>room_booking_algorithm_explorer.md</h2>
+<div><a class="btn-s btn-link" href="room_booking_algorithm_explorer.md" target="_blank" rel="noopener">Open Raw File</a> <button class="btn-s" id="readmeClose" type="button">Close</button></div></div>
+<div id="readmeBody">Loading documentation...</div>
+</dialog>
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MIN_ITEMS = 2, MAX_ITEMS = 18, MAX_PRICE = 1000000;
+const DOC_FILE = "room_booking_algorithm_explorer.md";
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
+/* ---------- Algorithms: each returns {picked: [booking objects], ops} ---------- */
+// Brute force: try take/skip for every booking, check every complete choice.
+function bruteForce(b) {
+  const a = b.slice().sort((x, y) => x.s - y.s); let ops = 0, bestSum = 0, best = []; const pick = [];
+  (function solve(i) {
+    ops++;
+    if (i === a.length) {
+      let ok = true, total = 0;
+      for (let k = 0; k < pick.length; k++) {
+        total += a[pick[k]].p;
+        if (k > 0 && a[pick[k]].s < a[pick[k - 1]].e) ok = false;   // overlap with the previous accepted booking
+      }
+      if (ok && total > bestSum) { bestSum = total; best = pick.slice(); }
+      return;
+    }
+    pick.push(i); solve(i + 1); pick.pop();
+    solve(i + 1);
+  })(0);
+  return {picked: best.map(i => a[i]), ops};
+}
+// Greedy: earliest finishing time first, accept if it does not overlap.
+function greedy(b) {
+  const a = b.slice().sort((x, y) => x.e - y.e || x.s - y.s); let ops = 0, last = 0; const picked = [];
+  for (const x of a) { ops++; if (x.s >= last) { picked.push(x); last = x.e; } }
+  return {picked, ops};
+}
+// Backtracking: take/skip in start order, drop a branch on overlap or when it cannot beat the best.
+function backtracking(b) {
+  const a = b.slice().sort((x, y) => x.s - y.s), n = a.length, suffix = new Array(n + 1).fill(0);
+  for (let i = n - 1; i >= 0; i--) suffix[i] = suffix[i + 1] + a[i].p;
+  let ops = 0, bestSum = 0, best = []; const pick = [];
+  (function solve(i, last, total) {
+    ops++;
+    if (total > bestSum) { bestSum = total; best = pick.slice(); }
+    if (i === n || total + suffix[i] <= bestSum) return;           // cannot beat the best: prune
+    if (a[i].s >= last) { pick.push(i); solve(i + 1, a[i].e, total + a[i].p); pick.pop(); }  // overlap: no "take" branch
+    solve(i + 1, last, total);
+  })(0, 0, 0);
+  return {picked: best.map(i => a[i]), ops};
+}
+// Dynamic programming: sort by end time. dp[i] = best revenue using the first i bookings.
+function dynamic(b) {
+  const a = b.slice().sort((x, y) => x.e - y.e), n = a.length; let ops = 0;
+  const prev = new Array(n + 1).fill(0), dp = new Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) {                                   // prev[i] = how many earlier bookings end by a[i-1].s (binary search)
+    let lo = 0, hi = i - 1;
+    while (lo < hi) { ops++; const mid = (lo + hi) >> 1; if (a[mid].e <= a[i - 1].s) lo = mid + 1; else hi = mid; }
+    prev[i] = lo;
+  }
+  for (let i = 1; i <= n; i++) { ops++; dp[i] = Math.max(dp[i - 1], a[i - 1].p + dp[prev[i]]); }
+  const picked = []; let i = n;
+  while (i > 0) { if (dp[i] === dp[i - 1]) i--; else { picked.push(a[i - 1]); i = prev[i]; } }
+  return {picked: picked.reverse(), ops};
+}
 
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
+/* ---------- Python source shown to the user ---------- */
+const PY = {
+brute:`def brute_force(bookings):
+    b = sorted(bookings, key=lambda x: x[1])          # sort by start
+    best = {"sum": 0, "picked": []}
+    picked = []
 
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
+    def solve(i):
+        if i == len(b):
+            ok = all(b[picked[k]][1] >= b[picked[k - 1]][2] for k in range(1, len(picked)))
+            total = sum(b[j][3] for j in picked)
+            if ok and total > best["sum"]:
+                best["sum"], best["picked"] = total, picked[:]
+            return
+        picked.append(i)                              # take booking i
+        solve(i + 1)
+        picked.pop()
+        solve(i + 1)                                  # skip booking i
 
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
+    solve(0)
+    return [b[j][0] for j in best["picked"]], best["sum"]`,
+greedy:`def greedy(bookings):
+    picked, last_end, total = [], 0, 0
+    for name, s, e, price in sorted(bookings, key=lambda x: x[2]):   # earliest end first
+        if s >= last_end:                             # no overlap: accept
+            picked.append(name)
+            last_end, total = e, total + price
+    return picked, total`,
+back:`def backtracking(bookings):
+    b = sorted(bookings, key=lambda x: x[1])          # sort by start
+    suffix = [0] * (len(b) + 1)
+    for i in range(len(b) - 1, -1, -1):
+        suffix[i] = suffix[i + 1] + b[i][3]
+    best = {"sum": 0, "picked": []}
+    picked = []
 
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
-                </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
-            </div>
+    def solve(i, last_end, total):
+        if total > best["sum"]:
+            best["sum"], best["picked"] = total, picked[:]
+        if i == len(b) or total + suffix[i] <= best["sum"]:
+            return                                    # cannot beat best: prune
+        if b[i][1] >= last_end:                       # only take if no overlap
+            picked.append(b[i][0])
+            solve(i + 1, b[i][2], total + b[i][3])
+            picked.pop()
+        solve(i + 1, last_end, total)                 # skip
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+    solve(0, 0, 0)
+    return best["picked"], best["sum"]`,
+dp:`import bisect
 
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
-        </section>
+def dynamic_programming(bookings):
+    b = sorted(bookings, key=lambda x: x[2])          # sort by end
+    n, ends = len(b), [x[2] for x in b]
+    prev = [0] * (n + 1)
+    for i in range(1, n + 1):                         # bookings that end before b[i-1] starts
+        prev[i] = bisect.bisect_right(ends, b[i - 1][1], 0, i - 1)
+    dp = [0] * (n + 1)
+    for i in range(1, n + 1):
+        dp[i] = max(dp[i - 1], b[i - 1][3] + dp[prev[i]])   # skip or take
+    picked, i = [], n
+    while i > 0:
+        if dp[i] == dp[i - 1]:
+            i -= 1
+        else:
+            picked.append(b[i - 1][0])
+            i = prev[i]
+    return picked[::-1], dp[n]`};
+const ALGOS = [
+ {k:"brute", f:bruteForce, name:"Brute Force", t:"O(n · 2^n)", s:"O(n)", fn:"brute_force",
+  steps:n => ["Go through the bookings one by one. For each, branch into “accept” and “reject”. This covers all 2^n = " + Math.pow(2, n).toLocaleString() + " possible choices.", "At the end of each branch, check that no two accepted bookings overlap.", "Add up the prices of a valid choice and keep it if it beats the best revenue so far.", "Nothing is pruned, so the answer is always optimal, but the work doubles with every extra booking."]},
+ {k:"greedy", f:greedy, name:"Greedy", t:"O(n log n)", s:"O(n)", fn:"greedy",
+  steps:n => ["Sort the bookings by end time, earliest first.", "Walk down the list once. Accept a booking if it starts at or after the end of the last accepted one.", "Never go back and change a decision.", "This is fast, but it ignores the price. A cheap early booking can block a high-paying long one, so the revenue may not be optimal."]},
+ {k:"back", f:backtracking, name:"Backtracking", t:"O(2^n) worst case", s:"O(n)", fn:"backtracking",
+  steps:n => ["Sort bookings by start time and precompute the total price of all remaining bookings from each position.", "At each booking, first try accepting it (only if it does not overlap the last accepted one), then try skipping it.", "Abandon a branch when the revenue so far plus all remaining prices cannot beat the best revenue found.", "Save any branch that beats the best revenue. Pruning keeps the answer optimal while skipping many branches."]},
+ {k:"dp", f:dynamic, name:"Dynamic Programming", t:"O(n log n)", s:"O(n)", fn:"dynamic_programming",
+  steps:n => ["Sort bookings by end time. Let dp[i] be the best revenue using only the first i bookings.", "For each booking i, use binary search to find prev[i], the number of earlier bookings that end before booking i starts.", "dp[i] = max(dp[i-1], price_i + dp[prev[i]]): either skip booking i or accept it and add the best result of the bookings that fit before it.", "dp[n] is the best possible revenue.", "Trace back from i = n: if dp[i] equals dp[i-1], skip it, otherwise accept booking i and jump to prev[i]."]}
+];
 
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
-            </p>
+/* ---------- Parsing and validation ---------- */
+function parse() {
+  const hRaw = $("hours").value.trim();
+  if (!hRaw) return {e: "Enter the closing hour of the hall."};
+  if (!/^\d+$/.test(hRaw) || +hRaw < 1 || +hRaw > 24) return {e: "The closing hour must be a whole number from 1 to 24."};
+  const H = +hRaw;
+  const parts = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
+  const list = [];
+  for (let i = 0; i < parts.length; i++) {
+    const m = parts[i].match(/^(?:(.+?)\s*:\s*)?(\d+)\s*-\s*(\d+)\s*:\s*(\d+)$/);
+    if (!m) return {e: `“${parts[i]}” is not a valid request. Use Name: start-end: price, for example Wedding: 9-14: 900.`};
+    const s = +m[2], e = +m[3], p = +m[4];
+    if (s >= e) return {e: `Request ${i + 1}: the start hour (${s}) must be before the end hour (${e}).`};
+    if (e > H) return {e: `Request ${i + 1}: it ends at ${e}, but the hall closes at ${H}.`};
+    if (p <= 0 || p > MAX_PRICE) return {e: `Request ${i + 1}: the price must be between 1 and ${MAX_PRICE.toLocaleString()}.`};
+    list.push({name: m[1] ? m[1].trim() : `Booking ${i + 1}`, s, e, p});
+  }
+  if (list.length < MIN_ITEMS) return {e: `Enter at least ${MIN_ITEMS} booking requests.`};
+  if (list.length > MAX_ITEMS) return {e: `You entered ${list.length} requests. The limit is ${MAX_ITEMS} so brute force does not freeze your browser.`};
+  return {H, list};
+}
 
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
-                    Brute Force
-                </button>
+/* ---------- Rendering ---------- */
+function showErr(m) { $("err").textContent = m; $("err").style.display = m ? "block" : "none"; }
+function run() {
+  const p = parse();
+  if (p.e) { showErr(p.e); $("out").style.display = "none"; return; }
+  showErr("");
+  const list = p.list, n = list.length;
+  const res = ALGOS.map(a => {
+    const t0 = performance.now(), r = a.f(list), ms = performance.now() - t0;
+    return {a, ms, ops: r.ops, picked: r.picked.slice().sort((x, y) => x.s - y.s), rev: r.picked.reduce((s, x) => s + x.p, 0)};
+  });
+  const best = Math.max(...res.map(r => r.rev));
+  const data = "bookings = [" + list.map(x => `(${JSON.stringify(x.name)}, ${x.s}, ${x.e}, ${x.p})`).join(", ") + "]";
+  $("grid").innerHTML = res.map(r => {
+    const a = r.a, opt = r.rev === best, gap = best - r.rev;
+    const py = PY[a.k] + `\n\n\n${data}\npicked, revenue = ${a.fn}(bookings)\nprint("Accepted:", picked)\nprint("Revenue:", revenue)`;
+    return `<article class="glass card" data-k="${a.k}">
+<div><h3>${a.name}</h3><div class="pills"><span class="pill">Time: ${a.t}</span><span class="pill">Space: ${a.s}</span></div></div>
+<ol>${a.steps(n).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+<div class="res ${opt ? "opt" : "sub"}">
+<div class="verdict">${opt ? "Best possible revenue" : "Suboptimal: " + gap.toLocaleString() + " less than the best"}</div>
+<div class="meter"><i style="--w:${(best ? r.rev / best * 100 : 0).toFixed(1)}%"></i></div>
+<div class="tags">${r.picked.length ? r.picked.map(x => `<span class="tag">${esc(x.name)} (${x.s}–${x.e}h, ${x.p.toLocaleString()})</span>`).join("") : '<span class="tag">Nothing accepted</span>'}</div>
+<div class="stats"><div><span>Total revenue</span><b>${r.rev.toLocaleString()}</b></div><div><span>Bookings accepted</span><b>${r.picked.length}</b></div><div><span>Steps</span><b>${r.ops.toLocaleString()}</b></div><div><span>Time</span><b>${r.ms.toFixed(2)} ms</b></div></div>
+</div>
+<div class="codehead"><span>Python 3</span><button class="btn-s copy" type="button">Copy Code</button></div>
+<pre><code>${esc(py)}</code></pre></article>`;
+  }).join("");
+  $("out").style.display = "block";
+  setFilter("all");
+  $("out").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start"});
+}
 
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
-                </button>
+const FILTERS = [["all", "All 4 Approaches"], ["brute", "Brute Force"], ["greedy", "Greedy"], ["back", "Backtracking"], ["dp", "Dynamic Programming"]];
+$("filters").innerHTML = FILTERS.map(([k, l]) => `<button type="button" role="tab" data-f="${k}">${l}</button>`).join("");
+function setFilter(k) {
+  document.querySelectorAll("#filters button").forEach(b => { const on = b.dataset.f === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".card").forEach(c => c.style.display = (k === "all" || c.dataset.k === k) ? "" : "none");
+  $("grid").style.gridTemplateColumns = k === "all" ? "" : "1fr";
+}
+$("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setFilter(b.dataset.f); });
+$("grid").addEventListener("click", async e => {
+  const btn = e.target.closest(".copy"); if (!btn) return;
+  try { await navigator.clipboard.writeText(btn.closest(".card").querySelector("code").textContent); } catch (_) {}
+  btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy Code", 1600);
+});
 
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
-                    Dynamic Programming
-                </button>
+/* ---------- Sample and random generators ---------- */
+const NAMES = ["Wedding","Yoga Class","Seminar","Podcast","Photo Shoot","Workshop","Rehearsal","Birthday","Webinar","Interview","Training","Concert","Exhibition","Meetup"];
+const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+const money = (lo, hi) => rnd(lo / 10, hi / 10) * 10;
+// Greedy trap: two short bookings end first but overlap one long, higher-paying booking.
+function greedyTrap() {
+  const a = rnd(2, 5), nm = NAMES.slice().sort(() => Math.random() - .5);
+  const p1 = money(100, 300), p2 = money(100, 300), big = p1 + p2 + money(200, 500);
+  const list = [
+    `${nm[0]}: ${a - 1}-${a + 2}: ${p1}`, `${nm[1]}: ${a + 2}-${a + 4}: ${p2}`, `${nm[2]}: ${a}-${a + 7}: ${big}`,
+    `${nm[3]}: ${a + 7}-${a + 9}: ${money(150, 400)}`, `${nm[4]}: ${a + 9}-${a + 11}: ${money(150, 400)}`
+  ].sort(() => Math.random() - .5);
+  $("hours").value = "24"; $("items").value = list.join(", "); showErr(""); run();
+}
+function randomTest() {
+  const n = rnd(5, 10), nm = NAMES.slice().sort(() => Math.random() - .5), list = [];
+  for (let i = 0; i < n; i++) { const s = rnd(0, 20), e = Math.min(24, s + rnd(1, 6)); list.push(`${nm[i]}: ${s}-${e}: ${money(50, 1000)}`); }
+  $("hours").value = "24"; $("items").value = list.join(", "); showErr(""); run();
+}
+$("sample").addEventListener("click", greedyTrap);
+$("random").addEventListener("click", randomTest);
+$("run").addEventListener("click", run);
+$("reset").addEventListener("click", () => { $("hours").value = ""; $("items").value = ""; showErr(""); $("out").style.display = "none"; scrollTo({top: 0, behavior: "smooth"}); });
 
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
-                </button>
-            </div>
-        </section>
+/* ---------- README dialog (reads the .md file next to index.html) ---------- */
+const FALLBACK_DOC = `Room Booking Revenue Optimizer · Algorithm Explorer
 
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
+Choose non-overlapping booking requests with the highest total price.
 
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
-
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
-            </button>
-
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
-            </p>
-        </section>
-
-    </main>
-
-    <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
-    </footer>
-
-    <script src="script.js"></script>
+1. Brute Force - O(n * 2^n) time, O(n) space. Checks every subset.
+2. Greedy - O(n log n). Earliest end first. Fast, but can miss the best revenue.
+3. Backtracking - O(2^n) worst case. Prunes overlaps and hopeless branches.
+4. Dynamic Programming - O(n log n). dp[i] = max(dp[i-1], price_i + dp[prev[i]]).`;
+$("readmeBtn").addEventListener("click", async () => {
+  $("readme").showModal();
+  try { const r = await fetch(DOC_FILE); if (!r.ok) throw 0; $("readmeBody").textContent = await r.text(); }
+  catch { $("readmeBody").textContent = FALLBACK_DOC; }
+});
+$("readmeClose").addEventListener("click", () => $("readme").close());
+$("readme").addEventListener("click", e => { if (e.target === $("readme")) $("readme").close(); });
+</script>
 </body>
 </html>

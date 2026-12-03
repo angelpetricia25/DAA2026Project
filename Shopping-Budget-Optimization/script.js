@@ -1,121 +1,28 @@
-const initialItems = [
-  {name:"Rice", price:300, value:60},
-  {name:"Milk", price:100, value:20},
-  {name:"Fruits", price:200, value:50},
-  {name:"Bread", price:100, value:30},
-  {name:"Oil", price:250, value:40},
-  {name:"Eggs", price:150, value:45}
-];
-let items = initialItems.map(x => ({...x}));
-const $ = id => document.getElementById(id);
-const money = n => "₹" + n.toLocaleString("en-IN");
-
-function renderItems(){
-  $("itemsBody").innerHTML = "";
-  items.forEach((item,i)=>{
-    const tr=document.createElement("tr");
-    tr.innerHTML=`<td><input aria-label="Item name" value="${escapeHtml(item.name)}" data-i="${i}" data-k="name"></td>
-      <td><input aria-label="Price" type="number" min="1" value="${item.price}" data-i="${i}" data-k="price"></td>
-      <td><input aria-label="Value" type="number" min="0" value="${item.value}" data-i="${i}" data-k="value"></td>
-      <td><button class="remove" data-remove="${i}" aria-label="Remove ${escapeHtml(item.name)}">Remove</button></td>`;
-    $("itemsBody").appendChild(tr);
-  });
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("itemsBody").addEventListener("change",e=>{
-  const i=Number(e.target.dataset.i), k=e.target.dataset.k;
-  if(k && items[i]){
-    if(k==="name") items[i][k]=e.target.value.trim() || "Item";
-    else items[i][k]=Math.max(k==="price"?1:0,Number(e.target.value)||0);
-  }
-});
-$("itemsBody").addEventListener("click",e=>{
-  if(e.target.dataset.remove!==undefined){items.splice(Number(e.target.dataset.remove),1);renderItems();}
-});
-$("addForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  items.push({name:$("itemName").value.trim(),price:Number($("itemPrice").value),value:Number($("itemValue").value)});
-  e.target.reset();renderItems();
-});
-$("reset").addEventListener("click",()=>{items=initialItems.map(x=>({...x}));$("budget").value=1000;renderItems();$("resultsGrid").innerHTML='<div class="empty panel">Click <strong>Compare all algorithms</strong> to see the results.</div>';});
-$("runAll").addEventListener("click",()=>{
-  const budget=Math.floor(Number($("budget").value));
-  if(!Number.isFinite(budget)||budget<0){alert("Please enter a valid budget.");return;}
-  if(items.length>22){alert("For this classroom demo, use 22 items or fewer so Brute Force stays responsive.");return;}
-  if(items.some(x=>!x.name||x.price<=0||x.value<0)){alert("Please check that every item has a name, positive price and non-negative value.");return;}
-  const results=[
-    bruteForce(items,budget),
-    meetInMiddle(items,budget),
-    dynamicProgramming(items,budget),
-    greedy(items,budget)
-  ];
-  const exactBest=Math.max(...results.slice(0,3).map(x=>x.value));
-  $("resultsGrid").innerHTML="";
-  results.forEach(r=>$("resultsGrid").appendChild(makeCard(r,r.value===exactBest && r.name!=="Greedy")));
-});
-function pack(chosen, name, time){
-  const cost=chosen.reduce((s,i)=>s+i.price,0), value=chosen.reduce((s,i)=>s+i.value,0);
-  return {name,chosen,cost,value,time};
-}
-function bruteForce(a,B){
-  const start=performance.now();let best=[];
-  for(let mask=0;mask<(1<<a.length);mask++){
-    let chosen=[],cost=0,value=0;
-    for(let i=0;i<a.length;i++)if(mask&(1<<i)){chosen.push(a[i]);cost+=a[i].price;value+=a[i].value;}
-    if(cost<=B && value>best.reduce((s,x)=>s+x.value,0))best=chosen;
-  }
-  return pack(best,"Brute Force",performance.now()-start);
-}
-// Meet-in-the-middle: enumerate each half, then combine compatible subsets.
-function meetInMiddle(a,B){
-  const start=performance.now(), mid=Math.floor(a.length/2);
-  function subsets(arr){
-    const out=[];
-    for(let mask=0;mask<(1<<arr.length);mask++){
-      let cost=0,value=0,chosen=[];
-      for(let j=0;j<arr.length;j++)if(mask&(1<<j)){cost+=arr[j].price;value+=arr[j].value;chosen.push(arr[j]);}
-      if(cost<=B)out.push({cost,value,chosen});
-    }
-    return out;
-  }
-  const left=subsets(a.slice(0,mid)), right=subsets(a.slice(mid)).sort((x,y)=>x.cost-y.cost);
-  const prefix=[];let best=null;
-  for(const r of right){if(!best||r.value>best.value)best=r;prefix.push(best);}
-  let answer={cost:0,value:0,chosen:[]};
-  for(const l of left){
-    let lo=0,hi=right.length-1,idx=-1,remaining=B-l.cost;
-    while(lo<=hi){const m=(lo+hi)>>1;if(right[m].cost<=remaining){idx=m;lo=m+1;}else hi=m-1;}
-    if(idx>=0){const r=prefix[idx];if(l.value+r.value>answer.value)answer={cost:l.cost+r.cost,value:l.value+r.value,chosen:l.chosen.concat(r.chosen)};}
-    else if(l.value>answer.value)answer={...l};
-  }
-  return pack(answer.chosen,"Divide and Conquer",performance.now()-start);
-}
-function dynamicProgramming(a,B){
-  const start=performance.now(), n=a.length;
-  const dp=Array.from({length:n+1},()=>Array(B+1).fill(0));
-  for(let i=1;i<=n;i++)for(let c=0;c<=B;c++){
-    dp[i][c]=dp[i-1][c];
-    if(a[i-1].price<=c)dp[i][c]=Math.max(dp[i][c],a[i-1].value+dp[i-1][c-a[i-1].price]);
-  }
-  let chosen=[],c=B;
-  for(let i=n;i>0;i--)if(dp[i][c]!==dp[i-1][c]){chosen.push(a[i-1]);c-=a[i-1].price;}
-  return pack(chosen.reverse(),"Dynamic Programming",performance.now()-start);
-}
-function greedy(a,B){
-  const start=performance.now(), sorted=a.map((x,i)=>({...x,originalIndex:i,ratio:x.value/x.price})).sort((x,y)=>y.ratio-x.ratio);
-  let chosen=[],cost=0;
-  for(const x of sorted)if(cost+x.price<=B){chosen.push(a[x.originalIndex]);cost+=x.price;}
-  return pack(chosen,"Greedy",performance.now()-start);
-}
-function makeCard(r,isBest){
-  const div=document.createElement("article");div.className="result-card"+(isBest?" best":"");
-  const names=r.chosen.length?r.chosen.map(x=>escapeHtml(x.name)).join(", "):"No items selected";
-  div.innerHTML=`<span class="tag">${isBest?"Best exact result":r.name==="Greedy"?"Fast heuristic":"Exact method"}</span>
-    <h3>${r.name}</h3><div class="metrics">
-    <div class="metric"><small>Total price</small><strong>${money(r.cost)}</strong></div>
-    <div class="metric"><small>Total value</small><strong>${r.value}</strong></div>
-    <div class="metric"><small>Time</small><strong>${r.time.toFixed(3)} ms</strong></div></div>
-    <p class="picked"><strong>Selected:</strong> ${names}</p>`;
-  return div;
-}
-renderItems();
+const sample=[["Rice",300,60],["Milk",100,20],["Fruits",200,50],["Bread",100,30],["Oil",250,40],["Eggs",150,45]];
+let items=sample.map(x=>({name:x[0],price:x[1],value:x[2]})),results=null,active="brute";
+const $=id=>document.getElementById(id), money=n=>"₹"+n.toLocaleString("en-IN");
+const info={
+brute:{title:"Brute Force",steps:["Generate every possible subset of products (pick or skip each one).","Calculate each subset's total price and total value.","Ignore subsets that exceed the budget.","Keep the feasible subset with the highest value."],time:"O(n × 2ⁿ)",space:"O(n) auxiliary space for the current subset."},
+divide:{title:"Divide and Conquer — Meet-in-the-Middle",steps:["Split the products into two halves.","Generate feasible subsets for each half, recording price and value.","Sort right-half subsets by price and build a prefix-best list.","For each left subset, binary-search the best right subset that fits the remaining budget.","Combine the two halves and keep the highest-value result."],time:"O(n × 2ⁿᐟ² + 2ⁿᐟ² log 2ⁿᐟ²)",space:"O(n × 2ⁿᐟ²) to store half-subsets and their selected indices."},
+dp:{title:"Dynamic Programming",steps:["Create dp[i][b], the best value using the first i products with budget b.","For each product and budget, consider skipping the product.","If it fits, also consider taking it and adding its value to the best smaller-budget answer.","Store the larger value, then trace backwards to recover the selected products."],time:"O(n × B)",space:"O(n × B) for the table."},
+greedy:{title:"Greedy",steps:["Calculate each product's value-to-price ratio.","Sort products from highest ratio to lowest.","Visit products in that order and take each one if it fits the remaining budget."],time:"O(n log n)",space:"O(n) for the sorted order."}};
+function safe(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function draw(){ $("items").innerHTML=items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="name" value="${safe(x.name)}"></td><td><input type="number" min="1" step="1" data-i="${i}" data-k="price" value="${x.price}"></td><td><input type="number" min="0" step="1" data-i="${i}" data-k="value" value="${x.value}"></td><td><button data-del="${i}">Remove</button></td></tr>`).join("");}
+$("items").addEventListener("change",e=>{let i=+e.target.dataset.i,k=e.target.dataset.k;if(k&&items[i])items[i][k]=k==="name"?e.target.value.trim():Number(e.target.value);});
+$("items").addEventListener("click",e=>{if(e.target.dataset.del!==undefined){items.splice(+e.target.dataset.del,1);draw();}});
+$("add").onsubmit=e=>{e.preventDefault();let n=$("name").value.trim(),p=+$("price").value,v=+$("value").value;if(!n||!Number.isInteger(p)||p<=0||!Number.isInteger(v)||v<0){err("Enter a name, a positive whole-number price, and a non-negative whole-number value.");return;}items.push({name:n,price:p,value:v});e.target.reset();draw();err("");};
+function err(s){$("error").textContent=s;}
+function validate(){let b=+$("budget").value;if(!Number.isInteger(b)||b<0||b>20000)return "Budget must be a whole number between 0 and 20,000.";if(!items.length)return "Add at least one product.";if(items.length>22)return "Use 22 products or fewer for this Brute Force demonstration.";for(let x of items)if(!x.name||!Number.isInteger(x.price)||x.price<=0||!Number.isInteger(x.value)||x.value<0)return "Check every row: names are required, prices must be positive whole numbers, and values must be non-negative whole numbers.";return "";}
+function pack(ids){let a=ids.map(i=>items[i]);return{a,cost:a.reduce((s,x)=>s+x.price,0),value:a.reduce((s,x)=>s+x.value,0)};}
+function brute(){let best=[],bv=-1,n=items.length,B=+$("budget").value;for(let m=0;m<(1<<n);m++){let ids=[],p=0,v=0;for(let i=0;i<n;i++)if(m&(1<<i)){ids.push(i);p+=items[i].price;v+=items[i].value;}if(p<=B&&v>bv){best=ids;bv=v;}}return pack(best);}
+function divide(){let B=+$("budget").value,mid=items.length>>1;function subs(s,e){let out=[];for(let m=0;m<(1<<(e-s));m++){let ids=[],p=0,v=0;for(let j=s;j<e;j++)if(m&(1<<(j-s))){ids.push(j);p+=items[j].price;v+=items[j].value;}if(p<=B)out.push({p,v,ids});}return out;}let L=subs(0,mid),R=subs(mid,items.length).sort((a,b)=>a.p-b.p),cost=[],pref=[],best={p:0,v:0,ids:[]};for(let r of R){if(r.v>best.v)best=r;cost.push(r.p);pref.push(best);}let ans={v:-1,ids:[]};for(let l of L){let lo=0,hi=cost.length-1,pos=-1;while(lo<=hi){let m=(lo+hi)>>1;if(cost[m]<=B-l.p){pos=m;lo=m+1;}else hi=m-1;}if(pos>=0&&l.v+pref[pos].v>ans.v)ans={v:l.v+pref[pos].v,ids:l.ids.concat(pref[pos].ids)};}return pack(ans.ids);}
+function dp(){let B=+$("budget").value,n=items.length,t=Array.from({length:n+1},()=>Array(B+1).fill(0));for(let i=1;i<=n;i++)for(let b=0;b<=B;b++){t[i][b]=t[i-1][b];let x=items[i-1];if(x.price<=b)t[i][b]=Math.max(t[i][b],x.value+t[i-1][b-x.price]);}let ids=[],b=B;for(let i=n;i>0;i--)if(t[i][b]!==t[i-1][b]){ids.push(i-1);b-=items[i-1].price;}return pack(ids.reverse());}
+function greedy(){let order=items.map((x,i)=>({i,r:x.value/x.price})).sort((a,b)=>b.r-a.r),ids=[],left=+$("budget").value;for(let x of order)if(items[x.i].price<=left){ids.push(x.i);left-=items[x.i].price;}return pack(ids);}
+const run={brute,divide,dp,greedy};
+function calc(){let e=validate();if(e){err(e);return false;}err("");results={};for(let k in run){let t=performance.now(),r=run[k]();r.ms=performance.now()-t;results[k]=r;}return true;}
+function result(r){return `<div class="result"><b>Result for your input</b><div class="stats"><div class="stat"><small>Total price</small><strong>${money(r.cost)}</strong></div><div class="stat"><small>Total value</small><strong>${r.value}</strong></div><div class="stat"><small>Run time</small><strong>${r.ms.toFixed(3)} ms</strong></div></div><p><b>Selected:</b> ${r.a.map(x=>safe(x.name)).join(", ")||"No products selected"}</p></div>`;}
+function show(k){active=k;document.querySelectorAll("[data-key]").forEach(b=>b.classList.toggle("active",b.dataset.key===k));let a=info[k];$("details").innerHTML=`<h3>${a.title}</h3><ol>${a.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="complexity"><div><small>Time complexity</small><b>${a.time}</b></div><div><small>Space complexity</small><b>${a.space}</b></div></div><p>${k==="greedy"?"Greedy is a heuristic and is not guaranteed to find the optimal 0/1 Knapsack answer.":"This method returns an exact optimal answer."}</p>${results?result(results[k]):"<p>Click Compare all four to calculate this algorithm's result.</p>"}`;}
+document.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{if(!calc())return;show(b.dataset.key);});
+$("compare").onclick=()=>{if(!calc())return;show(active);let opt=Math.max(results.brute.value,results.divide.value,results.dp.value);$("all").innerHTML='<div class="grid">'+Object.entries(results).map(([k,r])=>`<div class="tile ${k!=="greedy"&&r.value===opt?"best":""}"><h3>${info[k].title}</h3><p><b>Price:</b> ${money(r.cost)} &nbsp; <b>Value:</b> ${r.value}</p><p>${r.a.map(x=>safe(x.name)).join(", ")||"No products selected"}</p></div>`).join("")+'</div>';};
+$("reset").onclick=()=>{items=sample.map(x=>({name:x[0],price:x[1],value:x[2]}));$("budget").value=1000;draw();results=null;$("all").textContent="Run Compare all four to see the results together.";err("");show(active);};
+draw();show(active);

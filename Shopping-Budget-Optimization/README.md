@@ -1,19 +1,47 @@
-# Shopping Budget Optimization
+# Shopping Budget Optimization – Algorithm Explorer
 
-## Problem
-Choose each shopping item at most once to maximize total value without exceeding a fixed budget. This is the **0/1 Knapsack** problem.
+## 1. Project Overview
+Shopping Budget Optimization is a real-world problem based on the 0/1 Knapsack problem.
 
-## Run
-1. Install Python 3.
-2. Open a terminal in this folder.
-3. Run `python main.py` (Windows may use `py main.py`).
+The goal is to select shopping items within a fixed budget while maximizing their total value.
 
-Only Python's standard library is required.
+## 2. Real-World Importance
+This project helps people make better shopping decisions by selecting valuable items without exceeding their budget.
 
-## Algorithms
-- **Brute Force:** checks every subset; exact, exponential time.
-- **Divide and Conquer:** meet-in-the-middle; enumerates subsets of two halves and combines them; exact.
-- **Dynamic Programming:** fills a table of best values for each item prefix and budget; exact.
-- **Greedy:** chooses the highest value-to-price ratio that fits; fast, but not always optimal.
+## 3. Algorithms Implemented
+1. **Brute Force:** Checks possible combinations to find the optimal solution.
+2. **Divide and Conquer:** Uses the Meet-in-the-Middle approach to solve the problem.
+3. **Dynamic Programming:** Uses a table to calculate the optimal selection.
+4. **Greedy Algorithm:** Selects items based on value-to-cost ratio. It is fast but does not always guarantee the optimal solution.
 
-The program prints the chosen items, total price, total value, and measured run time.
+## 4. Website Features
+- Enter a custom shopping budget.
+- Add and edit shopping items.
+- Input validation.
+- Run four different algorithms.
+- View step-by-step explanations.
+- View time and space complexity.
+- Compare algorithm results.
+
+## 5. Technologies Used
+- HTML
+- CSS
+- JavaScript
+- Python
+
+## 6. Python Program
+Run the Python implementation using:
+
+```bash
+python main.py
+```
+
+## 7. Live Website
+https://dacharlarohithchowdary-droid.github.io/shopping-budget-optimizer/
+
+## 8.  Details
+Name : DACHARLA VENKATA ROHITH CHOWDARY
+PRN : 250200029
+
+## 9. Conclusion
+This project demonstrates how different algorithm design techniques solve the same optimization problem and how their efficiency and results can differ.

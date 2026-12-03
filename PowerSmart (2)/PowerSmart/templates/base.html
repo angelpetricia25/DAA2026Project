@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PowerSmart · {{ page|title }}</title>
+<link rel="stylesheet" href="/static/css/style.css"></head><body>
+<nav><a class="logo" href="/">Power<b>Smart</b></a>
+{% for p,l in [("index","Home"),("configure","Configure"),("lab","Algorithm Lab"),("dp","DP Table"),("compare","Compare"),("code","Code Studio")] %}<a class="l {{ 'on' if p==page }}" href="{{ '/' if p=='index' else '/'+p }}">{{ l }}</a>{% endfor %}</nav>
+<main>{% block body %}{% endblock %}</main><footer>PowerSmart · educational optimization model, not an operational safety recommendation.</footer>
+<script src="/static/js/common.js"></script>{% block scripts %}{% endblock %}</body></html>

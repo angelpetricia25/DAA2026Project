@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<div class="eyebrow">Step 1</div><h1>Battery configuration</h1><p class="mu">Pick a scenario, then edit the battery and devices. Everything you set here is used by every other page.</p>
+<div class="card"><div id="chips"></div><div class="grid g3" style="margin-top:14px"><div><label class="mu">Site name</label><input id="nm"></div><div><label class="mu">Battery capacity (Wh, 0-1000)</label><input id="cap" type="number"></div><div><label class="mu">Devices</label><div id="cnt" style="padding:9px"></div></div></div></div>
+<div class="card"><table><thead><tr><th>Device</th><th>Energy (Wh)</th><th>Benefit</th><th></th></tr></thead><tbody id="devs"></tbody></table><p><button onclick="add()">+ Add device</button> <button onclick="resetAll()">Reset</button> <button class="pri" onclick="go()">Validate &amp; optimize</button></p><div class="err" id="err"></div></div>
+{% endblock %}{% block scripts %}<script>
+let s=S();
+function draw(){$("chips").innerHTML=Object.keys(SC).map(k=>`<span class="chip ${k==s.type?"on":""}" onclick="s=mk('${k}');save(s);draw();theme()">${SC[k].label}</span>`).join("");
+$("nm").value=s.name;$("cap").value=s.cap;$("cnt").textContent=s.devs.length;
+$("devs").innerHTML=s.devs.map((d,i)=>`<tr><td><input value="${d.name}" onchange="s.devs[${i}].name=this.value"></td><td><input type=number value="${d.energy}" onchange="s.devs[${i}].energy=this.value"></td><td><input type=number value="${d.benefit}" onchange="s.devs[${i}].benefit=this.value"></td><td><button onclick="s.devs.splice(${i},1);draw()">Delete</button></td></tr>`).join("")}
+function add(){s.devs.push({name:"New device",energy:10,benefit:10});draw()}
+function resetAll(){s.devs=[];draw()}
+async function go(){s.name=$("nm").value;s.cap=$("cap").value;save(s);$("err").textContent="";try{await solve();location="/lab"}catch(e){$("err").textContent="⚠ "+e.message}}
+draw();</script>{% endblock %}

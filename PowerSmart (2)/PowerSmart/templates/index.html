@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<div class="hero"><div><div class="eyebrow">Smart battery energy allocation</div><h1>Which devices deserve the power?</h1>
+<p class="mu">A battery has limited energy. Every device has a need and a priority. PowerSmart solves this <b>0/1 Knapsack</b> problem with four algorithms, runs them as real Python, and lets you watch every decision on a 3D model of the site.</p>
+<p><a class="btn pri" href="/configure">Start Simulation</a> <a class="btn" href="/lab">Explore Algorithms</a></p>
+<div class="mu" style="font-size:13px">Choose a site (the 3D model and theme change):</div><div id="chips"></div></div>
+<div class="stage" id="stage" style="height:520px"></div></div>
+<div class="grid g3" style="margin-top:28px"><div class="card"><h3>The problem</h3><p class="mu">Hospitals, homes and shelters must decide what to run during limited backup power. Total energy must stay within capacity while total benefit is maximised.</p></div>
+<div class="card"><h3>Knapsack model</h3><p class="mu">Capacity W (Wh) is the knapsack. Each device has weight = energy and value = benefit, used once or not at all.</p></div>
+<div class="card"><h3>Four algorithms</h3><p class="mu">Brute Force, Divide and Conquer, Dynamic Programming and Greedy, all editable in Code Studio.</p></div></div>
+{% endblock %}{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="/static/js/scene.js"></script>
+<script>function draw(){const s=S();$("stage").innerHTML="";PS3D($("stage"),s.type,s.devs.map(d=>d.name));
+$("chips").innerHTML=Object.keys(SC).map(k=>`<span class="chip ${k==s.type?"on":""}" onclick="pick('${k}')">${SC[k].label}</span>`).join("");theme()}
+function pick(k){save(mk(k));draw()}draw();</script>{% endblock %}

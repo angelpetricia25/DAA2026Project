@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10130f">
+<title>FIELDKIT — Tactical Loadout / Algorithm Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain"></div>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">F<span>•</span></span><span>FIELDKIT<small>TACTICAL LOGISTICS / DAA 2026</small></span></a><nav><a href="#inventory">LOADOUT</a><a href="#lab">ALGORITHM LAB</a><a href="#briefing">BRIEFING</a></nav><div class="top-right"><span class="live-dot"></span> SYSTEM ONLINE <span class="top-index">FK / 001</span></div></header>
+<main>
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow"><span class="crosshair">⌖</span> FIELD OPERATIONS / OPTIMIZATION UNIT <span class="eyebrow-line"></span> <span>EST. 2026</span></div>
+<h1>EVERY GRAM.<br><em>HAS A MISSION.</em></h1>
+<p class="hero-lede">A limited pack. A critical objective. Find the strongest possible loadout with the mathematics of the 0/1 Knapsack problem.</p>
+<div class="hero-actions"><a class="primary-cta" href="#inventory">CONFIGURE LOADOUT <span>↘</span></a><div class="hero-meta"><b>04</b><span>ALGORITHMS<br>IN COMPARISON</span></div></div>
+<div class="hero-foot"><span>01 — MISSION PARAMETERS</span><span>WEIGHT IS THE CONSTRAINT / PRIORITY IS THE OBJECTIVE</span></div></div>
+<div class="hero-art" aria-label="Photograph of tactical field equipment and a rifle displayed with a backpack">
+<img class="hero-photo" src="https://images.unsplash.com/photo-1776687773932-4c8cca9f64e5?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="Tactical equipment and rifle displayed in a field kit editorial photograph" loading="eager">
+<div class="art-grid"></div><div class="art-tag tag-top">FIELD KIT / MK-IV <b>● READY</b></div>
+<svg class="gear-art" viewBox="0 0 620 540" role="img" aria-label="Illustration of a field backpack, radio, medical kit and equipment">
+<defs><linearGradient id="bag" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#66734d"/><stop offset=".55" stop-color="#333f2d"/><stop offset="1" stop-color="#20291f"/></linearGradient><linearGradient id="metal" x1="0" x2="1"><stop stop-color="#77796b"/><stop offset=".5" stop-color="#33382f"/><stop offset="1" stop-color="#171c18"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter></defs>
+<ellipse cx="320" cy="465" rx="220" ry="28" fill="#000" opacity=".55" filter="url(#shadow)"/>
+<!-- backpack -->
+<path d="M210 156 Q212 93 287 76 Q367 73 396 139 L430 382 Q428 426 385 438 L190 428 Q151 418 160 374Z" fill="url(#bag)" stroke="#89916d" stroke-width="3"/>
+<path d="M241 134 Q301 91 366 136 L393 340 Q310 372 190 340Z" fill="#4b593e" stroke="#88916d" stroke-width="3"/>
+<path d="M267 111 Q300 83 338 111 L349 153 L257 153Z" fill="#283326" stroke="#89916d" stroke-width="3"/>
+<path d="M202 218 Q300 187 388 219 L401 335 Q300 367 185 334Z" fill="#303c2b" stroke="#76815e" stroke-width="3"/>
+<path d="M220 231 L370 231 L376 319 Q300 347 211 318Z" fill="#596547" stroke="#929875" stroke-width="2"/>
+<path d="M255 237 L340 237 L342 300 L252 300Z" fill="#263126" stroke="#8b936e" stroke-width="2"/>
+<path d="M290 244 L305 244 L305 290 L290 290Z" fill="#b5ad7c"/><path d="M276 266 L320 266" stroke="#b5ad7c" stroke-width="5"/>
+<path d="M182 170 Q146 186 149 259 L169 359 M405 170 Q448 195 447 265 L421 359" fill="none" stroke="#1b241c" stroke-width="17"/>
+<path d="M182 170 Q146 186 149 259 L169 359 M405 170 Q448 195 447 265 L421 359" fill="none" stroke="#788264" stroke-width="3"/>
+<path d="M183 371 Q302 394 411 369 L403 418 Q294 453 177 412Z" fill="#242d23" stroke="#717c5b" stroke-width="3"/>
+<rect x="205" y="378" width="184" height="18" rx="6" fill="#8b916a"/><rect x="284" y="374" width="32" height="28" rx="5" fill="#b5ad7c"/>
+<!-- radio -->
+<g transform="translate(45 285) rotate(-9)"><rect width="82" height="137" rx="12" fill="url(#metal)" stroke="#8b907b" stroke-width="3"/><rect x="12" y="18" width="57" height="38" rx="4" fill="#1a2a20" stroke="#a0a27e"/><path d="M21 37h39" stroke="#a2b17a" stroke-width="3"/><circle cx="25" cy="79" r="8" fill="#9b9d7c"/><circle cx="55" cy="79" r="8" fill="#9b9d7c"/><path d="M39 0 L52 -48" stroke="#aaa98c" stroke-width="4"/><path d="M10 104h62" stroke="#777d67" stroke-width="3"/></g>
+<!-- medical pouch -->
+<g transform="translate(446 318) rotate(9)"><rect width="118" height="94" rx="12" fill="#6a493b" stroke="#b28b6a" stroke-width="3"/><path d="M45 20h28v16h16v25H73v16H45V61H29V36h16Z" fill="#d4d0b7"/><path d="M20 11h78" stroke="#c39b7c" stroke-width="3"/></g>
+<!-- utility tool silhouette -->
+<g transform="translate(470 115) rotate(25)" opacity=".9"><path d="M15 10 L31 10 L31 82 L15 82Z" fill="#777a69" stroke="#b5b59b" stroke-width="2"/><path d="M9 82 L37 82 L37 163 Q23 177 9 163Z" fill="#313a2d" stroke="#999b7a" stroke-width="2"/><path d="M23 0 L23 10" stroke="#b7b99c" stroke-width="4"/></g>
+<!-- inert training prop -->
+<g transform="translate(72 130) rotate(-18)"><rect x="0" y="0" width="40" height="65" rx="12" fill="#777d5d" stroke="#a8ad85" stroke-width="2"/><path d="M10 0v-12h20V0M7 28h26" fill="none" stroke="#c0bd92" stroke-width="4"/></g>
+<!-- rifle-like display silhouette, abstract non-functional -->
+<g transform="translate(104 458) rotate(-8)" opacity=".85"><path d="M0 0h300l16 9-16 9H0Z" fill="#171d19" stroke="#777e6b" stroke-width="2"/><path d="M72 0 L85 -25 L111 -25 L120 0 M224 0 L241 28 L259 28 L250 0" fill="#252d25" stroke="#7b826c" stroke-width="2"/><path d="M16 7h54M277 4h23" stroke="#a5a78a" stroke-width="2"/></g>
+</svg>
+<div class="art-crosshair"></div><div class="art-label label-left">LOAD BEARING<br><b>MODULAR / 08 ITEMS</b></div><div class="art-label label-right">PRIORITY INDEX<br><b>OPTIMIZE / 100%</b></div><div class="art-tag tag-bottom">FIELDKIT / EQUIPMENT STUDY <span>FIG. 01</span></div>
+</div>
+</section>
+<section class="ticker"><div><span>0/1 KNAPSACK</span><i>✳</i><span>CONSTRAINT OPTIMIZATION</span><i>✳</i><span>FOUR ALGORITHMS</span><i>✳</i><span>FIELD LOGISTICS</span><i>✳</i><span>0/1 KNAPSACK</span><i>✳</i><span>CONSTRAINT OPTIMIZATION</span><i>✳</i></div></section>
+<section id="inventory" class="section inventory-section"><div class="section-head"><div><div class="eyebrow">02 / BUILD YOUR CONFIGURATION</div><h2>THE <em>LOADOUT.</em></h2><p>Choose your equipment. Set the pack limit. Let the algorithms do the heavy lifting.</p></div><button id="reset" class="ghost-btn">↺ RESTORE DEFAULT KIT</button></div>
+<div class="inventory-layout"><div class="panel inventory-panel"><div class="panel-head"><div><span class="micro">AVAILABLE EQUIPMENT</span><h3>Inventory <span id="count" class="count-pill">08</span></h3></div><span class="panel-meta">WEIGHT / KG &nbsp;·&nbsp; PRIORITY / PTS</span></div><div class="tablewrap"><table><thead><tr><th>ITEM / EQUIPMENT</th><th>MASS / KG</th><th>PRIORITY</th><th></th></tr></thead><tbody id="items"></tbody></table></div><button id="add" class="add-btn">＋ ADD EQUIPMENT TO INVENTORY</button><p id="error" class="error" role="alert"></p></div>
+<aside class="panel capacity-panel"><div class="capacity-top"><span class="micro">MISSION CONSTRAINT / 01</span><span class="status-pill"><i></i> LIVE INPUT</span></div><h3>PACK<br><em>CAPACITY.</em></h3><label for="cap">MAXIMUM CARRY WEIGHT</label><div class="capacity-input"><input id="cap" type="number" min=".1" max="100" step=".1" value="8.0"><span>KG</span></div><div class="capacity-scale"><span>0 KG</span><span>100 KG MAX</span></div><div class="scale-track"><span id="capacity-fill"></span></div><p>Every selected item must fit within this hard limit. No partial items. No double picks.</p><button id="solve" class="solve-btn">RUN ALL ALGORITHMS <span>↗</span></button><small>LOCAL COMPUTATION / YOUR DATA STAYS IN THIS BROWSER</small></aside></div>
+<div class="principle-row"><span>THE RULE</span><p>Each item is either <b>selected (1)</b> or <b>left behind (0)</b>. Maximize total priority without exceeding the weight constraint.</p><span class="formula">MAX Σ VALUEᵢ Xᵢ</span></div></section>
+<section id="lab" class="section lab-section"><div class="section-head"><div><div class="eyebrow">03 / COMPUTATION CHAMBER</div><h2>FOUR WAYS TO<br><em>FIND THE ANSWER.</em></h2></div><div id="status" class="awaiting"><i></i> AWAITING INPUT</div></div>
+<div class="algorithm-grid">
+<article class="algo-card"><span class="algo-no">01 / EXHAUSTIVE</span><div class="algo-symbol">⌘</div><h3>BRUTE FORCE</h3><p>Search every possible combination. Absolute certainty, exponential cost.</p><div class="algo-foot"><b>O(2ⁿ)</b><span>EXACT</span></div></article>
+<article class="algo-card"><span class="algo-no">02 / HEURISTIC</span><div class="algo-symbol">↗</div><h3>GREEDY</h3><p>Pick the best value-to-weight ratio at each step. Fast, not always optimal.</p><div class="algo-foot"><b>O(n log n)</b><span>FAST</span></div></article>
+<article class="algo-card"><span class="algo-no">03 / OPTIMAL SUBSTRUCTURE</span><div class="algo-symbol">▦</div><h3>DYNAMIC PROGRAMMING</h3><p>Build a decision table from smaller subproblems to guarantee the optimum.</p><div class="algo-foot"><b>O(nW)</b><span>EXACT</span></div></article>
+<article class="algo-card"><span class="algo-no">04 / SEARCH + PRUNING</span><div class="algo-symbol">⌁</div><h3>BACKTRACKING</h3><p>Explore the decision tree and cut off overweight branches early.</p><div class="algo-foot"><b>O(2ⁿ)</b><span>PRUNED</span></div></article>
+</div>
+<div class="workbench"><div class="workbench-head"><div><span class="micro">LIVE ANALYSIS / OUTPUT</span><h3>ALGORITHM <em>WORKBENCH</em></h3></div><span class="workbench-mark">FK—LAB / 04</span></div><nav id="tabs"><button class="active" data-a="brute"><span>01</span> BRUTE FORCE</button><button data-a="greedy"><span>02</span> GREEDY</button><button data-a="dp"><span>03</span> DYNAMIC PROGRAMMING</button><button data-a="back"><span>04</span> BACKTRACKING</button></nav><div id="result" class="result"><div class="empty"><strong>⌁</strong><h3>STANDING BY.</h3><p>Configure your loadout and run all four algorithms to generate a live comparison.</p></div></div></div></section>
+<section id="briefing" class="briefing-section"><div class="briefing-title"><div class="eyebrow">04 / FIELD MANUAL</div><h2>KNOW YOUR<br><em>METHOD.</em></h2><p>Understand the trade-offs before you choose the tool.</p></div><div class="briefing-list"><article><span>01</span><div><h3>BRUTE FORCE</h3><p>Guaranteed optimal by examining all 2ⁿ subsets. Simple to understand, expensive at scale.</p></div><b>EXACT / SLOW</b></article><article><span>02</span><div><h3>GREEDY</h3><p>Sorts by value-to-weight ratio and takes what fits. Efficient, but can miss the global optimum.</p></div><b>FAST / HEURISTIC</b></article><article><span>03</span><div><h3>DYNAMIC PROGRAMMING</h3><p>Uses overlapping subproblems and optimal substructure. Exact for the integer-scaled weights in this demo.</p></div><b>EXACT / TABLE</b></article><article><span>04</span><div><h3>BACKTRACKING</h3><p>Explores include/exclude choices and prunes overweight branches. Worst-case complexity remains exponential.</p></div><b>EXACT / PRUNED</b></article></div></section>
+<footer><a class="brand" href="#"><span class="brand-mark">F<span>•</span></span><span>FIELDKIT<small>DAA PROJECT / 2026</small></span></a><span>DESIGNED FOR THE DECISION. BUILT ON ALGORITHMS.</span><a href="#top">BACK TO TOP ↑</a></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script><script src="app.js"></script><script src="motion.js"></script>
+</body></html>

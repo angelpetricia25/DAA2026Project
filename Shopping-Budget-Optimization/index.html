@@ -1,71 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shopping Budget Optimizer</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>
-    <div class="wrap">
-      <p class="eyebrow">ALGORITHM PROJECT</p>
-      <h1>Shopping Budget Optimizer</h1>
-      <p class="sub">Compare four algorithms and find a valuable shopping basket without exceeding your budget.</p>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="panel controls">
-      <div class="budget">
-        <label for="budget">Your budget (₹)</label>
-        <input id="budget" type="number" min="0" value="1000">
-      </div>
-      <div class="actions">
-        <button id="runAll" class="primary">Compare all algorithms</button>
-        <button id="reset" class="secondary">Reset sample data</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR SHOPPING LIST</p><h2>Items</h2></div>
-        <p class="hint">Value is an example score for usefulness, not money.</p>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Item</th><th>Price (₹)</th><th>Value</th><th></th></tr></thead>
-          <tbody id="itemsBody"></tbody>
-        </table>
-      </div>
-      <form id="addForm" class="add-form">
-        <input id="itemName" placeholder="Item name" required maxlength="30">
-        <input id="itemPrice" type="number" min="1" placeholder="Price (₹)" required>
-        <input id="itemValue" type="number" min="0" placeholder="Value" required>
-        <button class="secondary" type="submit">Add item</button>
-      </form>
-    </section>
-
-    <section class="results">
-      <div class="section-heading"><div><p class="eyebrow">RESULTS</p><h2>Algorithm comparison</h2></div></div>
-      <div id="resultsGrid" class="result-grid">
-        <div class="empty panel">Click <strong>Compare all algorithms</strong> to see the results.</div>
-      </div>
-    </section>
-
-    <section class="panel explainer">
-      <p class="eyebrow">WHAT EACH METHOD DOES</p>
-      <h2>Four ways to solve the same problem</h2>
-      <div class="method-grid">
-        <article><h3>1. Brute Force</h3><p>Checks every possible combination. It gives an exact best answer, but becomes slow as the list grows.</p></article>
-        <article><h3>2. Divide and Conquer</h3><p>Splits the items into two halves, explores each half, then combines the results (meet-in-the-middle).</p></article>
-        <article><h3>3. Dynamic Programming</h3><p>Builds a table of best values for smaller budgets and uses it to solve the full budget problem.</p></article>
-        <article><h3>4. Greedy</h3><p>Chooses items by highest value-to-price ratio first. It is fast, but is not guaranteed to find the global best answer.</p></article>
-      </div>
-      <p class="note"><strong>Note:</strong> This is a small demonstration website. The algorithms run in your browser using JavaScript; the accompanying Python project is separate and can be used for your code demonstration.</p>
-    </section>
-  </main>
-  <footer><div class="wrap">Shopping Budget Optimization · Educational project</div></footer>
-  <script src="script.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopping Budget Optimizer — Algorithm Explorer</title><link rel="stylesheet" href="style.css"></head>
+<body><header><main><small>DESIGN AND ANALYSIS OF ALGORITHMS</small><h1>Shopping Budget Optimizer</h1>
+<p>Explore four ways to solve the 0/1 Knapsack problem. Enter a budget and products, then compare the algorithms.</p></main></header>
+<main>
+<section class="card"><h2>Problem overview</h2>
+<p>With a limited shopping budget, choose products that give the highest total usefulness value without spending more than the budget. Each product can be selected once or not selected.</p>
+<p><b>Why it matters:</b> This models real-life purchase planning and resource allocation. <b>What we compute:</b> selected products, total price, total value, and algorithm complexity.</p></section>
+<section class="card"><h2>Your shopping data</h2><div class="budget"><label>Budget (₹) <input id="budget" type="number" min="0" max="20000" step="1" value="1000"></label><button id="reset">Reset sample</button></div>
+<table><thead><tr><th>Product</th><th>Price (₹)</th><th>Value</th><th></th></tr></thead><tbody id="items"></tbody></table>
+<form id="add"><input id="name" placeholder="Product name" required maxlength="30"><input id="price" type="number" min="1" step="1" placeholder="Price" required><input id="value" type="number" min="0" step="1" placeholder="Value" required><button>Add product</button></form><p id="error" role="alert"></p></section>
+<section class="card"><div class="head"><h2>Choose an algorithm</h2><button id="compare">Compare all four</button></div>
+<nav id="tabs"><button data-key="brute" class="active">Brute Force</button><button data-key="divide">Divide &amp; Conquer</button><button data-key="dp">Dynamic Programming</button><button data-key="greedy">Greedy</button></nav>
+<div id="details">Run an algorithm to see its explanation and result.</div></section>
+<section class="card"><h2>Comparison</h2><div id="all">Run Compare all four to see the results together.</div></section>
+<section class="card"><h2>Notes</h2><p>Brute Force, Meet-in-the-Middle, and Dynamic Programming are exact. Greedy is a fast heuristic and is not guaranteed to find the optimal 0/1 Knapsack solution. This browser demo allows up to 22 products and a budget up to ₹20,000 so it remains responsive.</p></section>
+</main><footer>Shopping Budget Optimization · Algorithm Explorer</footer><script src="script.js"></script></body></

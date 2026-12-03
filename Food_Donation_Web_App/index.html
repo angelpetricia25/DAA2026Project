@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodShare | Algorithm Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark">♥</span><span>FoodShare <small>ALGORITHM EXPLORER</small></span></div>
+    <a href="#explorer" class="header-link">Explore algorithms ↓</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">LESS WASTE. MORE MEALS.</span>
+        <h1>Make every donation<br><em>go further.</em></h1>
+        <p>Explore how four algorithms help a food donation team choose the best set of food batches when a delivery vehicle has limited space.</p>
+        <a class="primary-link" href="#explorer">Try the algorithm explorer <span>→</span></a>
+      </div>
+      <div class="hero-art" aria-label="Illustration of donated food">
+        <div class="art-circle"></div>
+        <div class="food-card food-one"><span>🥕</span><b>Fresh produce</b><small>Ready to share</small></div>
+        <div class="food-card food-two"><span>🥫</span><b>Food supplies</b><small>Helping communities</small></div>
+        <div class="food-card food-three"><span>🍞</span><b>Bakery items</b><small>Nothing wasted</small></div>
+        <div class="art-heart">♥</div>
+      </div>
+    </section>
+
+    <section class="intro section-wrap">
+      <div class="section-kicker">01 / THE CHALLENGE</div>
+      <div class="intro-grid">
+        <div><h2>A real-world problem<br>with a practical solution.</h2></div>
+        <div class="intro-text">
+          <p>Restaurants, shops and individuals often have safe surplus food to donate. A delivery vehicle, however, can carry only a limited weight. Choosing which donations to collect can make a big difference.</p>
+          <p><strong>What this program computes:</strong> the combination of donation batches that delivers the highest number of meals without exceeding the vehicle's weight capacity. Each batch is either selected or not selected.</p>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div><strong>4</strong><span>Algorithms compared</span></div>
+        <div><strong>1</strong><span>Shared problem & input</span></div>
+        <div><strong>0</strong><span>Vehicle overload allowed</span></div>
+      </div>
+    </section>
+
+    <section class="explorer section-wrap" id="explorer">
+      <div class="section-kicker">02 / TRY IT YOURSELF</div>
+      <div class="explorer-heading">
+        <div><h2>Donation planning lab</h2><p>Set a vehicle capacity and add the food batches available for collection.</p></div>
+        <button id="loadSample" class="secondary-button" type="button">↻ Load sample data</button>
+      </div>
+
+      <div class="workspace">
+        <div class="input-panel">
+          <div class="panel-title"><span>01</span><h3>Your delivery details</h3></div>
+          <label for="capacity">Vehicle capacity <small>(kilograms)</small></label>
+          <div class="capacity-input"><input id="capacity" type="number" min="1" max="10000" value="30"><span>kg</span></div>
+          <div class="panel-title donation-title"><span>02</span><h3>Available food donations</h3></div>
+          <p class="helper">Enter a name, the batch weight and how many meals it can provide.</p>
+          <div class="donation-table-wrap">
+            <table>
+              <thead><tr><th>Donation name</th><th>Weight (kg)</th><th>Meals</th><th></th></tr></thead>
+              <tbody id="donationRows"></tbody>
+            </table>
+          </div>
+          <button id="addDonation" class="add-button" type="button">＋ Add another donation</button>
+          <button id="runAll" class="run-button" type="button">Compare all 4 algorithms <span>→</span></button>
+          <p id="errorMessage" class="error-message" role="alert"></p>
+        </div>
+
+        <div class="result-panel" id="results">
+          <div class="panel-title"><span>03</span><h3>Algorithm results</h3></div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">⌁</div>
+            <h3>Your results will appear here</h3>
+            <p>Enter your donation details, then run the comparison to see how each approach performs.</p>
+          </div>
+          <div id="resultContent" hidden>
+            <div class="result-summary">
+              <div><span>Best meal total</span><strong id="bestMeals">—</strong></div>
+              <div><span>Vehicle capacity</span><strong id="capacityUsed">—</strong></div>
+            </div>
+            <div class="algorithm-tabs" role="tablist" aria-label="Choose an algorithm">
+              <button class="algo-tab active" data-algo="brute" role="tab" aria-selected="true">Brute force</button>
+              <button class="algo-tab" data-algo="greedy" role="tab" aria-selected="false">Greedy</button>
+              <button class="algo-tab" data-algo="dp" role="tab" aria-selected="false">Dynamic programming</button>
+              <button class="algo-tab" data-algo="divide" role="tab" aria-selected="false">Divide &amp; conquer</button>
+            </div>
+            <div id="algorithmDetails" class="algorithm-details"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how section-wrap">
+      <div class="section-kicker">03 / UNDERSTANDING THE LOGIC</div>
+      <h2>Same challenge. Different strategies.</h2>
+      <div class="concept-grid">
+        <article><span>01</span><h3>Brute force</h3><p>Try every possible combination and keep the valid one with the most meals.</p><small>Time: O(2ⁿ)</small></article>
+        <article><span>02</span><h3>Greedy</h3><p>Sort donations by meals per kilogram and take the best ratio first when it fits.</p><small>Time: O(n log n)</small></article>
+        <article><span>03</span><h3>Dynamic programming</h3><p>Build solutions for smaller capacities and reuse them to solve the full problem.</p><small>Time: O(n × C)</small></article>
+        <article><span>04</span><h3>Divide &amp; conquer</h3><p>Split the donations into two halves, list their possible combinations, then find the best compatible pair.</p><small>Time: O(n × 2ⁿᐟ²)</small></article>
+      </div>
+      <p class="footnote">n = number of donation batches. C = vehicle capacity in whole kilograms. The greedy method is a fast heuristic and is not guaranteed to find the optimal combination.</p>
+    </section>
+  </main>
+
+  <footer><div class="brand"><span class="brand-mark">♥</span><span>FoodShare <small>ALGORITHM EXPLORER</small></span></div><p>Built to explore algorithms for a world with less food waste.</p></footer>
+  <script src="script.js"></script>
+</body>
+</html>

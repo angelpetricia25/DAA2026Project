@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero-Waste Checkout · Algorithm Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+--bg:#000;--glass:rgba(18,18,20,.72);--line:rgba(212,175,55,.25);--h:#E8E8EC;--b:#A3A3AB;--acc:#D4AF37;--acc2:#8A6D1D}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--b);font:400 15px/1.6 'Inter',system-ui,sans-serif;
+background-image:radial-gradient(900px 500px at 12% -5%,#1F190A 0,transparent 70%),radial-gradient(800px 600px at 95% 15%,#141416 0,transparent 70%);background-attachment:fixed}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin-bottom:20px}
+h1{color:var(--h);font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{color:var(--h);font-size:17px;margin:0 0 12px}
+h3{color:var(--h);font-size:17px;margin:0}
+p{margin:0 0 12px;max-width:78ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.cols>div{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:rgba(0,0,0,.38);transition:transform .3s,border-color .3s}
+.cols>div:hover{transform:translateY(-3px);border-color:rgba(230,198,92,.5)}
+.cols p{font-size:13.5px;margin:0;line-height:1.55}
+.cols h2{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#E6C65C;margin:0 0 6px}
+label{display:block;color:var(--h);font-weight:500;font-size:13px;margin-bottom:6px}
+input{width:100%;height:44px;background:rgba(3,5,8,.72);border:1px solid var(--line);border-radius:10px;color:var(--h);padding:0 14px;font:400 13.5px 'JetBrains Mono',monospace}
+input::placeholder{color:#686873}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid #E6C65C;outline-offset:2px}
+.hint{font-size:12px;color:#7C7C87;margin:6px 0 0}
+.fields{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;margin-bottom:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button,.btn-link{font:600 13.5px 'Inter',sans-serif;border-radius:10px;padding:11px 18px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s;color:var(--h);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:active,.btn-link:active{transform:scale(.98)}
+.btn-s{background:rgba(18,18,20,.78);border:1px solid var(--line)}
+.btn-s:hover{background:rgba(212,175,55,.12);border-color:rgba(230,198,92,.55)}
+.btn-p{background:linear-gradient(180deg,#E6C65C,#B8922B);color:#0A0A0A;position:relative;overflow:hidden;border:1px solid rgba(240,217,138,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.btn-p:hover{background:linear-gradient(180deg,#F0D98A,#C9A13B)}
+.err{display:none;background:rgba(127,29,29,.35);border:1px solid rgba(220,38,38,.45);color:#FCA5A5;border-radius:10px;padding:11px 15px;margin-bottom:16px;font-size:13.5px}
+#out{display:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin-bottom:22px;border:1px solid var(--line);border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.filters button{background:transparent;border:1px solid transparent;color:var(--b);padding:8px 15px}
+.filters button.on{background:rgba(212,175,55,.16);border-color:rgba(230,198,92,.5);color:var(--h)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid .glass{margin:0;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:500 12px 'JetBrains Mono',monospace;color:#E6C65C;background:rgba(138,109,29,.2);border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:3px 11px}
+.card p{font-size:14px;margin:0}
+.res{border:1px solid var(--line);border-radius:12px;padding:16px;background:rgba(3,5,8,.4)}
+.res.opt{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.08)}
+.res.sub{border-color:rgba(220,38,38,.4);background:rgba(127,29,29,.16)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:26px}
+.tag{background:rgba(30,41,59,.7);border:1px solid rgba(148,163,184,.22);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--h)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;font-size:13px}
+.stats span{display:block;font-size:12px}
+.stats b{color:var(--h);font:500 15px 'JetBrains Mono',monospace}
+.verdict{font-weight:600;font-size:13px;margin-bottom:10px}
+.opt .verdict{color:#E6C65C}.sub .verdict{color:#FCA5A5}
+.badge{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#E6C65C;background:rgba(212,175,55,.08);margin-bottom:14px}
+.badge i{width:7px;height:7px;border-radius:50%;background:#E6C65C;animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,198,92,.55)}70%{box-shadow:0 0 0 9px rgba(230,198,92,0)}100%{box-shadow:0 0 0 0 rgba(230,198,92,0)}}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(500px 400px at 20% 30%,rgba(212,175,55,.08),transparent 70%),radial-gradient(450px 350px at 80% 70%,rgba(192,192,200,.06),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
+section.glass{animation:rise .6s ease-out backwards}
+#form{animation-delay:.12s}
+.cols>div{animation:rise .6s ease-out backwards}
+.cols>div:nth-child(1){animation-delay:.25s}.cols>div:nth-child(2){animation-delay:.35s}.cols>div:nth-child(3){animation-delay:.45s}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}
+.meter i{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#8A6D1D,#E6C65C,#F5E6A8);transform-origin:left;animation:fill 1.1s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fill{from{transform:scaleX(0)}}
+h1{background:linear-gradient(180deg,#FFF,#A8A8B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1::after{content:"";display:block;height:2px;width:72px;margin-top:12px;background:linear-gradient(90deg,#E6C65C,rgba(192,192,200,.35));transform-origin:left;animation:draw 1s .2s ease-out both}
+@keyframes draw{from{transform:scaleX(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.card{animation:rise .5s ease-out backwards;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:rgba(230,198,92,.45)}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+.btn-p::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%)}
+.btn-p:hover::after{transform:translateX(120%);transition:transform .7s ease}
+footer{text-align:center;padding:8px 20px calc(36px + env(safe-area-inset-bottom,0px))}
+footer p{margin:12px auto 0;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#C9A13B}
+.btn-readme{padding:6px 16px;font-size:12.5px}
+dialog{background:rgba(10,10,11,.98);color:var(--b);border:1px solid var(--line);border-radius:16px;max-width:720px;width:calc(100% - 32px);padding:28px;max-height:85vh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.modal-top h2{margin:0;font-size:18px}
+.modal-actions{display:flex;gap:8px;align-items:center}
+.modal-actions .btn-s,.modal-actions .btn-link{padding:6px 14px;font-size:12.5px}
+#readmeBody{white-space:pre-wrap;font:400 13px/1.65 'JetBrains Mono',monospace;color:var(--h);margin:0}
+.dp-panel{margin-top:22px}
+.dp-scroll{overflow-x:auto}
+.dp-panel table{width:100%;margin:14px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dp-panel th,.dp-panel td{padding:8px 7px;text-align:center;white-space:nowrap;border:1px solid var(--line)}
+.dp-panel th:first-child{text-align:left;position:sticky;left:0;background:#171613}
+.dp-panel thead th{color:var(--acc)}
+.dp-panel td.dp-one{color:#E6C65C;background:rgba(212,175,55,.08);font-weight:600}
+.dp-panel td.dp-zero{color:var(--b)}
+.dp-panel td.dp-best{background:#70591e;color:#fff;font-weight:700;outline:2px solid #E6C65C;outline-offset:-2px}
+.dp-panel small{display:block;color:var(--b)}
+#dpNote{font-size:12px}
+@media(max-width:860px){.grid,.cols,.fields{grid-template-columns:1fr}.glass{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="glass">
+<div class="badge"><i></i>Algorithm Explorer // 0/1 Subset-Sum Optimization</div>
+<h1>Gift Card Zero-Waste Checkout</h1>
+<div class="cols">
+<div><h2>What the problem is</h2><p>Given a prepaid gift card with a fixed balance <i>B</i> and a list of items with prices (each purchasable at most once), select a subset whose total price is as close to <i>B</i> as possible without exceeding it.</p></div>
+<div><h2>Why it matters in real life</h2><p>Millions of prepaid cards and corporate meal or wellness vouchers go partly unspent every year. Small leftovers can’t buy a standalone item and split payments are often restricted, so a smarter checkout recovers that money.</p></div>
+<div><h2>What this program computes</h2><p>For your balance and prices, each of the four algorithms shows the items it selects, the total spent and the remaining balance.</p></div>
+</div>
+</section>
+
+<section class="glass" id="form">
+<h2>Configure Checkout Inputs</h2>
+<div class="err" id="err" role="alert"></div>
+<div class="fields">
+<div><label for="bal">Gift Card Balance (B)</label><input id="bal" inputmode="numeric" placeholder="e.g., 1000" autocomplete="off"><p class="hint">Positive whole number</p></div>
+<div><label for="items">Wishlist Items (Prices or Name: Price)</label><input id="items" placeholder="e.g., Mouse: 600, Hub: 500, Stand: 450, Cable: 50" autocomplete="off"><p class="hint">Comma-separated list (2 to 22 items)</p></div>
+</div>
+<div class="btns"><button class="btn-p" id="run" type="button">Run All 4 Algorithms</button><button class="btn-s" id="sample" type="button">Load Sample Data (Greedy Trap)</button><button class="btn-s" id="random" type="button">Generate Random Test Case</button><button class="btn-s" id="reset" type="button">Reset</button></div>
+</section>
+
+<section id="out">
+<div class="filters" id="filters" role="tablist"></div>
+<div class="grid" id="grid"></div>
+<section class="glass dp-panel" aria-labelledby="dpTitle">
+<h2 id="dpTitle">Dynamic programming table</h2>
+<p>0 = not achievable · 1 = achievable. Each column is an exact spending amount; each item can be used only once.</p>
+<p id="dpNote"></p>
+<div class="dp-scroll" tabindex="0" aria-label="Scrollable binary DP table">
+<table aria-labelledby="dpTitle">
+<thead id="dpHead"></thead>
+<tbody id="dpSteps"></tbody>
+</table>
+</div>
+<p id="dpSummary"></p>
+</section>
+</section>
+</main>
+
+<footer>
+<button class="btn-s btn-readme" id="readmeBtn" type="button">README</button>
+<p>MADE AND MAINTAINED BY M CHARAN SAI TEJA</p>
+</footer>
+
+<dialog id="readme">
+<div class="modal-top">
+<h2>zero_waste_checkout_algorithm_explorer.md</h2>
+<div class="modal-actions">
+<a class="btn-s btn-link" href="https://raw.githubusercontent.com/charansaiteja-m/DAA_Project/main/zero_waste_checkout_algorithm_explorer.md" target="_blank" rel="noopener">Open Raw File</a>
+<button class="btn-s" id="readmeClose" type="button">Close</button>
+</div>
+</div>
+<div id="readmeBody">Loading documentation...</div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MAX_ITEMS = 22, MAX_BAL = 5000000;
+const DOC_FILE = 'zero_waste_checkout_algorithm_explorer.md';
+
+/* ---------- Algorithms (each returns {idx, ops}) ---------- */
+function bruteForce(w, B){
+  let ops = 0, bestSum = 0, best = [];
+  const pick = [];
+  (function solve(i, total){
+    ops++;
+    if (i === w.length){
+      if (total <= B && total > bestSum){ bestSum = total; best = pick.slice(); }
+      return;
+    }
+    pick.push(i); solve(i + 1, total + w[i]); pick.pop();
+    solve(i + 1, total);
+  })(0, 0);
+  return {idx: best, ops};
+}
+function greedy(w, B){
+  let ops = 0, left = B;
+  const order = w.map((_, i) => i).sort((a, b) => w[b] - w[a]);
+  const idx = [];
+  for (const i of order){
+    ops++;
+    if (w[i] <= left){ idx.push(i); left -= w[i]; }
+  }
+  return {idx, ops};
+}
+function backtracking(w, B){
+  let ops = 0, bestSum = 0, best = [], done = false;
+  const order = w.map((_, i) => i).sort((a, b) => w[b] - w[a]);
+  const p = order.map(i => w[i]);
+  const suffix = new Array(p.length + 1).fill(0);
+  for (let i = p.length - 1; i >= 0; i--) suffix[i] = suffix[i + 1] + p[i];
+  const pick = [];
+  (function solve(i, total){
+    ops++;
+    if (done || total > B) return;
+    if (total > bestSum){ bestSum = total; best = pick.slice(); }
+    if (bestSum === B){ done = true; return; }
+    if (i === p.length || total + suffix[i] <= bestSum) return;
+    pick.push(i); solve(i + 1, total + p[i]); pick.pop();
+    solve(i + 1, total);
+  })(0, 0);
+  return {idx: best.map(k => order[k]), ops};
+}
+function dynamic(w, B){
+  let ops = 0;
+  const parent = new Int32Array(B + 1).fill(-1);
+  parent[0] = -2;
+  for (let i = 0; i < w.length; i++){
+    for (let s = B; s >= w[i]; s--){
+      ops++;
+      if (parent[s] === -1 && parent[s - w[i]] !== -1) parent[s] = i;
+    }
+  }
+  let s = B;
+  while (parent[s] === -1) s--;
+  const idx = [];
+  while (s > 0){ const i = parent[s]; idx.push(i); s -= w[i]; }
+  return {idx, ops, parent};
+}
+
+const ALGOS = [
+ {k:'brute', f:bruteForce, name:'Brute Force', t:'O(2^n)', s:'O(n)'},
+ {k:'greedy', f:greedy, name:'Greedy', t:'O(n log n)', s:'O(n)'},
+ {k:'back', f:backtracking, name:'Backtracking', t:'O(2^n) worst-case', s:'O(n)'},
+ {k:'dp', f:dynamic, name:'Dynamic Programming', t:'O(n * B)', s:'O(B)'}
+];
+
+function explain(a, r, spent, B, n){
+  const waste = B - spent;
+  const end = waste === 0 ? 'It spends the whole balance.' : `It leaves ${waste} unspent.`;
+  switch(a.k){
+    case 'brute': return `Brute force considers every item in turn and branches into “buy it” or “skip it”, which covers all ${Math.pow(2,n).toLocaleString()} possible subsets. At the end of each branch it checks whether the total fits within ${B} and keeps the largest valid total seen. Nothing is pruned, so the answer is always optimal but the work doubles with every added item. ${end}`;
+    case 'greedy': return `Greedy sorts the items from most to least expensive and walks down the list once. Each item is added if it still fits in the remaining balance, and skipped otherwise. This is quick, but an early large purchase can block a better combination later. ${end}`;
+    case 'back': return `Backtracking sorts items from most to least expensive and explores “buy” and “skip” branches recursively. It drops a branch as soon as the total passes ${B}, or when the total plus all remaining items cannot beat the best result so far. It stops completely if it hits ${B} exactly. ${end}`;
+    default: return `Dynamic programming builds a table of every total from 0 to ${B} and records which item first made each total reachable. It processes items one at a time, filling the table from high totals to low so each item is used once. It then picks the highest reachable total up to ${B} and follows the recorded items backwards to rebuild the purchase. ${end}`;
+  }
+}
+
+/* ---------- Parsing & validation ---------- */
+function parse(){
+  const balRaw = $('bal').value.trim();
+  if (!balRaw) return {e:'Enter a gift card balance.'};
+  if (!/^\d+$/.test(balRaw) || +balRaw <= 0) return {e:'The balance must be a whole number greater than 0.'};
+  const B = +balRaw;
+  if (B > MAX_BAL) return {e:`The balance can’t exceed ${MAX_BAL.toLocaleString()}, because the dynamic programming table needs one slot per unit.`};
+  const parts = $('items').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  const names = [], w = [];
+  for (let i = 0; i < parts.length; i++){
+    const m = parts[i].match(/^(?:(.+?)\s*:\s*)?(\d+(?:\.\d+)?)$/);
+    if (!m) return {e:`“${parts[i]}” isn’t a valid item. Use a price like 450 or a pair like Stand: 450.`};
+    const price = +m[2];
+    if (!Number.isInteger(price)) return {e:`Price ${m[2]} must be a whole number.`};
+    if (price <= 0) return {e:`Item ${i + 1} has a price of ${price}. Every price must be greater than 0.`};
+    w.push(price); names.push(m[1] ? m[1].trim() : `Item ${i + 1} (${price})`);
+  }
+  if (w.length < 2) return {e:'Enter at least 2 items.'};
+  if (w.length > MAX_ITEMS) return {e:`You entered ${w.length} items. The limit is ${MAX_ITEMS}, so brute force doesn’t freeze your browser.`};
+  return {B, w, names};
+}
+
+/* ---------- Rendering ---------- */
+function showErr(msg){ const e = $('err'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+
+const rupees = amount => '₹' + amount.toLocaleString('en-IN');
+
+function displayColumns(parent, prices, balance, best){
+  const gcd = (a,b) => {while(b){const t=a%b;a=b;b=t;}return a;};
+  const step = prices.reduce(gcd, balance);
+  if (balance/step <= 15) return {columns:Array.from({length:balance/step+1},(_,i)=>i*step), sampled:step>1, note:step>1 ? `Amounts shown in ₹${step} increments; other amounts cannot be reached.` : 'All amounts shown.'};
+  // Count and sample reachable amounts without storing millions of columns.
+  let count=0;
+  for(let j=0;j<=balance;j++) if(parent[j]!==-1) count++;
+  const chosen=new Set([0,best,balance]);
+  const target=Math.min(count,13);
+  let rank=0,next=0;
+  for(let j=0;j<=balance;j++){
+    if(parent[j]===-1) continue;
+    if(next<target && rank===Math.round(next*(count-1)/Math.max(1,target-1))){chosen.add(j);next++;}
+    rank++;
+  }
+  return {columns:[...chosen].sort((a,b)=>a-b), sampled:true,note:count<=13?'Only reachable amounts and the gift card balance are shown; omitted amounts are unreachable.':'Representative reachable amounts are shown, including the optimal total and gift card balance. All amounts are calculated internally.'};
+}
+function renderDpSteps({parent, idx}, prices, names, balance) {
+  const best = idx.reduce((total,i)=>total+prices[i],0);
+  const {columns,note} = displayColumns(parent,prices,balance,best);
+  $('dpNote').textContent=note;
+  $('dpHead').innerHTML='<tr><th scope="col">Item / ₹</th>'+columns.map(j=>'<th scope="col">'+j+'</th>').join('')+'</tr>';
+  const rows=[];
+  for(let i=0;i<=prices.length;i++){
+    const title=i===0?'Initial':esc(names[i-1])+'<small>'+rupees(prices[i-1])+'</small>';
+    const cells=columns.map(j=>{
+      const reachable=j===0||(parent[j]>=0&&parent[j]<i);
+      const cls=i===prices.length&&j===best?'dp-best':reachable?'dp-one':'dp-zero';
+      return '<td class="'+cls+'">'+(reachable?1:0)+'</td>';
+    }).join('');
+    rows.push('<tr><th scope="row">'+title+'</th>'+cells+'</tr>');
+  }
+  $('dpSteps').innerHTML=rows.join('');
+  const cart=idx.slice().reverse().map(i=>names[i]).join(' + ')||'No items fit';
+  $('dpSummary').textContent=cart+' · Best spend '+rupees(best)+' · Remaining '+rupees(balance-best);
+}
+
+function run(){
+  const p = parse();
+  if (p.e){ showErr(p.e); $('out').style.display = 'none'; return; }
+  showErr('');
+  const {B, w, names} = p;
+  const dp = dynamic(w, B);
+  const optimum = dp.idx.reduce((sum, i) => sum + w[i], 0);
+  renderDpSteps(dp, w, names, B);
+  $('grid').innerHTML = ALGOS.map(a => {
+    const r = a.k === 'dp' ? dp : a.f(w, B);
+    const idx = r.idx.slice().sort((x, y) => x - y);
+    const spent = idx.reduce((s, i) => s + w[i], 0);
+    const waste = B - spent;
+    const opt = spent === optimum;
+    return `<article class="glass card" data-k="${a.k}">
+<div><h3>${a.name}</h3><div class="pills" style="margin-top:10px"><span class="pill">Time: ${a.t}</span><span class="pill">Space: ${a.s}</span></div></div>
+<p>${explain(a, r, spent, B, w.length)}</p>
+<div class="res ${opt ? 'opt' : 'sub'}">
+<div class="verdict">${waste === 0 ? 'Zero waste: optimal' : opt ? 'Optimal spend' : 'Below optimum by ' + rupees(optimum - spent)}</div>
+<div class="meter"><i style="--w:${(spent / B * 100).toFixed(1)}%"></i></div>
+<div class="tags">${idx.length ? idx.map(i => `<span class="tag">${esc(names[i])}</span>`).join('') : '<span class="tag">Nothing fits</span>'}</div>
+<div class="stats"><div><span>Total spent</span><b class="cnt" data-n="${spent}">${spent}</b></div><div><span>Remaining balance</span><b class="cnt" data-n="${waste}">${waste}</b></div></div>
+</div>
+</article>`;
+  }).join('');
+  $('out').style.display = 'block';
+  setFilter('all');
+  animateCounts();
+  $('out').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'});
+}
+
+const FILTERS = [['all','All 4 Approaches'],['brute','Brute Force'],['greedy','Greedy'],['back','Backtracking'],['dp','Dynamic Programming']];
+$('filters').innerHTML = FILTERS.map(([k, l]) => `<button type="button" role="tab" data-f="${k}">${l}</button>`).join('');
+function setFilter(k){
+  document.querySelectorAll('#filters button').forEach(b => { const on = b.dataset.f === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.card').forEach(c => c.style.display = (k === 'all' || c.dataset.k === k) ? '' : 'none');
+  $('grid').style.gridTemplateColumns = k === 'all' ? '' : '1fr';
+}
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
+
+const NAMES = ['Headphones','Keyboard','Webcam','Notebook','Water Bottle','Desk Lamp','Phone Case','Backpack','Mouse Pad','Charger','Speaker','Monitor Riser','Smart Plug','Sketchbook','USB-C Hub','Laptop Stand'];
+
+/* Randomized Greedy Trap Generator on every click */
+function randomGreedyTrap(){
+  const B = (6 + Math.floor(Math.random() * 19)) * 100;
+  const names = NAMES.slice().sort(() => Math.random() - 0.5);
+
+  const opt1 = Math.round((B * (0.45 + Math.random() * 0.1)) / 10) * 10;
+  const opt2 = Math.round((B * (0.35 + Math.random() * 0.08)) / 10) * 10;
+  const opt3 = B - opt1 - opt2;
+
+  const minBait = opt1 + 20;
+  const maxBait = B - opt3 - 30;
+  const bait = minBait < maxBait
+    ? Math.round((minBait + Math.random() * (maxBait - minBait)) / 10) * 10
+    : opt1 + 50;
+
+  const decoy = Math.round((B * 0.42) / 10) * 10;
+
+  const list = [
+    `${names[0]}: ${bait}`,
+    `${names[1]}: ${opt1}`,
+    `${names[2]}: ${opt2}`,
+    `${names[3]}: ${opt3}`,
+    `${names[4]}: ${decoy}`
+  ].sort(() => Math.random() - 0.5);
+
+  $('bal').value = String(B);
+  $('items').value = list.join(', ');
+  showErr('');
+  run();
+}
+
+function easyCase(){
+  const B = (8 + Math.floor(Math.random() * 7)) * 10;
+  const n = 3 + Math.floor(Math.random() * 2);
+  const pool = [20,30,40,50,60,70,80,90].filter(p => p <= B);
+  let prices;
+  do {
+    const available = pool.slice();
+    prices = Array.from({length:n}, () => available.splice(Math.floor(Math.random()*available.length),1)[0]);
+  } while (prices.reduce((sum,p)=>sum+p,0)<=B);
+  return {B,prices};
+}
+function randomTest(){
+  const {B, prices} = easyCase();
+  const available = ['Pen','Notebook','Pencil Box','Eraser Pack','Ruler','Sticky Notes','Highlighter','Sketchbook'];
+  const names = prices.map(() => available.splice(Math.floor(Math.random()*available.length),1)[0]);
+  $('bal').value = String(B);
+  $('items').value = prices.map((p,i) => names[i] + ': ' + p).join(', ');
+  showErr('');
+  run();
+}
+
+$('sample').addEventListener('click', randomGreedyTrap);
+$('run').addEventListener('click', run);
+$('random').addEventListener('click', randomTest);
+$('reset').addEventListener('click', () => {
+  $('bal').value = ''; $('items').value = ''; showErr(''); $('out').style.display = 'none';
+  scrollTo({top: 0, behavior: 'smooth'});
+});
+
+function animateCounts(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.querySelectorAll('.cnt').forEach(el => {
+    const n = +el.dataset.n, t0 = performance.now();
+    (function f(t){
+      const k = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString();
+      if (k < 1) requestAnimationFrame(f);
+    })(t0);
+  });
+}
+
+/* Connected to zero_waste_checkout_algorithm_explorer.md */
+const PROJECT_LINKS = ['https://charansaiteja-m.github.io/DAA_Project/', 'https://github.com/charansaiteja-m/DAA_Project'];
+
+function showReadme(source) {
+  const body = $('readmeBody');
+  body.replaceChildren();
+  for (const part of source.split(/(<https?:\/\/[^>\s]+>)/g)) {
+    const url = part.slice(1, -1);
+    if (PROJECT_LINKS.includes(url)) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = url;
+      link.style.color = 'inherit';
+      body.append(link);
+    } else {
+      body.append(part);
+    }
+  }
+}
+
+const FALLBACK_DOC = `# Zero-Waste Checkout · Algorithm Explorer
+
+Live Demo: <https://charansaiteja-m.github.io/DAA_Project/>
+Repository: <https://github.com/charansaiteja-m/DAA_Project>
+
+Given a prepaid gift card balance B and a list of items (each purchasable at most once), select a subset whose total price gets as close to B as possible without exceeding it.
+
+1. Brute Force — Time: O(2^n) | Space: O(n)
+   Tries every subset combination; guaranteed optimal.
+
+2. Greedy — Time: O(n log n) | Space: O(n)
+   Sorts descending and picks items in one pass; fast heuristic that can miss optimal combinations.
+
+3. Backtracking — Time: O(2^n) worst-case | Space: O(n)
+   Prunes over-budget and dead-end branches; stops immediately on 0 waste.
+
+4. Dynamic Programming — Time: O(n * B) | Space: O(B)
+   Tracks reachable sums up to B and backtracks to reconstruct the optimal cart.`;
+
+$('readmeBtn').addEventListener('click', async () => {
+  $('readme').showModal();
+  try {
+    const res = await fetch(DOC_FILE + '?v=6702c31', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Fetch failed');
+    showReadme(await res.text());
+  } catch {
+    showReadme(FALLBACK_DOC);
+  }
+});
+$('readmeClose').addEventListener('click', () => $('readme').close());
+$('readme').addEventListener('click', e => { if (e.target === $('readme')) $('readme').close(); });
+</script>
+</body>
+</html>

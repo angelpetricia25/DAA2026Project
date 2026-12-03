@@ -1,0 +1,171 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #101020;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 30px;
+    background: #211638;
+}
+
+header h1 {
+    color: #c5a3ff;
+    margin-bottom: 10px;
+}
+
+main {
+    width: 85%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+section {
+    background: #1c1c32;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+}
+
+h2 {
+    color: #c5a3ff;
+    margin-bottom: 15px;
+}
+
+.intro p {
+    line-height: 1.7;
+    color: #dddddd;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #66508c;
+    border-radius: 7px;
+    background: #292943;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    background: #8955dc;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    margin-top: 15px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #a477ef;
+}
+
+.algorithm-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#output {
+    background: #292943;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+#message {
+    margin-top: 15px;
+    color: #ffaaaa;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #aaaaaa;
+}
+
+
+.chart-container {
+    width: 90%;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 25px;
+    background: #1c1c35;
+    border: 1px solid #7928ca;
+    border-radius: 15px;
+}
+
+.chart-container h2 {
+    color: #c084fc;
+    margin-bottom: 10px;
+}
+
+.chart-container p {
+    color: #ccccdd;
+    margin-bottom: 20px;
+}
+
+#performanceChart {
+    width: 100%;
+    max-height: 400px;
+}
+/* Responsive Design */
+
+@media screen and (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    button {
+        max-width: 100%;
+        margin: 8px 0;
+    }
+
+    input {
+        max-width: 100%;
+    }
+
+    .chart-container {
+        width: 100%;
+        padding: 15px;
+    }
+
+    #output {
+        overflow-x: auto;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    h1 {
+        font-size: 25px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+}

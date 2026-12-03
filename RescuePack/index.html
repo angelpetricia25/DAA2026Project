@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RescuePack - Algorithm Explorer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🚑 RescuePack</h1>
+    <p>Emergency Supply Optimization Using Four Algorithms</p>
+</header>
+
+<div class="container">
+
+    <section class="card">
+        <h2>🌍 Problem Statement</h2>
+        <p>
+            During natural disasters like floods, earthquakes and cyclones,
+            rescue teams must distribute emergency supplies such as food,
+            water, medicine and blankets.
+        </p>
+        <p>
+            Transportation vehicles have limited capacity.
+            Our system selects the best combination of supplies to maximize
+            their total priority value without exceeding the available capacity.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>📦 Enter Emergency Supplies</h2>
+
+        <label>Maximum Capacity (kg):</label>
+        <input type="number" id="capacity" value="10" min="1">
+
+        <table id="inputTable">
+            <tr>
+                <th>Supply Name</th>
+                <th>Weight (kg)</th>
+                <th>Priority Value</th>
+            </tr>
+        </table>
+
+        <button onclick="addItem()">+ Add Supply</button>
+        <button onclick="solve()">Solve Problem</button>
+
+        <p id="error" class="error"></p>
+    </section>
+
+    <section class="card">
+        <h2>🧠 Choose Algorithm</h2>
+
+        <div class="tabs">
+            <button onclick="runAlgorithm('brute')">Brute Force</button>
+            <button onclick="runAlgorithm('greedy')">Greedy</button>
+            <button onclick="runAlgorithm('dp')">Dynamic Programming</button>
+            <button onclick="runAlgorithm('divide')">Divide & Conquer</button>
+        </div>
+
+        <div id="result" class="result">
+            Select an algorithm to see its explanation and result.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>📊 Algorithm Comparison</h2>
+
+        <table>
+            <tr>
+                <th>Algorithm</th>
+                <th>Time Complexity</th>
+                <th>Approach</th>
+            </tr>
+
+            <tr>
+                <td>Brute Force</td>
+                <td>O(2ⁿ)</td>
+                <td>Try all combinations</td>
+            </tr>
+
+            <tr>
+                <td>Greedy</td>
+                <td>O(n log n)</td>
+                <td>Highest value/weight first</td>
+            </tr>
+
+            <tr>
+                <td>Dynamic Programming</td>
+                <td>O(n × W)</td>
+                <td>Store previous results</td>
+            </tr>
+
+            <tr>
+                <td>Divide and Conquer</td>
+                <td>O(2ⁿ)</td>
+                <td>Divide and combine</td>
+            </tr>
+        </table>
+    </section>
+
+</div>
+
+<footer>
+    <p>RescuePack | Algorithm Explorer Project | 2026</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

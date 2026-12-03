@@ -1,69 +1,65 @@
-# 🚨 Rescue Pack – Emergency Supply Optimization System
+# 🚨 RescuePack – Emergency Supply Optimization System
 
 ## 📌 Project Overview
 
-Rescue Pack is an Emergency Supply Optimization System that helps rescue teams select the best combination of emergency supplies during natural disasters such as floods, earthquakes, and cyclones.
+RescuePack is an Emergency Supply Optimization System that helps rescue teams select the best combination of emergency supplies when transportation vehicles have limited carrying capacity.
 
-Rescue vehicles have limited carrying capacity. This project uses four different algorithmic approaches to select supplies and maximize their total priority value without exceeding the available capacity.
+During natural disasters such as floods, earthquakes, and cyclones, rescue teams need to distribute essential supplies like food, water, medicine, and blankets.
+
+Our system uses four different algorithmic approaches to maximize the total priority value of selected supplies without exceeding the vehicle's capacity.
 
 ## 🎯 Problem Statement
 
-During natural disasters, rescue teams must distribute essential supplies such as food, water, medicines, and blankets.
+During emergencies, rescue teams have limited vehicle capacity but need to transport as many valuable supplies as possible.
 
-However, transportation vehicles have limited capacity. Selecting the right combination of supplies is important to help as many people as possible.
+The challenge is to choose the best combination of supplies to maximize the total priority value while keeping the total weight within the available capacity.
 
-Rescue Pack solves this problem using four algorithmic approaches.
+This problem is based on the **0/1 Knapsack Problem**.
 
-## 🧠 Algorithms Used
-
-### 1. Brute Force
-
-- Checks all possible combinations of emergency supplies.
-- Calculates the total weight and priority value of each combination.
-- Selects the combination with the highest value that does not exceed the capacity.
-- **Time Complexity:** O(2ⁿ)
-
-### 2. Greedy Algorithm
-
-- Calculates the priority value per kilogram for each supply.
-- Sorts supplies based on their value-to-weight ratio.
-- Selects supplies in descending ratio order while capacity remains.
-- **Time Complexity:** O(n log n)
-- Greedy is fast but does not always guarantee the optimal solution for 0/1 Knapsack.
-
-### 3. Dynamic Programming
-
-- Uses a table to calculate the maximum value possible for different capacities.
-- Considers whether each supply should be included or excluded.
-- Finds the optimal combination.
-- **Time Complexity:** O(n × W)
-- **Space Complexity:** O(n × W)
-
-### 4. Divide and Conquer
-
-- Uses recursion to divide the problem into two choices for each supply.
-- One choice includes the supply, and the other excludes it.
-- Compares the results and returns the maximum valid value.
-- **Time Complexity:** O(2ⁿ) in the worst case.
-
-## 💻 Technologies Used
-
-- HTML
-- CSS
-- JavaScript
-
-## ⚙️ Features
+## ✨ Features
 
 - Enter maximum vehicle capacity.
 - Add emergency supplies dynamically.
 - Enter supply name, weight, and priority value.
 - Validate user inputs.
-- Run four different algorithms.
-- Display selected supplies and total weight.
-- Compare algorithm results.
-- Display time complexity.
+- Solve the problem using four algorithms.
+- Display selected supplies and total priority value.
+- Compare algorithm results and time complexities.
 
-## 📝 Example Input
+## 🧠 Algorithms Used
+
+### 1. Brute Force
+
+- Checks all possible combinations of supplies.
+- Calculates the total weight and priority value.
+- Selects the combination with the maximum priority value.
+- Time Complexity: `O(2^n)`
+
+### 2. Greedy Method
+
+- Calculates the priority-to-weight ratio for each supply.
+- Sorts supplies based on their ratio.
+- Selects supplies with higher ratios first, if they fit.
+- Time Complexity: `O(n log n)`
+
+**Note:** Greedy does not always guarantee the optimal solution for the 0/1 Knapsack Problem.
+
+### 3. Dynamic Programming
+
+- Uses a DP table to store the best possible values.
+- Considers whether each supply should be selected or rejected.
+- Finds the optimal combination.
+- Time Complexity: `O(n × W)`
+- Space Complexity: `O(n × W)`
+
+### 4. Divide and Conquer
+
+- Uses recursive include and exclude decisions.
+- Divides the problem into smaller subproblems.
+- Compares the results to find the maximum priority value.
+- Worst-case Time Complexity: `O(2^n)`
+
+## 📊 Sample Input
 
 | Supply | Weight (kg) | Priority Value |
 |---|---:|---:|
@@ -72,23 +68,26 @@ Rescue Pack solves this problem using four algorithmic approaches.
 | Medicine | 4 | 50 |
 | Blankets | 5 | 60 |
 
-**Maximum Vehicle Capacity:** 10 kg
+**Maximum Capacity:** 10 kg
 
-**Optimal Selection:** Food + Water + Blankets
+## 🏆 Expected Optimal Result
 
-**Total Weight:** 10 kg
+Selected Supplies:
+- Food
+- Water
+- Blankets
 
-**Maximum Priority Value:** 130
+Total Weight: 10 kg
 
-## ▶️ How to Run the Project
+Maximum Priority Value: 130
 
-1. Open the project repository.
-2. Download or clone the project.
-3. Open the project folder in Visual Studio Code.
-4. Open `index.html`.
-5. Run it using the Live Server extension.
-6. Enter the vehicle capacity and emergency supplies.
-7. Select an algorithm to view its result.
+## 🛠️ Technologies Used
+
+- HTML
+- CSS
+- JavaScript
+- Git and GitHub
+- Vercel
 
 ## 📁 Project Structure
 
@@ -101,22 +100,38 @@ RescuePack/
 └── README.md
 ```
 
+## ▶️ How to Run the Project
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/keerthipalli18-k/RescuePack.git
+```
+
+2. Open the project folder in VS Code.
+
+3. Open `index.html` using Live Server.
+
+4. Enter the vehicle capacity and emergency supply details.
+
+5. Select an algorithm to view its result.
+
 ## 🌐 Live Demo
 
-[RescuePack – Live Project](https://rescuepack.vercel.app)
+https://rescuepack.vercel.app
 
-## 👩‍💻 Project Information
+## 💻 GitHub Repository
+
+https://github.com/keerthipalli18-k/RescuePack
+
+## 🎓 Project Purpose
+
+This project demonstrates how different algorithmic approaches can solve a real-world emergency supply distribution problem.
+
+It helps understand the differences between Brute Force, Greedy, Dynamic Programming, and Divide and Conquer in terms of their working methods, results, and computational complexity.
+
+---
 
 **Project Name:** RescuePack – Emergency Supply Optimization System
 
-**Project Type:** Design and Analysis of Algorithms (DAA)
-
-**Student Name:** Keerthana Palli
-
-**Student PRN:** 250200480
-
-## 📌 Conclusion
-
-RescuePack demonstrates how different algorithmic approaches can solve a real-world emergency supply distribution problem.
-
-By comparing Brute Force, Greedy, Dynamic Programming, and Divide and Conquer, the project helps us understand their working methods, efficiency, and differences.
+**Domain:** Design and Analysis of Algorithms (DAA)

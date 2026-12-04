@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery Optimizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>🛒 Smart Grocery Optimizer</h1>
+    <p>Find the best grocery combination within your budget</p>
+</header>
+
+<main>
+    <section class="intro">
+        <h2>Problem Statement</h2>
+        <p>
+            People have limited budgets when purchasing groceries.
+            This application finds the best combination of items
+            using four different algorithmic approaches.
+        </p>
+    </section>
+
+    <section class="input-section">
+        <h2>Enter Your Details</h2>
+
+        <label>Available Budget (₹)</label>
+        <input type="number" id="budget" placeholder="Example: 100" min="1">
+
+        <h3>Add Grocery Items</h3>
+
+        <div class="input-grid">
+            <input type="text" id="itemName" placeholder="Item name">
+            <input type="number" id="itemPrice" placeholder="Price">
+            <input type="number" id="itemValue" placeholder="Value">
+        </div>
+
+        <button onclick="addItem()">+ Add Item</button>
+
+        <ul id="itemList"></ul>
+
+        <button class="solve-btn" onclick="solveAll()">
+            Compare Algorithms
+        </button>
+
+        <p id="error"></p>
+    </section>
+
+    <section class="algorithm-section">
+        <h2>Algorithm Explorer</h2>
+
+        <div class="tabs">
+            <button onclick="showAlgorithm('brute')" class="active">Brute Force</button>
+            <button onclick="showAlgorithm('greedy')">Greedy</button>
+            <button onclick="showAlgorithm('dp')">Dynamic Programming</button>
+            <button onclick="showAlgorithm('divide')">Divide & Conquer</button>
+        </div>
+
+        <div id="result" class="result-box">
+            <h3>Select an algorithm</h3>
+            <p>Enter your grocery details and click Compare Algorithms.</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>DAA Project | Smart Grocery Shopping Optimizer</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

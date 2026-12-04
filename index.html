@@ -1,246 +1,2006 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STUDY PLANNER — Algorithm Explorer</title>
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. EXAGGERATED MINIMALISM DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F7F7F7;
+      --ink: #0A0A0A;
+      --muted: #525252;
+      --accent: #FF3300;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+      box-shadow: none !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* =========================================================================
+       2. LAYOUT CONTAINER & HEADER
+       ========================================================================= */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      border-left: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 1140px) {
+      .container {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    .top-strip {
+      padding: 0.75rem 2rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: var(--accent);
+      margin-right: 0.5rem;
+    }
+
+    .hero {
+      padding: 3rem 2rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 5.5vw, 4.1rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+      margin-bottom: 1rem;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 700px;
+      border-left: 3px solid var(--accent);
+      padding-left: 1rem;
+    }
+
+    /* =========================================================================
+       3. INTRO GRID (01 / THE PROBLEM)
+       ========================================================================= */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    @media (max-width: 820px) {
+      .intro-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .intro-card {
+      padding: 2rem;
+      border-right: 2px solid var(--ink);
+    }
+
+    .intro-card:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 820px) {
+      .intro-card {
+        border-right: none;
+        border-bottom: 2px solid var(--ink);
+      }
+      .intro-card:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .card-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-text {
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       4. INPUT FORM & VALIDATION (02 / YOUR STUDY PLAN)
+       ========================================================================= */
+    .section {
+      padding: 2.25rem 2rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .section-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-heading {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.6rem 0.95rem;
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-orange:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-solid {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.85rem 1.5rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-solid:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .error-banner {
+      padding: 0.9rem 1.25rem;
+      margin-bottom: 1.5rem;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .error-tag {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 0.15rem 0.5rem;
+      font-weight: 700;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .input-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .input-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      padding: 1.25rem;
+    }
+
+    .label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .budget-row {
+      display: flex;
+      border: 2px solid var(--ink);
+    }
+
+    .budget-row input {
+      width: 100%;
+      border: none;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .budget-row input:focus {
+      outline: none;
+    }
+
+    .budget-unit {
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      background: var(--surface);
+      border-left: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .hint {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .chapters-table-wrap {
+      border: 2px solid var(--ink);
+      overflow-x: auto;
+    }
+
+    .chapters-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .chapters-table th {
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      background: var(--surface);
+      border-bottom: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .chapters-table td {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .chapters-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cell-input {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+    }
+
+    .cell-input.num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      width: 85px;
+    }
+
+    .cell-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .ratio-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       5. ALGORITHM TABS & METRIC STRIP (03 / COMPARE ALGORITHMS)
+       ========================================================================= */
+    .algo-header-bar {
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid var(--ink);
+      background: var(--bg);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    @media (max-width: 820px) {
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-btn {
+      text-align: left;
+      padding: 1.25rem 1.5rem;
+      border: none;
+      border-right: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 820px) {
+      .tab-btn:nth-child(2) {
+        border-right: none;
+      }
+      .tab-btn:nth-child(1),
+      .tab-btn:nth-child(2) {
+        border-bottom: 2px solid var(--ink);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tab-btn {
+        border-right: none;
+        border-bottom: 2px solid var(--ink);
+      }
+      .tab-btn:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .tab-title {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .tab-bigo {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    /* Metric Strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 2px solid var(--ink);
+      background: var(--surface);
+    }
+
+    @media (max-width: 900px) {
+      .metric-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      padding: 1.15rem 1.25rem;
+      border-right: 2px solid var(--ink);
+    }
+
+    .metric-box:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 900px) {
+      .metric-box {
+        border-bottom: 2px solid var(--ink);
+      }
+      .metric-box:nth-child(even) {
+        border-right: none;
+      }
+      .metric-box:last-child {
+        grid-column: span 2;
+        border-right: none;
+        border-bottom: none;
+      }
+    }
+
+    .metric-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .metric-value.orange {
+      color: var(--accent);
+    }
+
+    /* Sub-Toggle Bar */
+    .sub-bar {
+      padding: 1rem 2rem;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .sub-toggle {
+      display: inline-flex;
+      border: 2px solid var(--ink);
+    }
+
+    .sub-btn {
+      border: none;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .sub-btn + .sub-btn {
+      border-left: 2px solid var(--ink);
+    }
+
+    .sub-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .sub-btn:not(.active):hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* =========================================================================
+       6. EXPLANATION, SVG DIAGRAMS & DP TABLE
+       ========================================================================= */
+    .content-area {
+      padding: 2.25rem 2rem;
+    }
+
+    .steps-list {
+      list-style: none;
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+      max-width: 800px;
+    }
+
+    .steps-list li {
+      counter-increment: step;
+      display: flex;
+      gap: 0.85rem;
+      font-size: 0.98rem;
+    }
+
+    .steps-list li::before {
+      content: "0" counter(step);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .note-box {
+      padding: 0.9rem 1.15rem;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-panel {
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1.5px solid var(--ink);
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-scroll svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* DP Table */
+    .dp-wrapper {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 2px solid var(--ink);
+    }
+
+    .dp-inspector {
+      padding: 0.85rem 1rem;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 1rem 0;
+      border-left: 5px solid var(--accent);
+    }
+
+    .dp-scroll {
+      border: 2px solid var(--ink);
+      overflow-x: auto;
+    }
+
+    .dp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .dp-table th {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.6rem 0.5rem;
+      border: 1px solid #333333;
+      min-width: 42px;
+    }
+
+    .dp-table th:first-child {
+      text-align: left;
+      padding-left: 0.85rem;
+      min-width: 210px;
+    }
+
+    .dp-table td.row-head {
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      background: var(--surface);
+      font-weight: 600;
+      border-right: 2px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    .dp-cell {
+      padding: 0.6rem 0.5rem;
+      border: 1px solid #D4D4D4;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .dp-cell:hover,
+    .dp-cell.active-inspect {
+      outline: 2.5px solid var(--ink);
+      outline-offset: -2.5px;
+    }
+
+    .dp-cell.chosen {
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      border: 2px solid var(--ink);
+    }
+
+    .dp-cell.trace-skip {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .dp-cell.parent-skip {
+      background: #E5E5E5;
+      outline: 2px dashed var(--ink);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+
+    .dp-cell.parent-study {
+      background: #FFE5DE;
+      outline: 2px dashed var(--accent);
+      outline-offset: -2px;
+      font-weight: 700;
+    }
+
+    /* Python Code View */
+    .python-area {
+      padding: 2.25rem 2rem;
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .python-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .code-block {
+      border: 1px solid #404040;
+      background: #141414;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #F5F5F5;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding: 1.15rem 2rem;
+      border-top: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
 </head>
 <body>
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
+  <div class="container">
+    <!-- TOP STRIP -->
+    <header class="top-strip">
+      <div><span class="dot"></span>STUDY PLANNER — ALGORITHM EXPLORER</div>
+      <div>0/1 KNAPSACK VISUALIZER</div>
     </header>
 
-    <main class="container">
+    <!-- HERO HEADER -->
+    <section class="hero">
+      <span class="eyebrow">01 / THE PROBLEM</span>
+      <h1 class="hero-title">EXAM STUDY TIME OPTIMIZER</h1>
+      <p class="hero-lead">
+        Choose which exam chapters to revise within your available study hours to earn the highest possible exam score—compared across four classic algorithms with interactive diagrams.
+      </p>
+    </section>
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
-            <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
-            </p>
-            <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
-            </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
+    <!-- 3-COLUMN PROBLEM INTRODUCTION -->
+    <section class="intro-grid" aria-label="Problem Introduction">
+      <div class="intro-card">
+        <span class="card-num">01 // WHAT IS THE PROBLEM?</span>
+        <h2 class="card-title">Fixed Hours, Whole Chapters</h2>
+        <p class="card-text">
+          You have a fixed number of study hours left before an exam. Each chapter takes a certain number of hours and gives a certain number of exam marks. You either finish a chapter completely or skip it.
+        </p>
+      </div>
+      <div class="intro-card">
+        <span class="card-num">02 // WHY DOES IT MATTER?</span>
+        <h2 class="card-title">Smart Revision Beats Cramming</h2>
+        <p class="card-text">
+          Cramming randomly wastes hours on low-mark chapters. Picking the smartest combination maximizes your total exam score within your available time.
+        </p>
+      </div>
+      <div class="intro-card">
+        <span class="card-num">03 // WHAT DOES THIS APP COMPUTE?</span>
+        <h2 class="card-title">4 Algorithms &amp; Visual Proof</h2>
+        <p class="card-text">
+          It solves your exact study schedule using 4 different computer science algorithms so you can compare how each method thinks, its speed, and its final score.
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 / YOUR STUDY PLAN -->
+    <section class="section" aria-label="Study Plan Inputs">
+      <div class="section-top">
+        <div>
+          <span class="eyebrow" style="margin-bottom: 0.2rem;">02 / YOUR STUDY PLAN</span>
+          <h2 class="section-heading">AVAILABLE HOURS &amp; EXAM CHAPTERS</h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-balanced" class="btn">BALANCED EXAM</button>
+          <button type="button" id="btn-trap" class="btn btn-orange">GREEDY TRAP EXAMPLE</button>
+        </div>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <span class="error-tag">INVALID INPUT</span>
+        <span id="error-msg"></span>
+      </div>
+
+      <form id="study-form" class="input-layout" novalidate>
+        <div class="box">
+          <label for="hours-input" class="label">AVAILABLE STUDY HOURS (1–15)</label>
+          <div class="budget-row">
+            <input type="number" id="hours-input" min="1" max="15" step="1" value="7" required>
+            <span class="budget-unit">HRS</span>
+          </div>
+          <p class="hint">Whole number between 1 and 15 hours.</p>
+          <div style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-solid" style="width: 100%;">SOLVE STUDY PLAN &rarr;</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="chapters-table-wrap">
+            <table class="chapters-table">
+              <thead>
+                <tr>
+                  <th>CHAPTER / TOPIC NAME</th>
+                  <th>HOURS (h)</th>
+                  <th>MARKS (m)</th>
+                  <th>MARKS / HR</th>
+                  <th style="text-align: right;">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="chapters-tbody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+            <button type="button" id="btn-add-chapter" class="btn btn-orange">+ ADD CHAPTER (MAX 8)</button>
+            <span id="chapter-counter" class="hint" style="margin: 0;">4 of 8 chapters</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 03 / COMPARE ALGORITHMS -->
+    <section aria-label="Compare Algorithms">
+      <div class="algo-header-bar">
+        <span class="eyebrow" style="margin-bottom: 0.2rem;">03 / COMPARE ALGORITHMS</span>
+        <h2 class="section-heading">SELECT AN ALGORITHMIC APPROACH</h2>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" data-algo="bruteforce">
+          <span class="tab-title">01. BRUTE FORCE</span>
+          <span class="tab-bigo">Time: O(2^n) | Space: O(n)</span>
+        </button>
+        <button type="button" class="tab-btn" data-algo="greedy">
+          <span class="tab-title">02. GREEDY (MARKS/HR)</span>
+          <span class="tab-bigo">Time: O(n log n) | Space: O(1)</span>
+        </button>
+        <button type="button" class="tab-btn" data-algo="backtracking">
+          <span class="tab-title">03. BACKTRACKING</span>
+          <span class="tab-bigo">Time: O(2^n) | Space: O(n)</span>
+        </button>
+        <button type="button" class="tab-btn active" data-algo="dp">
+          <span class="tab-title">04. DYNAMIC PROGRAMMING</span>
+          <span class="tab-bigo">Time: O(n &times; H) | Space: O(n &times; H)</span>
+        </button>
+      </div>
+
+      <!-- COMPLEXITY & RESULT SUMMARY STRIP -->
+      <div class="metric-strip">
+        <div class="metric-box">
+          <span class="metric-label">MAX MARKS SCORED</span>
+          <span id="m-marks" class="metric-value orange">0 MARKS</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">HOURS USED / LIMIT</span>
+          <span id="m-hours" class="metric-value">0 / 7 HRS</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">SELECTED CHAPTERS</span>
+          <span id="m-chapters" class="metric-value">None</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">STEPS CHECKED</span>
+          <span id="m-ops" class="metric-value">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">TIME / SPACE COMPLEXITY</span>
+          <span id="m-bigo" class="metric-value">O(n &times; H) / O(n &times; H)</span>
+        </div>
+      </div>
+
+      <!-- SUB-TOGGLE BAR -->
+      <div class="sub-bar">
+        <strong id="active-algo-heading" style="font-size: 0.95rem; text-transform: uppercase;">
+          04. Dynamic Programming
+        </strong>
+        <div class="sub-toggle">
+          <button type="button" id="btn-view-visual" class="sub-btn active">VISUAL WALKTHROUGH &amp; DIAGRAM</button>
+          <button type="button" id="btn-view-python" class="sub-btn">SEE PYTHON CODE</button>
+        </div>
+      </div>
+
+      <!-- VIEW A: VISUAL WALKTHROUGH, SVG DIAGRAM & DP TABLE -->
+      <div id="panel-visual" class="content-area">
+        <span class="eyebrow">HOW THIS METHOD THINKS (STEP BY STEP)</span>
+        <ol id="algo-steps" class="steps-list"></ol>
+
+        <div id="greedy-note" class="note-box hidden"></div>
+
+        <!-- DYNAMIC SVG DIAGRAM PANEL -->
+        <div class="diagram-panel">
+          <div class="diagram-header">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 0.15rem;">LIVE ALGORITHM DIAGRAM</span>
+              <strong id="diagram-title" style="font-size: 1rem; text-transform: uppercase;">SUBPROBLEM DEPENDENCY DIAGRAM</strong>
             </div>
-        </section>
+            <div id="diagram-legend" class="diagram-legend"></div>
+          </div>
+          <div id="svg-container" class="svg-scroll"></div>
+        </div>
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
-            </p>
+        <!-- INTERACTIVE DP TABLE (Shown on Tab 4) -->
+        <div id="dp-container" class="dp-wrapper">
+          <span class="eyebrow">INTERACTIVE DP MEMOIZATION TABLE</span>
+          <h3 class="section-heading" style="font-size: 1.2rem;">DP TABLE dp[i][h]</h3>
+          <p class="hint">
+            Rows represent chapters (0 to n) and columns represent study hours (0 to H).
+            <strong>Click or hover any cell</strong> to highlight its two parent decisions and see how its marks were calculated.
+          </p>
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+          <div id="dp-inspector" class="dp-inspector">
+            Hover or click any cell in the table below to inspect its exact calculation.
+          </div>
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
+          <div class="dp-scroll">
+            <table id="dp-table" class="dp-table"></table>
+          </div>
+        </div>
+      </div>
 
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
+      <!-- VIEW B: PYTHON SOURCE CODE -->
+      <div id="panel-python" class="python-area hidden">
+        <div class="python-top">
+          <div>
+            <span class="eyebrow" style="color: #A3A3A3; margin-bottom: 0.2rem;">PYTHON 3 SOURCE CODE</span>
+            <h3 id="python-title" style="font-size: 1.1rem; text-transform: uppercase;">04. Dynamic Programming — Python Code</h3>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span id="copy-badge" class="hidden" style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); font-weight: 700;">COPIED TO CLIPBOARD!</span>
+            <button type="button" id="btn-copy" class="btn" style="background: var(--bg); color: var(--ink); border-color: var(--bg);">COPY CODE</button>
+          </div>
+        </div>
+        <pre class="code-block"><code id="python-code"></code></pre>
+      </div>
+    </section>
 
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
-
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
-
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
-                </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
-        </section>
-
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
-            </p>
-
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
-                    Brute Force
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
-                    Dynamic Programming
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
-                </button>
-            </div>
-        </section>
-
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
-
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
-
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
-            </button>
-
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
-            </p>
-        </section>
-
-    </main>
-
-    <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>STUDY PLANNER // ALGORITHM EXPLORER</span>
+      <span>[✓] PROBLEM &amp; REAL-WORLD IMPACT &bull; [✓] INPUT VALIDATION &bull; [✓] 4 ALGORITHMS &amp; DIAGRAMS &bull; [✓] INTERACTIVE DP TABLE &bull; [✓] PYTHON 3 CODE</span>
     </footer>
+  </div>
 
-    <script src="script.js"></script>
+  <!-- =========================================================================
+       7. APPLICATION LOGIC & DYNAMIC SVG DIAGRAM RENDERERS
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // PRESETS & METADATA
+      // -----------------------------------------------------------------------
+      const BALANCED_PRESET = {
+        hours: 7,
+        chapters: [
+          { name: 'Calculus', hours: 4, marks: 10 },
+          { name: 'Algebra', hours: 3, marks: 7 },
+          { name: 'Probability', hours: 3, marks: 6 },
+          { name: 'Geometry', hours: 2, marks: 4 }
+        ]
+      };
+
+      const GREEDY_TRAP_PRESET = {
+        hours: 6,
+        chapters: [
+          { name: 'Topic A', hours: 4, marks: 10 },
+          { name: 'Topic B', hours: 3, marks: 6 },
+          { name: 'Topic C', hours: 3, marks: 6 }
+        ]
+      };
+
+      const ALGO_META = {
+        bruteforce: {
+          heading: '01. Brute Force',
+          time: 'O(2^n)',
+          space: 'O(n)',
+          diagramTitle: 'BINARY DECISION TREE & SUBSET ENUMERATION (2^n COMBINATIONS)',
+          steps: [
+            'Generate every possible combination of chapters (2^n total subsets: Study vs. Skip for each chapter).',
+            'Sum the study hours and expected exam marks for each combination.',
+            'Discard any combination whose total hours exceed your available study limit H.',
+            'Select the valid combination that achieves the highest total exam marks.'
+          ]
+        },
+        greedy: {
+          heading: '02. Greedy (Marks/Hr)',
+          time: 'O(n log n)',
+          space: 'O(1)',
+          diagramTitle: 'EFFICIENCY RANKING (MARKS PER HOUR) & STUDY CAPACITY METER',
+          steps: [
+            'Calculate each chapter’s efficiency ratio: Expected Marks ÷ Study Hours.',
+            'Sort all chapters from highest Marks/Hr ratio down to lowest.',
+            'Walk down the sorted list and study each chapter that fits in your remaining hours.',
+            'Stop when no remaining chapters fit—even if unused study hours remain.'
+          ]
+        },
+        backtracking: {
+          heading: '03. Backtracking',
+          time: 'O(2^n)',
+          space: 'O(n)',
+          diagramTitle: 'PRUNED SEARCH TREE (CUTTING OFF OVER-LIMIT & LOW-BOUND BRANCHES)',
+          steps: [
+            'Build a decision tree chapter by chapter: Branch Left to Study, Branch Right to Skip.',
+            'Immediately stop ("prune") any branch the moment total hours exceed your limit H.',
+            'Also prune branches whose maximum possible remaining marks cannot beat the best score found so far.',
+            'Record the highest-scoring valid study schedule reached.'
+          ]
+        },
+        dp: {
+          heading: '04. Dynamic Programming',
+          time: 'O(n × H)',
+          space: 'O(n × H)',
+          diagramTitle: 'RECURRENCE TRANSITION: HOW CELL dp[i][h] CHOOSES BETWEEN SKIP & STUDY',
+          steps: [
+            'Create a grid dp[i][h] where rows are chapters (0..n) and columns are study hours (0..H).',
+            'For every cell, compare two choices: Skip chapter i (dp[i-1][h]) vs. Study chapter i (marks + dp[i-1][h - hrs]).',
+            'Store the larger score in dp[i][h] so every subproblem is solved only once.',
+            'Read the optimal score at dp[n][H] and trace backward to find which chapters were studied.'
+          ]
+        }
+      };
+
+      const state = {
+        hours: BALANCED_PRESET.hours,
+        chapters: JSON.parse(JSON.stringify(BALANCED_PRESET.chapters)),
+        activeAlgo: 'dp',
+        subView: 'visual',
+        results: {}
+      };
+
+      const el = {
+        form: document.getElementById('study-form'),
+        hoursInput: document.getElementById('hours-input'),
+        tbody: document.getElementById('chapters-tbody'),
+        chapterCounter: document.getElementById('chapter-counter'),
+        btnAdd: document.getElementById('btn-add-chapter'),
+        btnBalanced: document.getElementById('btn-balanced'),
+        btnTrap: document.getElementById('btn-trap'),
+        errorBanner: document.getElementById('error-banner'),
+        errorMsg: document.getElementById('error-msg'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        mMarks: document.getElementById('m-marks'),
+        mHours: document.getElementById('m-hours'),
+        mChapters: document.getElementById('m-chapters'),
+        mOps: document.getElementById('m-ops'),
+        mBigo: document.getElementById('m-bigo'),
+        activeHeading: document.getElementById('active-algo-heading'),
+        btnViewVisual: document.getElementById('btn-view-visual'),
+        btnViewPython: document.getElementById('btn-view-python'),
+        panelVisual: document.getElementById('panel-visual'),
+        panelPython: document.getElementById('panel-python'),
+        algoSteps: document.getElementById('algo-steps'),
+        greedyNote: document.getElementById('greedy-note'),
+        diagramTitle: document.getElementById('diagram-title'),
+        diagramLegend: document.getElementById('diagram-legend'),
+        svgContainer: document.getElementById('svg-container'),
+        dpContainer: document.getElementById('dp-container'),
+        dpInspector: document.getElementById('dp-inspector'),
+        dpTable: document.getElementById('dp-table'),
+        pythonTitle: document.getElementById('python-title'),
+        pythonCode: document.getElementById('python-code'),
+        btnCopy: document.getElementById('btn-copy'),
+        copyBadge: document.getElementById('copy-badge')
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. ALGORITHMIC SOLVERS
+      // -----------------------------------------------------------------------
+      function solveBruteForce(chapters, H) {
+        const n = chapters.length;
+        let bestMarks = 0;
+        let bestHours = 0;
+        let bestPicked = [];
+        let ops = 0;
+        const subsets = [];
+
+        for (let mask = 0; mask < (1 << n); mask++) {
+          ops++;
+          let hrs = 0;
+          let mrk = 0;
+          const picked = [];
+          for (let i = 0; i < n; i++) {
+            if ((mask >> i) & 1) {
+              hrs += chapters[i].hours;
+              mrk += chapters[i].marks;
+              picked.push(i);
+            }
+          }
+          const valid = hrs <= H;
+          if (valid && mrk > bestMarks) {
+            bestMarks = mrk;
+            bestHours = hrs;
+            bestPicked = picked;
+          }
+          subsets.push({ mask, hrs, mrk, picked, valid, isWinner: false });
+        }
+
+        subsets.forEach(s => {
+          if (s.valid && s.mrk === bestMarks && s.hrs === bestHours && JSON.stringify(s.picked) === JSON.stringify(bestPicked)) {
+            s.isWinner = true;
+          }
+        });
+
+        return { marks: bestMarks, hours: bestHours, picked: bestPicked, ops, subsets };
+      }
+
+      function solveGreedy(chapters, H) {
+        let ops = chapters.length;
+        const ranked = chapters
+          .map((c, idx) => ({ ...c, idx, ratio: c.marks / c.hours }))
+          .sort((a, b) => b.ratio - a.ratio);
+
+        let rem = H;
+        let marks = 0;
+        let hours = 0;
+        const picked = [];
+        const decisions = [];
+
+        for (const item of ranked) {
+          ops++;
+          if (item.hours <= rem) {
+            rem -= item.hours;
+            hours += item.hours;
+            marks += item.marks;
+            picked.push(item.idx);
+            decisions.push({ ...item, taken: true });
+          } else {
+            decisions.push({ ...item, taken: false });
+          }
+        }
+        picked.sort((a, b) => a - b);
+        return { marks, hours, picked, ops, decisions };
+      }
+
+      function solveBacktracking(chapters, H) {
+        const n = chapters.length;
+        const suffixMarks = Array(n + 1).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          suffixMarks[i] = suffixMarks[i + 1] + chapters[i].marks;
+        }
+
+        let bestMarks = 0;
+        let bestHours = 0;
+        let bestPicked = [];
+        let ops = 0;
+        const treeEvents = [];
+
+        function dfs(i, curHrs, curMrk, chosen, pathStr) {
+          ops++;
+          if (curMrk > bestMarks) {
+            bestMarks = curMrk;
+            bestHours = curHrs;
+            bestPicked = [...chosen];
+          }
+          if (i === n) {
+            treeEvents.push({ depth: i, path: pathStr, hrs: curHrs, mrk: curMrk, status: 'leaf', label: 'End' });
+            return;
+          }
+          if (curMrk + suffixMarks[i] <= bestMarks) {
+            treeEvents.push({ depth: i, path: pathStr, hrs: curHrs, mrk: curMrk, status: 'pruned-bound', label: `Pruned (Max ≤ ${bestMarks})` });
+            return;
+          }
+
+          // Branch 1: Study Chapter i
+          const nextHrs = curHrs + chapters[i].hours;
+          if (nextHrs <= H) {
+            chosen.push(i);
+            treeEvents.push({ depth: i + 1, path: pathStr + '1', hrs: nextHrs, mrk: curMrk + chapters[i].marks, status: 'explore', label: `+${chapters[i].name}` });
+            dfs(i + 1, nextHrs, curMrk + chapters[i].marks, chosen, pathStr + '1');
+            chosen.pop();
+          } else {
+            treeEvents.push({ depth: i + 1, path: pathStr + '1', hrs: nextHrs, mrk: curMrk + chapters[i].marks, status: 'pruned-over', label: `X Over Limit (${nextHrs}h > ${H}h)` });
+          }
+
+          // Branch 2: Skip Chapter i
+          treeEvents.push({ depth: i + 1, path: pathStr + '0', hrs: curHrs, mrk: curMrk, status: 'explore', label: `Skip ${chapters[i].name}` });
+          dfs(i + 1, curHrs, curMrk, chosen, pathStr + '0');
+        }
+
+        dfs(0, 0, 0, [], '');
+        return { marks: bestMarks, hours: bestHours, picked: bestPicked, ops, treeEvents };
+      }
+
+      function solveDP(chapters, H) {
+        const n = chapters.length;
+        const dp = Array.from({ length: n + 1 }, () => Array(H + 1).fill(0));
+        let ops = 0;
+
+        for (let i = 1; i <= n; i++) {
+          const { hours, marks } = chapters[i - 1];
+          for (let h = 0; h <= H; h++) {
+            ops++;
+            if (hours <= h) {
+              dp[i][h] = Math.max(dp[i - 1][h], dp[i - 1][h - hours] + marks);
+            } else {
+              dp[i][h] = dp[i - 1][h];
+            }
+          }
+        }
+
+        const picked = [];
+        const trace = new Map();
+        let h = H;
+        let totalHours = 0;
+
+        for (let i = n; i >= 1; i--) {
+          const { hours, marks } = chapters[i - 1];
+          if (h >= hours && dp[i][h] === dp[i - 1][h - hours] + marks && dp[i][h] !== dp[i - 1][h]) {
+            trace.set(`${i},${h}`, 'chosen');
+            picked.push(i - 1);
+            totalHours += hours;
+            h -= hours;
+          } else {
+            trace.set(`${i},${h}`, 'skip');
+          }
+        }
+        trace.set(`0,${h}`, 'skip');
+        picked.reverse();
+
+        return { marks: dp[n][H], hours: totalHours, picked, ops, dp, trace };
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. DYNAMIC SVG DIAGRAMS FOR ALL 4 ALGORITHMS
+      // -----------------------------------------------------------------------
+      function renderAlgorithmDiagram(algo) {
+        const chapters = state.chapters;
+        const H = state.hours;
+        const n = chapters.length;
+
+        if (algo === 'bruteforce') {
+          const res = state.results.bruteforce;
+          el.diagramTitle.textContent = ALGO_META.bruteforce.diagramTitle;
+          el.diagramLegend.innerHTML = `
+            <span class="legend-item"><span class="swatch" style="background:#FF3300;"></span>BEST VALID SUBSET (${res.marks} MARKS)</span>
+            <span class="legend-item"><span class="swatch" style="background:#FFFFFF;"></span>VALID (≤ ${H}h)</span>
+            <span class="legend-item"><span class="swatch" style="background:#F0F0F0; border-style:dashed;"></span>OVER LIMIT (> ${H}h)</span>
+          `;
+
+          // Show binary tree up to depth 3 (8 leaves) + summary strip of all 2^n subsets
+          const treeDepth = Math.min(n, 3);
+          const width = 860;
+          const height = n <= 3 ? 250 : 320;
+          let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'JetBrains Mono', monospace;">`;
+
+          // Draw binary decision tree levels 0..treeDepth
+          const levelY = [34, 96, 158, 220];
+          const winBits = chapters.map((_, idx) => (res.picked.includes(idx) ? '1' : '0')).join('');
+
+          for (let d = 0; d < treeDepth; d++) {
+            const nodesCount = 1 << d;
+            const ch = chapters[d];
+            svg += `<text x="12" y="${(levelY[d] + levelY[d + 1]) / 2 + 4}" font-size="11" font-weight="700" fill="#525252">CH.${d + 1}: ${escapeHtml(ch.name)} (${ch.hours}h)</text>`;
+
+            for (let k = 0; k < nodesCount; k++) {
+              const x1 = 190 + ((k + 0.5) / nodesCount) * 640;
+              const y1 = levelY[d];
+              const leftChildIdx = k * 2;
+              const rightChildIdx = k * 2 + 1;
+              const xLeft = 190 + ((leftChildIdx + 0.5) / (nodesCount * 2)) * 640;
+              const xRight = 190 + ((rightChildIdx + 0.5) / (nodesCount * 2)) * 640;
+              const y2 = levelY[d + 1];
+
+              const prefix = k.toString(2).padStart(d, '0');
+              const leftPrefix = d === 0 ? '1' : prefix + '1';
+              const rightPrefix = d === 0 ? '0' : prefix + '0';
+              const leftIsWin = winBits.startsWith(leftPrefix);
+              const rightIsWin = winBits.startsWith(rightPrefix);
+
+              // Left edge (Study = 1)
+              svg += `<line x1="${x1}" y1="${y1}" x2="${xLeft}" y2="${y2}" stroke="${leftIsWin ? '#FF3300' : '#0A0A0A'}" stroke-width="${leftIsWin ? 3 : 1.5}"/>`;
+              // Right edge (Skip = 0)
+              svg += `<line x1="${x1}" y1="${y1}" x2="${xRight}" y2="${y2}" stroke="${rightIsWin ? '#FF3300' : '#A3A3A3'}" stroke-width="${rightIsWin ? 3 : 1.2}" stroke-dasharray="${rightIsWin ? '' : '3,3'}"/>`;
+
+              if (d === 0) {
+                svg += `<text x="${(x1 + xLeft) / 2 - 42}" y="${(y1 + y2) / 2}" font-size="10" font-weight="700" fill="#0A0A0A">STUDY (+${ch.hours}h)</text>`;
+                svg += `<text x="${(x1 + xRight) / 2 + 10}" y="${(y1 + y2) / 2}" font-size="10" fill="#525252">SKIP (0h)</text>`;
+              }
+            }
+          }
+
+          // Draw nodes for levels 0..treeDepth
+          for (let d = 0; d <= treeDepth; d++) {
+            const nodesCount = 1 << d;
+            for (let k = 0; k < nodesCount; k++) {
+              const cx = 190 + ((k + 0.5) / nodesCount) * 640;
+              const cy = levelY[d];
+              const bits = d === 0 ? '' : k.toString(2).padStart(d, '0');
+              let hrs = 0;
+              let mrk = 0;
+              for (let b = 0; b < d; b++) {
+                if (bits[b] === '1') {
+                  hrs += chapters[b].hours;
+                  mrk += chapters[b].marks;
+                }
+              }
+              const isWinPath = winBits.startsWith(bits);
+              const over = hrs > H;
+              const fill = isWinPath ? '#FF3300' : (over ? '#F0F0F0' : '#FFFFFF');
+              const stroke = isWinPath ? '#0A0A0A' : (over ? '#A3A3A3' : '#0A0A0A');
+              const textColor = isWinPath ? '#FFFFFF' : (over ? '#737373' : '#0A0A0A');
+
+              if (d < treeDepth) {
+                svg += `<circle cx="${cx}" cy="${cy}" r="11" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+                svg += `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="${textColor}">${hrs}h</text>`;
+              } else {
+                const boxW = Math.min(68, 600 / nodesCount);
+                svg += `<rect x="${cx - boxW / 2}" y="${cy - 14}" width="${boxW}" height="28" fill="${fill}" stroke="${stroke}" stroke-width="${isWinPath ? 2.5 : 1.5}"/>`;
+                svg += `<text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="9" font-weight="700" fill="${textColor}">${hrs}h/${mrk}m</text>`;
+                svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="8" fill="${textColor}">${over ? 'OVER' : (isWinPath && n <= 3 ? 'BEST' : 'OK')}</text>`;
+              }
+            }
+          }
+
+          if (n > 3) {
+            svg += `<rect x="12" y="256" width="836" height="48" fill="#F7F7F7" stroke="#0A0A0A" stroke-width="1.5"/>`;
+            svg += `<text x="26" y="276" font-size="11" font-weight="700" fill="#0A0A0A">FULL ENUMERATION: Checked all 2^${n} = ${1 << n} combinations.</text>`;
+            svg += `<text x="26" y="294" font-size="11" fill="#FF3300" font-weight="700">WINNER: [${res.picked.map(i => escapeHtml(chapters[i].name)).join(' + ') || 'None'}] → ${res.hours}h used / ${res.marks} marks scored.</text>`;
+          }
+
+          svg += `</svg>`;
+          el.svgContainer.innerHTML = svg;
+          return;
+        }
+
+        if (algo === 'greedy') {
+          const res = state.results.greedy;
+          el.diagramTitle.textContent = ALGO_META.greedy.diagramTitle;
+          el.diagramLegend.innerHTML = `
+            <span class="legend-item"><span class="swatch" style="background:#FF3300;"></span>SELECTED BY GREEDY</span>
+            <span class="legend-item"><span class="swatch" style="background:#E5E5E5;"></span>SKIPPED (DOES NOT FIT)</span>
+          `;
+
+          const maxRatio = Math.max(...res.decisions.map(d => d.ratio), 1);
+          const rowH = 34;
+          const height = 115 + res.decisions.length * rowH;
+          const width = 860;
+
+          let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'JetBrains Mono', monospace;">`;
+          svg += `<text x="12" y="22" font-size="11" font-weight="700" fill="#0A0A0A">STEP 1: SORTED BY EFFICIENCY RATIO (MARKS ÷ HOURS)</text>`;
+
+          res.decisions.forEach((d, idx) => {
+            const y = 38 + idx * rowH;
+            const barMaxW = 430;
+            const barW = Math.max(18, (d.ratio / maxRatio) * barMaxW);
+            const fill = d.taken ? '#FF3300' : '#E5E5E5';
+            const badgeText = d.taken ? `STUDIED (+${d.hours}h, +${d.marks}m)` : `SKIPPED (Needs ${d.hours}h)`;
+
+            svg += `<text x="12" y="${y + 17}" font-size="11" font-weight="700" fill="#0A0A0A">${idx + 1}. ${escapeHtml(d.name)}</text>`;
+            svg += `<rect x="210" y="${y + 2}" width="${barW}" height="22" fill="${fill}" stroke="#0A0A0A" stroke-width="1.5"/>`;
+            svg += `<text x="${218 + barW}" y="${y + 17}" font-size="10.5" font-weight="700" fill="${d.taken ? '#FF3300' : '#525252'}">${d.ratio.toFixed(2)} m/hr — ${badgeText}</text>`;
+          });
+
+          // Capacity Meter Bar at Bottom
+          const meterY = 52 + res.decisions.length * rowH;
+          const meterW = 836;
+          svg += `<text x="12" y="${meterY}" font-size="11" font-weight="700" fill="#0A0A0A">STEP 2: FILLING YOUR ${H}-HOUR STUDY BUDGET (${res.hours}/${H} HRS USED, ${H - res.hours} HRS UNUSED)</text>`;
+          svg += `<rect x="12" y="${meterY + 10}" width="${meterW}" height="32" fill="#F7F7F7" stroke="#0A0A0A" stroke-width="2"/>`;
+
+          let cursorX = 12;
+          res.decisions.filter(d => d.taken).forEach(d => {
+            const segW = (d.hours / H) * meterW;
+            svg += `<rect x="${cursorX}" y="${meterY + 10}" width="${segW}" height="32" fill="#FF3300" stroke="#0A0A0A" stroke-width="2"/>`;
+            svg += `<text x="${cursorX + segW / 2}" y="${meterY + 30}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">${escapeHtml(d.name)} (${d.hours}h)</text>`;
+            cursorX += segW;
+          });
+
+          if (res.hours < H) {
+            const unusedW = ((H - res.hours) / H) * meterW;
+            svg += `<text x="${cursorX + unusedW / 2}" y="${meterY + 30}" text-anchor="middle" font-size="10" font-weight="700" fill="#525252">UNUSED (${H - res.hours}h)</text>`;
+          }
+
+          svg += `</svg>`;
+          el.svgContainer.innerHTML = svg;
+          return;
+        }
+
+        if (algo === 'backtracking') {
+          const res = state.results.backtracking;
+          const bruteOps = state.results.bruteforce.ops;
+          el.diagramTitle.textContent = ALGO_META.backtracking.diagramTitle;
+          el.diagramLegend.innerHTML = `
+            <span class="legend-item"><span class="swatch" style="background:#FF3300;"></span>PRUNED DEAD-END (SAVED WORK)</span>
+            <span class="legend-item"><span class="swatch" style="background:#0A0A0A;"></span>VALID PATH EXPLORED</span>
+          `;
+
+          const width = 860;
+          const prunedList = res.treeEvents.filter(e => e.status.startsWith('pruned'));
+          const shownPruned = prunedList.slice(0, 4);
+          const height = 215 + (shownPruned.length > 0 ? 35 + shownPruned.length * 24 : 30);
+
+          let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'JetBrains Mono', monospace;">`;
+
+          // Visual comparison bar: Brute Force states vs Backtracking states
+          svg += `<text x="12" y="22" font-size="11" font-weight="700" fill="#0A0A0A">SEARCH SPACE REDUCTION: BACKTRACKING VISITED ${res.ops} STATES VS. ${bruteOps} IN BRUTE FORCE</text>`;
+          const maxBar = 620;
+          const btW = Math.max(24, (res.ops / Math.max(bruteOps, 1)) * maxBar);
+
+          svg += `<text x="12" y="48" font-size="10.5" fill="#525252">Brute Force (All):</text>`;
+          svg += `<rect x="175" y="35" width="${maxBar}" height="18" fill="#E5E5E5" stroke="#0A0A0A" stroke-width="1.5"/>`;
+          svg += `<text x="${183 + maxBar}" y="48" font-size="10.5" font-weight="700" fill="#0A0A0A">${bruteOps}</text>`;
+
+          svg += `<text x="12" y="74" font-size="10.5" font-weight="700" fill="#0A0A0A">Backtracking:</text>`;
+          svg += `<rect x="175" y="61" width="${btW}" height="18" fill="#FF3300" stroke="#0A0A0A" stroke-width="1.5"/>`;
+          svg += `<text x="${183 + btW}" y="74" font-size="10.5" font-weight="700" fill="#FF3300">${res.ops} states</text>`;
+
+          // Illustrative Decision Fork Diagram
+          svg += `<rect x="12" y="96" width="836" height="96" fill="#F7F7F7" stroke="#0A0A0A" stroke-width="1.5"/>`;
+          svg += `<circle cx="95" cy="144" r="16" fill="#0A0A0A"/>`;
+          svg += `<text x="95" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">START</text>`;
+
+          // Upper valid path
+          svg += `<line x1="111" y1="138" x2="270" y2="118" stroke="#0A0A0A" stroke-width="2"/>`;
+          svg += `<rect x="270" y="104" width="240" height="28" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.5"/>`;
+          svg += `<text x="280" y="122" font-size="10" font-weight="700" fill="#0A0A0A">VALID: Hours ≤ ${H}h → Keep Exploring</text>`;
+          svg += `<line x1="510" y1="118" x2="620" y2="118" stroke="#FF3300" stroke-width="2.5"/>`;
+          svg += `<rect x="620" y="104" width="212" height="28" fill="#FF3300" stroke="#0A0A0A" stroke-width="1.5"/>`;
+          svg += `<text x="630" y="122" font-size="10" font-weight="700" fill="#FFFFFF">BEST: ${res.marks} MARKS (${res.hours}h)</text>`;
+
+          // Lower pruned path
+          svg += `<line x1="111" y1="150" x2="270" y2="170" stroke="#FF3300" stroke-width="2" stroke-dasharray="4,3"/>`;
+          svg += `<rect x="270" y="156" width="320" height="28" fill="#FFE5DE" stroke="#FF3300" stroke-width="1.5"/>`;
+          svg += `<text x="280" y="174" font-size="10" font-weight="700" fill="#FF3300">✕ PRUNED: Over ${H}h Limit or Weak Bound</text>`;
+          svg += `<text x="605" y="174" font-size="10" fill="#525252">(Subtree skipped immediately)</text>`;
+
+          // Concrete Pruned Branches Log
+          let logY = 214;
+          svg += `<text x="12" y="${logY}" font-size="11" font-weight="700" fill="#0A0A0A">PRUNED BRANCHES DETECTED ON YOUR INPUT (${prunedList.length} TOTAL CUTOFFS):</text>`;
+          if (shownPruned.length === 0) {
+            svg += `<text x="12" y="${logY + 22}" font-size="10.5" fill="#525252">All chapter combinations fit within ${H} hours—no over-budget cutoffs needed.</text>`;
+          } else {
+            shownPruned.forEach((p, idx) => {
+              const y = logY + 22 + idx * 22;
+              svg += `<text x="12" y="${y}" font-size="10.5" fill="#FF3300" font-weight="700">✕ Depth ${p.depth}: ${escapeHtml(p.label)} — cut off without exploring deeper chapters</text>`;
+            });
+          }
+
+          svg += `</svg>`;
+          el.svgContainer.innerHTML = svg;
+          return;
+        }
+
+        // Dynamic Programming Subproblem Dependency Diagram
+        el.diagramTitle.textContent = ALGO_META.dp.diagramTitle;
+        el.diagramLegend.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#E5E5E5; border-style:dashed;"></span>OPTION 1: SKIP CHAPTER (FROM ABOVE)</span>
+          <span class="legend-item"><span class="swatch" style="background:#FFE5DE; border-color:#FF3300; border-style:dashed;"></span>OPTION 2: STUDY CHAPTER (UPPER-LEFT + MARKS)</span>
+          <span class="legend-item"><span class="swatch" style="background:#FF3300;"></span>WINNER CELL dp[i][h]</span>
+        `;
+
+        const sampleCh = chapters[0] || { name: 'Chapter 1', hours: 2, marks: 5 };
+        const width = 860;
+        const height = 195;
+        let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'JetBrains Mono', monospace;">`;
+
+        // Parent 2: Study (Upper-left)
+        svg += `<rect x="24" y="20" width="265" height="58" fill="#FFE5DE" stroke="#FF3300" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<text x="38" y="43" font-size="11" font-weight="700" fill="#FF3300">OPTION 2: STUDY CHAPTER i</text>`;
+        svg += `<text x="38" y="62" font-size="10.5" fill="#0A0A0A">dp[i - 1][h - hours] + marks</text>`;
+
+        // Parent 1: Skip (Directly above)
+        svg += `<rect x="470" y="20" width="265" height="58" fill="#E5E5E5" stroke="#0A0A0A" stroke-width="2" stroke-dasharray="5,3"/>`;
+        svg += `<text x="484" y="43" font-size="11" font-weight="700" fill="#0A0A0A">OPTION 1: SKIP CHAPTER i</text>`;
+        svg += `<text x="484" y="62" font-size="10.5" fill="#0A0A0A">dp[i - 1][h] (same hours, 0 new marks)</text>`;
+
+        // Target cell dp[i][h]
+        svg += `<rect x="470" y="122" width="265" height="56" fill="#FF3300" stroke="#0A0A0A" stroke-width="2"/>`;
+        svg += `<text x="484" y="145" font-size="11.5" font-weight="700" fill="#FFFFFF">CELL dp[i][h] = MAX(OPT 1, OPT 2)</text>`;
+        svg += `<text x="484" y="164" font-size="10" fill="#FFFFFF">Click any table cell below to see live values!</text>`;
+
+        // Connecting arrows
+        svg += `<line x1="289" y1="68" x2="466" y2="144" stroke="#FF3300" stroke-width="2.5"/>`;
+        svg += `<polygon points="470,146 458,146 463,137" fill="#FF3300"/>`;
+
+        svg += `<line x1="602" y1="78" x2="602" y2="118" stroke="#0A0A0A" stroke-width="2.5"/>`;
+        svg += `<polygon points="602,122 597,112 607,112" fill="#0A0A0A"/>`;
+
+        svg += `<text x="24" y="142" font-size="10.5" font-weight="700" fill="#0A0A0A">EXAMPLE (${escapeHtml(sampleCh.name)}):</text>`;
+        svg += `<text x="24" y="160" font-size="10" fill="#525252">If hours (${sampleCh.hours}h) ≤ h, pick higher of Option 1 or Option 2.</text>`;
+        svg += `<text x="24" y="176" font-size="10" fill="#525252">Otherwise, chapter doesn't fit → copy Option 1.</text>`;
+
+        svg += `</svg>`;
+        el.svgContainer.innerHTML = svg;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. PYTHON 3 CODE GENERATOR (DYNAMICALLY INJECTS USER INPUT)
+      // -----------------------------------------------------------------------
+      function getPythonCode(algo, chapters, H) {
+        const listStr = chapters
+          .map(c => `    (${JSON.stringify(c.name)}, ${c.hours}, ${c.marks})`)
+          .join(',\n');
+
+        const header = `# Exam Study Time Optimizer — ${ALGO_META[algo].heading}\n` +
+          `H = ${H}  # Available study hours\n` +
+          `chapters = [\n${listStr}\n]\n\n`;
+
+        if (algo === 'bruteforce') {
+          return header +
+`def solve_brute_force(chapters, H):
+    """Checks all 2^n subsets of chapters to find the maximum marks within H hours."""
+    n = len(chapters)
+    best_marks = 0
+    best_plan = []
+
+    for mask in range(1 << n):
+        total_hours = 0
+        total_marks = 0
+        chosen = []
+
+        for i in range(n):
+            if (mask >> i) & 1:
+                name, hrs, mrk = chapters[i]
+                total_hours += hrs
+                total_marks += mrk
+                chosen.append(name)
+
+        if total_hours <= H and total_marks > best_marks:
+            best_marks = total_marks
+            best_plan = chosen
+
+    return best_marks, best_plan
+
+marks, plan = solve_brute_force(chapters, H)
+print(f"Max Marks: {marks} | Study Plan: {plan}")`;
+        }
+
+        if (algo === 'greedy') {
+          return header +
+`def solve_greedy(chapters, H):
+    """Sorts chapters by Marks/Hour ratio and picks greedily while hours remain."""
+    # Sort descending by marks per hour
+    ranked = sorted(chapters, key=lambda c: c[2] / c[1], reverse=True)
+
+    rem_hours = H
+    total_marks = 0
+    plan = []
+
+    for name, hrs, mrk in ranked:
+        if hrs <= rem_hours:
+            rem_hours -= hrs
+            total_marks += mrk
+            plan.append(name)
+
+    return total_marks, plan
+
+marks, plan = solve_greedy(chapters, H)
+print(f"Greedy Marks: {marks} | Study Plan: {plan}")`;
+        }
+
+        if (algo === 'backtracking') {
+          return header +
+`def solve_backtracking(chapters, H):
+    """Explores Study vs. Skip decisions and prunes over-limit or low-bound paths."""
+    n = len(chapters)
+    # Suffix sums give upper bound of remaining possible marks
+    suffix = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        suffix[i] = suffix[i + 1] + chapters[i][2]
+
+    best_marks = 0
+    best_plan = []
+
+    def backtrack(i, cur_hrs, cur_mrk, chosen):
+        nonlocal best_marks, best_plan
+        if cur_mrk > best_marks:
+            best_marks = cur_mrk
+            best_plan = list(chosen)
+
+        # Prune if all chapters checked or upper bound cannot beat best_marks
+        if i == n or cur_mrk + suffix[i] <= best_marks:
+            return
+
+        name, hrs, mrk = chapters[i]
+        # Branch 1: Study chapter i (only if within H hours)
+        if cur_hrs + hrs <= H:
+            chosen.append(name)
+            backtrack(i + 1, cur_hrs + hrs, cur_mrk + mrk, chosen)
+            chosen.pop()
+
+        # Branch 2: Skip chapter i
+        backtrack(i + 1, cur_hrs, cur_mrk, chosen)
+
+    backtrack(0, 0, 0, [])
+    return best_marks, best_plan
+
+marks, plan = solve_backtracking(chapters, H)
+print(f"Max Marks: {marks} | Study Plan: {plan}")`;
+        }
+
+        return header +
+`def solve_dynamic_programming(chapters, H):
+    """Builds a (n+1) x (H+1) DP table to compute the exact optimal study plan."""
+    n = len(chapters)
+    dp = [[0] * (H + 1) for _ in range(n + 1)]
+
+    # Fill DP table row by row
+    for i in range(1, n + 1):
+        name, hrs, mrk = chapters[i - 1]
+        for h in range(H + 1):
+            if hrs <= h:
+                dp[i][h] = max(dp[i - 1][h], dp[i - 1][h - hrs] + mrk)
+            else:
+                dp[i][h] = dp[i - 1][h]
+
+    # Traceback from dp[n][H] to recover selected chapters
+    h = H
+    plan = []
+    for i in range(n, 0, -1):
+        name, hrs, mrk = chapters[i - 1]
+        if h >= hrs and dp[i][h] == dp[i - 1][h - hrs] + mrk and dp[i][h] != dp[i - 1][h]:
+            plan.append(name)
+            h -= hrs
+
+    return dp[n][H], plan[::-1]
+
+marks, plan = solve_dynamic_programming(chapters, H)
+print(f"Max Marks: {marks} | Study Plan: {plan}")`;
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. INPUT TABLE RENDERING & VALIDATION
+      // -----------------------------------------------------------------------
+      function updateRatios() {
+        const rows = el.tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+          const h = Number(row.querySelector('.inp-h').value);
+          const m = Number(row.querySelector('.inp-m').value);
+          row.querySelector('.ratio-tag').textContent = (h > 0 && m > 0) ? `${(m / h).toFixed(2)} m/hr` : '--';
+        });
+        el.chapterCounter.textContent = `${rows.length} of 8 chapters`;
+      }
+
+      function renderChaptersTable(list) {
+        el.tbody.innerHTML = '';
+        list.forEach(ch => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="text" class="cell-input inp-name" value="${escapeHtml(ch.name)}" required></td>
+            <td><input type="number" class="cell-input num inp-h" min="1" max="15" value="${ch.hours}" required></td>
+            <td><input type="number" class="cell-input num inp-m" min="1" max="100" value="${ch.marks}" required></td>
+            <td class="ratio-tag">${(ch.marks / ch.hours).toFixed(2)} m/hr</td>
+            <td style="text-align: right;"><button type="button" class="btn btn-del">DELETE</button></td>
+          `;
+          tr.querySelector('.btn-del').addEventListener('click', () => {
+            if (el.tbody.querySelectorAll('tr').length <= 1) {
+              showError('At least 1 exam chapter is required.');
+              return;
+            }
+            hideError();
+            tr.remove();
+            updateRatios();
+          });
+          tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateRatios));
+          el.tbody.appendChild(tr);
+        });
+        updateRatios();
+      }
+
+      function showError(msg) {
+        el.errorMsg.textContent = msg;
+        el.errorBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        el.errorBanner.classList.add('hidden');
+      }
+
+      function validateAndRun() {
+        const rawH = el.hoursInput.value.trim();
+        const H = Number(rawH);
+        if (!rawH || !Number.isInteger(H) || H < 1 || H > 15) {
+          showError('Available Study Hours must be a whole number between 1 and 15.');
+          return;
+        }
+
+        const rows = el.tbody.querySelectorAll('tr');
+        if (rows.length < 1 || rows.length > 8) {
+          showError('Please provide between 1 and 8 exam chapters.');
+          return;
+        }
+
+        const chapters = [];
+        for (let i = 0; i < rows.length; i++) {
+          const name = rows[i].querySelector('.inp-name').value.trim();
+          const hRaw = rows[i].querySelector('.inp-h').value.trim();
+          const mRaw = rows[i].querySelector('.inp-m').value.trim();
+          const hours = Number(hRaw);
+          const marks = Number(mRaw);
+
+          if (!name) {
+            showError(`Row ${i + 1}: Chapter name cannot be empty.`);
+            return;
+          }
+          if (!hRaw || !Number.isInteger(hours) || hours < 1 || hours > 15) {
+            showError(`"${name}": Study hours must be a whole number between 1 and 15.`);
+            return;
+          }
+          if (!mRaw || !Number.isInteger(marks) || marks < 1 || marks > 100) {
+            showError(`"${name}": Expected exam marks must be a whole number between 1 and 100.`);
+            return;
+          }
+          chapters.push({ name, hours, marks });
+        }
+
+        hideError();
+        state.hours = H;
+        state.chapters = chapters;
+        state.results = {
+          bruteforce: solveBruteForce(chapters, H),
+          greedy: solveGreedy(chapters, H),
+          backtracking: solveBacktracking(chapters, H),
+          dp: solveDP(chapters, H)
+        };
+        renderActiveTab();
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. RENDER ACTIVE ALGORITHM VIEW & INTERACTIVE DP TABLE
+      // -----------------------------------------------------------------------
+      function renderActiveTab() {
+        const algo = state.activeAlgo;
+        const meta = ALGO_META[algo];
+        const res = state.results[algo];
+        const optimalMarks = state.results.dp.marks;
+
+        el.tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.algo === algo));
+
+        // Update Summary Strip
+        el.mMarks.textContent = `${res.marks} MARKS`;
+        el.mHours.textContent = `${res.hours} / ${state.hours} HRS`;
+        el.mChapters.textContent = res.picked.length
+          ? res.picked.map(i => state.chapters[i].name).join(', ')
+          : 'None fit';
+        el.mOps.textContent = `${res.ops} ops`;
+        el.mBigo.textContent = `${meta.time} / ${meta.space}`;
+        el.activeHeading.textContent = meta.heading;
+
+        // Toggle Visual Walkthrough vs Python Code
+        const isPython = state.subView === 'python';
+        el.panelVisual.classList.toggle('hidden', isPython);
+        el.panelPython.classList.toggle('hidden', !isPython);
+        el.btnViewVisual.classList.toggle('active', !isPython);
+        el.btnViewPython.classList.toggle('active', isPython);
+
+        if (isPython) {
+          el.pythonTitle.textContent = `${meta.heading} — Python 3 Code`;
+          el.pythonCode.textContent = getPythonCode(algo, state.chapters, state.hours);
+          return;
+        }
+
+        // Render Plain-English Steps
+        el.algoSteps.innerHTML = meta.steps.map(s => `<li><span>${escapeHtml(s)}</span></li>`).join('');
+
+        // Greedy Trap Warning Callout
+        if (algo === 'greedy' && res.marks < optimalMarks) {
+          el.greedyNote.classList.remove('hidden');
+          el.greedyNote.innerHTML = `<strong>GREEDY TRAP DETECTED:</strong> Greedy scored <strong>${res.marks} marks</strong> (${res.hours}/${state.hours} hrs used), missing <strong>${optimalMarks - res.marks} marks</strong> compared to the optimal schedule (${optimalMarks} marks) because picking the highest marks/hr topic first left ${state.hours - res.hours} study hours unused.`;
+        } else {
+          el.greedyNote.classList.add('hidden');
+        }
+
+        // Render Dynamic SVG Diagram
+        renderAlgorithmDiagram(algo);
+
+        // Render DP Table on Tab 4
+        if (algo === 'dp') {
+          el.dpContainer.classList.remove('hidden');
+          renderDPTable();
+        } else {
+          el.dpContainer.classList.add('hidden');
+        }
+      }
+
+      function renderDPTable() {
+        const { dp, trace } = state.results.dp;
+        const H = state.hours;
+        const n = state.chapters.length;
+
+        let html = '<thead><tr><th>CHAPTER (i) \\ STUDY HOURS (h)</th>';
+        for (let h = 0; h <= H; h++) html += `<th>${h}h</th>`;
+        html += '</tr></thead><tbody>';
+
+        for (let i = 0; i <= n; i++) {
+          const ch = i > 0 ? state.chapters[i - 1] : null;
+          const label = i === 0
+            ? '0: No Chapters'
+            : `${i}: ${escapeHtml(ch.name)} (${ch.hours}h, ${ch.marks}m)`;
+          html += `<tr><td class="row-head">${label}</td>`;
+
+          for (let h = 0; h <= H; h++) {
+            const mark = trace.get(`${i},${h}`);
+            const cls = mark === 'chosen' ? 'dp-cell chosen' : (mark === 'skip' ? 'dp-cell trace-skip' : 'dp-cell');
+            html += `<td class="${cls}" data-i="${i}" data-h="${h}">${dp[i][h]}</td>`;
+          }
+          html += '</tr>';
+        }
+        html += '</tbody>';
+        el.dpTable.innerHTML = html;
+
+        const cells = el.dpTable.querySelectorAll('.dp-cell');
+
+        function inspectCell(i, h) {
+          cells.forEach(c => c.classList.remove('active-inspect', 'parent-skip', 'parent-study'));
+          const target = el.dpTable.querySelector(`.dp-cell[data-i="${i}"][data-h="${h}"]`);
+          if (target) target.classList.add('active-inspect');
+
+          const val = dp[i][h];
+          if (i === 0) {
+            el.dpInspector.textContent = `dp[0][${h}] = 0 marks — Base case: 0 chapters studied gives 0 marks for any hour budget.`;
+            return;
+          }
+
+          const ch = state.chapters[i - 1];
+          const skipParent = el.dpTable.querySelector(`.dp-cell[data-i="${i - 1}"][data-h="${h}"]`);
+          if (skipParent) skipParent.classList.add('parent-skip');
+
+          if (ch.hours > h) {
+            el.dpInspector.textContent =
+              `dp[${i}][${h}] = ${val} marks — "${ch.name}" needs ${ch.hours}h (> ${h}h available), so we SKIP and copy dp[${i - 1}][${h}] = ${dp[i - 1][h]}.`;
+          } else {
+            const studyParent = el.dpTable.querySelector(`.dp-cell[data-i="${i - 1}"][data-h="${h - ch.hours}"]`);
+            if (studyParent) studyParent.classList.add('parent-study');
+
+            const skipVal = dp[i - 1][h];
+            const studyVal = dp[i - 1][h - ch.hours] + ch.marks;
+            const decision = studyVal > skipVal ? `STUDY "${ch.name}"` : 'SKIP';
+            el.dpInspector.textContent =
+              `dp[${i}][${h}] = max(Skip: dp[${i - 1}][${h}]=${skipVal}, Study: dp[${i - 1}][${h - ch.hours}]+${ch.marks}=${studyVal}) = ${val} marks → ${decision}.`;
+          }
+        }
+
+        cells.forEach(cell => {
+          const i = Number(cell.dataset.i);
+          const h = Number(cell.dataset.h);
+          cell.addEventListener('mouseenter', () => inspectCell(i, h));
+          cell.addEventListener('click', () => inspectCell(i, h));
+        });
+
+        inspectCell(n, H);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. EVENT LISTENERS & INITIALIZATION
+      // -----------------------------------------------------------------------
+      el.btnBalanced.addEventListener('click', () => {
+        el.hoursInput.value = BALANCED_PRESET.hours;
+        renderChaptersTable(BALANCED_PRESET.chapters);
+        validateAndRun();
+      });
+
+      el.btnTrap.addEventListener('click', () => {
+        el.hoursInput.value = GREEDY_TRAP_PRESET.hours;
+        renderChaptersTable(GREEDY_TRAP_PRESET.chapters);
+        state.activeAlgo = 'greedy';
+        validateAndRun();
+      });
+
+      el.btnAdd.addEventListener('click', () => {
+        const rows = el.tbody.querySelectorAll('tr');
+        if (rows.length >= 8) {
+          showError('Maximum 8 chapters allowed to keep the tree diagrams and DP table clean.');
+          return;
+        }
+        hideError();
+        const current = Array.from(rows).map(r => ({
+          name: r.querySelector('.inp-name').value,
+          hours: Number(r.querySelector('.inp-h').value) || 2,
+          marks: Number(r.querySelector('.inp-m').value) || 5
+        }));
+        const letter = String.fromCharCode(65 + current.length);
+        current.push({ name: `Chapter ${letter}`, hours: 2, marks: 5 });
+        renderChaptersTable(current);
+      });
+
+      el.form.addEventListener('submit', e => {
+        e.preventDefault();
+        validateAndRun();
+      });
+
+      el.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeAlgo = btn.dataset.algo;
+          renderActiveTab();
+        });
+      });
+
+      el.btnViewVisual.addEventListener('click', () => {
+        state.subView = 'visual';
+        renderActiveTab();
+      });
+
+      el.btnViewPython.addEventListener('click', () => {
+        state.subView = 'python';
+        renderActiveTab();
+      });
+
+      el.btnCopy.addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = el.pythonCode.textContent;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          el.copyBadge.classList.remove('hidden');
+          setTimeout(() => el.copyBadge.classList.add('hidden'), 2000);
+        } catch (err) {
+          showError('Press Ctrl+C / Cmd+C to copy the Python code.');
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+
+      renderChaptersTable(BALANCED_PRESET.chapters);
+      validateAndRun();
+    })();
+  </script>
 </body>
 </html>

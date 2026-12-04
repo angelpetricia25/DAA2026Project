@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>ExamForge | Timetable Algorithm Explorer</title>
+  <link rel="icon" type="image/png" href="./ExamForgelogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">E<span>F</span></span>
+        <span><strong>examforge</strong><small>ALGORITHM EXPLORER</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="#workspace"><span class="nav-icon">▦</span> Scheduler</a>
+      <a class="nav-item" href="#algorithms"><span class="nav-icon">⌘</span> Algorithm lab</a>
+      <a class="nav-item" href="#comparison"><span class="nav-icon">▥</span> Comparison</a>
+      <a class="nav-item" href="#analysis"><span class="nav-icon">▤</span> Analysis dashboard</a>
+      <div class="sidebar-bottom">
+        <div class="side-note"><span class="live-dot"></span> LOCAL DEMO MODE</div>
+        <p>Built to explore graph coloring through four algorithmic approaches.</p>
+        <span class="version">EXAMFORGE · v1.0</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">WORKSPACE <span>/</span> EXAM SCHEDULER</div>
+        <div class="topbar-right"><span class="status-pill"><i></i> Ready to calculate</span><span class="avatar">EF</span></div>
+      </header>
+
+      <section class="hero" id="workspace">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> GRAPH COLORING · DAA PROJECT</div>
+          <h1>Make room for<br><em>every exam.</em></h1>
+          <p class="hero-text">Turn student enrolments into a conflict graph, then explore four ways to build a valid examination timetable.</p>
+          <div class="hero-tags"><span>01 / MODEL</span><span>02 / OPTIMIZE</span><span>03 / COMPARE</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="node n1">M</div><div class="node n2">D</div><div class="node n3">W</div><div class="node n4">L</div><div class="node n5">E</div>
+          <svg viewBox="0 0 360 250"><path d="M180 40 L85 115 L270 110 L125 205 L180 40 M85 115 L125 205 M270 110 L125 205 M180 40 L270 110" /></svg>
+          <div class="art-caption">CONFLICT NETWORK <b>● LIVE MODEL</b></div>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div><div class="eyebrow">01 — DEFINE THE INPUT</div><h2>Your examination data</h2><p>Enter subjects and student registrations. Shared students create scheduling conflicts.</p></div>
+        <button class="btn btn-ghost" id="loadSample">↻ Load sample data</button>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="panel input-panel">
+          <div class="panel-title"><div><span class="step">A</span><h3>Examinations</h3></div><span class="muted" id="examCount">5 subjects</span></div>
+          <div class="inline-form">
+            <input id="examName" type="text" maxlength="40" placeholder="e.g. Data Structures" aria-label="Examination name" />
+            <button class="btn btn-primary" id="addExam">+ Add exam</button>
+          </div>
+          <div class="exam-list" id="examList"></div>
+          <div class="divider"></div>
+          <div class="panel-title"><div><span class="step">B</span><h3>Student enrolments</h3></div><span class="muted" id="studentCount">6 students</span></div>
+          <div class="form-grid">
+            <input id="studentId" type="text" maxlength="20" placeholder="Student ID (e.g. S007)" aria-label="Student ID" />
+            <button class="btn btn-secondary" id="addStudent">Add student</button>
+          </div>
+          <div class="enrolment-help">Select the exams each student is registered for. A shared registration creates an edge in the conflict graph.</div>
+          <div id="studentList" class="student-list"></div>
+          <div class="divider"></div>
+          <div class="panel-title"><div><span class="step">C</span><h3>Available time slots</h3></div><span class="muted">Maximum capacity</span></div>
+          <div class="slot-row">
+            <input id="slotCount" type="number" min="1" max="30" value="6" aria-label="Available time slots" />
+            <span>slots available to schedule exams</span>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary btn-wide" id="buildGraph">Build conflict graph <span>→</span></button>
+            <button class="btn btn-ghost" id="resetAll">Reset</button>
+          </div>
+          <div id="inputMessage" class="message" role="status"></div>
+        </div>
+
+        <div class="panel graph-panel">
+          <div class="panel-title"><div><span class="step">01</span><h3>Conflict graph</h3></div><span class="tag">UNDIRECTED</span></div>
+          <p class="panel-subtitle">Each node is an exam. An edge means at least one student is enrolled in both.</p>
+          <div id="graphCanvas" class="graph-canvas">
+            <div class="empty-graph"><div class="empty-symbol">⌘</div><strong>Your graph appears here</strong><span>Build the conflict graph from your enrolments.</span></div>
+          </div>
+          <div class="graph-legend"><span><i class="legend-node"></i> Examination</span><span><i class="legend-edge"></i> Shared student</span></div>
+          <div class="graph-stats">
+            <div><strong id="statExams">—</strong><span>EXAMS</span></div>
+            <div><strong id="statEdges">—</strong><span>CONFLICT EDGES</span></div>
+            <div><strong id="statStudents">—</strong><span>STUDENTS</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-heading algorithm-heading" id="algorithms">
+        <div><div class="eyebrow">02 — EXPLORE THE METHODS</div><h2>Four approaches. One problem.</h2><p>Run each method on the same graph and compare how it reaches a timetable.</p></div>
+        <button class="btn btn-primary" id="runAll">Run all algorithms ↗</button>
+      </section>
+
+      <section class="panel algorithm-panel">
+        <div class="algorithm-tabs" role="tablist">
+          <button class="algo-tab active" data-algo="brute" role="tab"><span class="tab-number">01</span><span>Brute force<small>Backtracking · Exact</small></span></button>
+          <button class="algo-tab" data-algo="greedy" role="tab"><span class="tab-number">02</span><span>Greedy<small>DSATUR · Heuristic</small></span></button>
+          <button class="algo-tab" data-algo="dp" role="tab"><span class="tab-number">03</span><span>Dynamic programming<small>Bitmask DP · Exact</small></span></button>
+          <button class="algo-tab" data-algo="divide" role="tab"><span class="tab-number">04</span><span>Divide &amp; conquer<small>Split &amp; combine · Exact</small></span></button>
+        </div>
+        <div class="algorithm-content" id="algorithmContent">
+          <div class="algo-intro">
+            <div><div class="eyebrow">SELECTED APPROACH</div><h3>Brute force with backtracking</h3><p>Systematically try color assignments, abandoning a branch as soon as it creates a conflict.</p></div>
+            <span class="method-badge exact">EXACT METHOD</span>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-card"><span>TIME COMPLEXITY</span><strong>O(K<sup>n</sup> · (n + m))</strong><small>Worst case for fixed K-color search across K values.</small></div>
+            <div class="detail-card"><span>SPACE COMPLEXITY</span><strong>O(n + m)</strong><small>Graph storage and recursive assignment state.</small></div>
+          </div>
+          <div class="steps-block"><h4>How it works</h4><ol id="stepList"><li>Start with the smallest possible number of slots.</li><li>Assign the next exam to a candidate slot.</li><li>If a neighboring exam already uses that slot, reject the choice.</li><li>Backtrack and try another slot until a valid coloring is found.</li></ol></div>
+          <div class="result-area" id="resultArea"><div class="result-placeholder">Build your conflict graph, then run an algorithm to see its timetable here.</div></div>
+          <div class="run-row"><span class="run-hint">Uses the current input graph</span><button class="btn btn-primary" id="runSelected">Run brute force ↗</button></div>
+        </div>
+      </section>
+
+      <section class="section-heading comparison-heading" id="comparison">
+        <div><div class="eyebrow">03 — EVALUATE THE RESULTS</div><h2>Performance comparison</h2><p>Compare validity, slot count, runtime and whether the method proves optimality.</p></div>
+      </section>
+      <section class="panel comparison-panel">
+        <div class="comparison-top"><div><h3>Algorithm scorecard</h3><p>Run all algorithms to populate this table.</p></div><span class="tag">SAME INPUT GRAPH</span></div>
+        <div class="table-wrap"><table><thead><tr><th>APPROACH</th><th>STATUS</th><th>SLOTS USED</th><th>RUNTIME</th><th>OPTIMALITY</th></tr></thead><tbody id="comparisonBody"><tr><td colspan="5" class="table-empty">No results yet. Run all algorithms to compare them.</td></tr></tbody></table></div>
+        <div class="comparison-foot"><span>Runtime is measured in this browser and may vary between runs.</span><span class="legend-exact">● Exact</span><span class="legend-heuristic">● Heuristic</span></div>
+      </section>
+
+
+      <section class="section-heading analysis-heading" id="analysis">
+        <div><div class="eyebrow">04 — MEASURE &amp; ANALYSE</div><h2>Algorithm analysis dashboard</h2><p>Compare measured results from the current graph. Run all four algorithms on the same input to populate the dashboard.</p></div>
+        <button class="btn btn-ghost" id="rerunAnalysis">↻ Run all again</button>
+      </section>
+      <section class="panel analysis-panel">
+        <div id="analysisStatus" class="analysis-status">Waiting for algorithm results. Build the graph and run all four algorithms.</div>
+        <div id="analysisWinners" class="analysis-winners"></div>
+        <div class="analysis-chart-grid">
+          <article class="analysis-chart-card"><div class="chart-title"><h3>Execution time</h3><span>milliseconds · measured</span></div><div id="runtimeChart" class="analysis-bars"></div></article>
+          <article class="analysis-chart-card"><div class="chart-title"><h3>Time slots used</h3><span>lower is better, valid results only</span></div><div id="slotsChart" class="analysis-bars"></div></article>
+          <article class="analysis-chart-card"><div class="chart-title"><h3>Reported work units</h3><span>algorithm-specific counters, not directly equivalent</span></div><div id="operationsChart" class="analysis-bars"></div></article>
+        </div>
+        <div class="analysis-table-wrap">
+          <h3>Measured results &amp; theoretical complexity</h3>
+          <div class="table-wrap"><table><thead><tr><th>ALGORITHM</th><th>RESULT</th><th>RUNTIME</th><th>WORK COUNTER</th><th>TIME COMPLEXITY</th><th>SPACE COMPLEXITY</th><th>OPTIMALITY</th></tr></thead><tbody id="analysisBody"><tr><td colspan="7" class="table-empty">No measurements yet.</td></tr></tbody></table></div>
+        </div>
+        <p class="analysis-footnote">Runtime is a single browser measurement and varies by device and browser load. The work counters differ by algorithm: search nodes, greedy assignments, DP subset evaluations, or divide-and-conquer enumeration/join checks. They are useful diagnostics, not a standardized operation count. Actual browser memory usage is not measured; space complexity shown here is theoretical.</p>
+      </section>
+
+      <section class="section-heading seating-heading" id="seating">
+        <div><div class="eyebrow">05 — ASSIGN THE SEATS</div><h2>Classroom &amp; seating arrangement</h2><p>Use registered students to allocate classrooms and generate individual seat maps for the selected timetable.</p></div>
+      </section>
+      <section class="panel seating-panel">
+        <div class="seating-config">
+          <label>Students per classroom
+            <input id="roomCapacity" type="number" min="1" max="500" value="30">
+          </label>
+          <label>Seats per row
+            <input id="seatColumns" type="number" min="1" max="20" value="6">
+          </label>
+          <label>Starting room number
+            <input id="roomStart" type="number" min="1" max="9999" value="101">
+          </label>
+          <button class="btn btn-primary" id="generateSeating">Generate seating plan ↗</button>
+        </div>
+        <p class="seating-note">Classrooms are reused across different time slots. Exams scheduled in the same time slot receive separate rooms. Students are taken directly from the enrolment records.</p>
+        <div id="seatingMessage" class="message" role="status">Run an algorithm first, then generate the seating plan.</div>
+        <div id="seatingResults" class="seating-results">
+          <div class="result-placeholder">Your classroom allocations and visual seat maps will appear here.</div>
+        </div>
+      </section>
+
+      <footer><span class="brand-mini">EXAMFORGE</span><span>Graph coloring, made explorable.</span><span>DAA PROJECT · 2026</span></footer>
+    </main>
+  </div>
+  <script src="js/algorithms.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

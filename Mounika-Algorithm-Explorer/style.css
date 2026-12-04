@@ -1,0 +1,485 @@
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f3f6fb;
+    color: #263248;
+    line-height: 1.6;
+}
+
+
+
+header {
+    background: linear-gradient(135deg,
+            #142442,
+            #2855a4);
+
+    color: white;
+    text-align: center;
+    padding: 45px 20px;
+}
+
+header h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 17px;
+    color: #dbe7ff;
+}
+
+
+
+main {
+    max-width: 1100px;
+    width: 90%;
+    margin: 35px auto;
+}
+
+
+
+section {
+    background-color: white;
+    padding: 28px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+section h2 {
+    font-size: 24px;
+    color: #1e3a68;
+    margin-bottom: 18px;
+
+    border-bottom: 2px solid #e8edf5;
+    padding-bottom: 10px;
+}
+
+section h3 {
+    color: #31558d;
+    margin-top: 18px;
+    margin-bottom: 10px;
+}
+
+section p {
+    margin-bottom: 12px;
+    color: #526078;
+}
+
+
+
+ul {
+    padding-left: 25px;
+    margin-bottom: 15px;
+}
+
+li {
+    margin-bottom: 8px;
+    color: #526078;
+}
+
+
+
+form {
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+
+    border: 1px solid #ccd5e2;
+    border-radius: 7px;
+
+    font-size: 15px;
+    margin-bottom: 15px;
+
+    outline: none;
+}
+
+input:focus {
+    border-color: #3975d7;
+
+    box-shadow: 0 0 5px rgba(57, 117, 215, 0.25);
+}
+
+
+
+.item-row {
+    display: grid;
+
+    grid-template-columns:
+        2fr 1fr 1fr;
+
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+
+
+
+button {
+    border: none;
+    padding: 12px 20px;
+
+    border-radius: 7px;
+
+    background-color: #2864cf;
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #174da9;
+    transform: translateY(-2px);
+}
+
+
+
+#add-item {
+    background-color: #15966b;
+    margin-right: 10px;
+}
+
+#add-item:hover {
+    background-color: #08734f;
+}
+
+
+/* Solve button */
+
+#solve-button {
+    background-color: #2864cf;
+}
+
+
+
+
+.algorithm-buttons {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.algorithm-buttons button {
+    min-height: 55px;
+    background-color: #315fae;
+}
+
+.algorithm-buttons button:hover {
+    background-color: #173e80;
+}
+
+
+/* ==================================
+   10. EXPLANATION DESIGN
+================================== */
+
+#algorithm-description {
+    background-color: #f3f7ff;
+    border-left: 4px solid #3475d5;
+
+    padding: 20px;
+    border-radius: 7px;
+
+    margin-bottom: 20px;
+}
+
+
+
+#result-output {
+    background-color: #f0f8f4;
+
+    border: 1px solid #ccebd8;
+    border-radius: 8px;
+
+    padding: 20px;
+}
+
+
+#error-message {
+    color: #dc2626;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+
+    margin-top: 20px;
+}
+
+th {
+    background-color: #1f467f;
+    color: white;
+
+    padding: 14px;
+    text-align: left;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #e1e6ef;
+}
+
+tbody tr:hover {
+    background-color: #f2f6fc;
+}
+
+
+
+footer {
+    background-color: #142442;
+    color: white;
+
+    text-align: center;
+    padding: 22px;
+
+    margin-top: 40px;
+}
+
+footer p {
+    color: #dbe7ff;
+}
+
+
+
+@media screen and (max-width: 768px) {
+
+    main {
+        width: 95%;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    section {
+        padding: 18px;
+    }
+
+    .algorithm-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .item-row {
+        display: grid;
+
+        grid-template-columns: 2fr 1fr 1fr auto;
+
+        gap: 12px;
+        margin-bottom: 12px;
+        align-items: start;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 9px;
+    }
+
+}
+
+/* Remove item button */
+
+.remove-item {
+    background-color: #dc3545;
+    padding: 12px 15px;
+}
+
+.remove-item:hover {
+    background-color: #b02a37;
+}
+
+.remove-item:disabled {
+    background-color: #aeb5bf;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Mobile form layout */
+
+@media screen and (max-width: 768px) {
+
+    .item-row {
+        grid-template-columns: 1fr;
+    }
+
+    .remove-item {
+        width: 100%;
+    }
+
+}
+
+/* =========================================
+   PERFORMANCE CHART STYLING
+========================================= */
+
+#performance-chart {
+    margin-top: 30px;
+    padding: 25px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#performance-chart h2 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+#performance-chart p {
+    color: #666666;
+    margin-bottom: 20px;
+}
+
+#performanceChart {
+    width: 100%;
+    max-height: 400px;
+}
+
+/* =========================================
+   ALGORITHM COMPARISON TABLE
+========================================= */
+
+#comparison {
+    margin-top: 30px;
+    padding: 25px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+}
+
+#comparison h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+#comparison table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+#comparison th {
+    background-color: #2c3e50;
+    color: white;
+    padding: 14px;
+}
+
+#comparison td {
+    padding: 12px;
+    border-bottom: 1px solid #dddddd;
+}
+
+#comparison tr:nth-child(even) {
+    background-color: #f2f6fa;
+}
+
+#comparison tr:hover {
+    background-color: #e8f1fa;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+/* Tablets */
+@media (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    header {
+        padding: 20px 10px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    section {
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    input,
+    select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #comparison {
+        overflow-x: auto;
+    }
+
+    #comparison table {
+        min-width: 600px;
+    }
+
+    #performanceChart {
+        max-height: 300px;
+    }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+
+    section {
+        padding: 14px;
+    }
+
+    footer {
+        font-size: 13px;
+        text-align: center;
+    }
+}

@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Algorithm Explorer</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER SECTION -->
+    <header>
+        <h1>Algorithm Explorer</h1>
+
+        <p>
+            Smart Packing Using Four Different Algorithms
+        </p>
+    </header>
+
+
+    <main>
+
+        <!-- SECTION 1: INTRODUCTION -->
+        <section id="introduction">
+
+            <h2>Welcome to Algorithm Explorer</h2>
+
+            <p>
+                Algorithm Explorer is a web application
+                that compares four different algorithmic
+                approaches to solve the 0/1 Knapsack Problem.
+            </p>
+
+            <p>
+                Explore how different algorithms solve
+                the same real-world packing problem.
+            </p>
+
+        </section>
+
+
+        <!-- SECTION 2: PROBLEM DESCRIPTION -->
+        <section id="problem">
+
+            <h2>About the Problem</h2>
+
+            <h3>What is the 0/1 Knapsack Problem?</h3>
+
+            <p>
+                The 0/1 Knapsack Problem is an optimization
+                problem where we have a bag with limited
+                capacity and multiple items.
+            </p>
+
+            <p>
+                Each item has a weight and a value.
+                We must select items to maximize the
+                total value without exceeding the bag capacity.
+            </p>
+
+            <h3>Why is it important in real life?</h3>
+
+            <ul>
+                <li>Travel luggage packing</li>
+                <li>Resource allocation</li>
+                <li>Budget management</li>
+                <li>Warehouse storage</li>
+                <li>Investment selection</li>
+            </ul>
+
+            <h3>What will this program calculate?</h3>
+
+            <ul>
+                <li>Best combination of items</li>
+                <li>Total selected weight</li>
+                <li>Maximum achievable value</li>
+                <li>Algorithm execution time</li>
+                <li>Comparison of four algorithms</li>
+            </ul>
+
+        </section>
+
+
+        <!-- SECTION 3: USER INPUT -->
+        <section id="input-section">
+
+            <h2>Enter Your Packing Details</h2>
+
+            <form id="packing-form" novalidate>
+
+                <label for="capacity">
+                    Bag Capacity (kg):
+                </label>
+
+                <input
+                    type="number"
+                    id="capacity"
+                    name="capacity"
+                    min="1"
+                    placeholder="Enter bag capacity"
+                    required
+                >
+
+                <h3>Enter Item Details</h3>
+
+                <div id="items-container">
+
+                    <div class="item-row">
+
+                        <input
+                            type="text"
+                            class="item-name"
+                            placeholder="Item name"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            class="item-weight"
+                            placeholder="Weight"
+                            min="0.01"
+                            step="any"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            class="item-value"
+                            placeholder="Value"
+                            min="0.01"
+                            step="any"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+               <button type="button" id="add-item">
+    Add Another Item
+</button>
+
+<button type="submit" id="solve-button">
+    Solve Problem
+</button>
+
+<!-- RESET BUTTON -->
+<button type="button" id="reset-button">
+    Reset
+</button>
+
+            </form>
+
+            <p id="error-message"></p>
+
+        </section>
+
+
+        <!-- SECTION 4: ALGORITHM SELECTION -->
+        <section id="algorithms">
+
+            <h2>Choose an Algorithm</h2>
+
+            <p>
+                Select one of the following algorithms
+                to solve the packing problem.
+            </p>
+
+            <div class="algorithm-buttons">
+
+                <button type="button"
+                        data-algorithm="brute-force">
+                    Brute Force
+                </button>
+
+                <button type="button"
+                        data-algorithm="greedy">
+                    Greedy Algorithm
+                </button>
+
+                <button type="button"
+                        data-algorithm="dynamic">
+                    Dynamic Programming
+                </button>
+
+                <button type="button"
+                        data-algorithm="backtracking">
+                    Backtracking
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 5: ALGORITHM EXPLANATION -->
+        <section id="explanation">
+
+            <h2>Algorithm Explanation</h2>
+
+            <div id="algorithm-description">
+
+                <p>
+                    Select an algorithm to view its
+                    explanation and working steps.
+                </p>
+
+            </div>
+
+            <h3>Time Complexity</h3>
+
+            <p id="time-complexity">
+                Select an algorithm to view time complexity.
+            </p>
+
+            <h3>Space Complexity</h3>
+
+            <p id="space-complexity">
+                Select an algorithm to view space complexity.
+            </p>
+
+        </section>
+
+
+        <!-- SECTION 6: RESULTS -->
+        <section id="results">
+
+            <h2>Algorithm Results</h2>
+
+            <div id="result-output">
+
+                <p>
+                    Your algorithm results will appear here.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        
+        <!-- SECTION 7: COMPARISON -->
+        <section id="comparison">
+
+            <h2>Algorithm Comparison</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Time Complexity</th>
+                        <th>Space Complexity</th>
+                        <th>Maximum Value</th>
+                        <th>Execution Time (ms)</th>
+                    </tr>
+                </thead>
+
+                <tbody id="comparison-body">
+
+                    <tr>
+                        <td colspan="5">
+                            Results will appear after execution.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- SECTION 8: PERFORMANCE CHART -->
+        <section id="performance-chart">
+
+            <h2>Algorithm Performance Comparison</h2>
+
+            <p>
+                Compare the execution time of all four algorithms.
+            </p>
+
+            <canvas id="performanceChart"></canvas>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            Algorithm Explorer | DAA Project
+        </p>
+
+    </footer>
+
+
+    <!-- CHART.JS LIBRARY -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- JAVASCRIPT FILE -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
+
+       

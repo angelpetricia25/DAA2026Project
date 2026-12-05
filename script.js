@@ -1,825 +1,524 @@
+const defaultCities = ["A", "B", "C", "D", "E"];
+const defaultMatrix = [
+  [0, 18, 26, 15, 22],
+  [18, 0, 20, 11, 24],
+  [26, 20, 0, 17, 13],
+  [15, 11, 17, 0, 19],
+  [22, 24, 13, 19, 0],
+];
 
-"use strict";
-
-// =====================================
-// 1. TASK STORAGE
-// =====================================
-
-let tasks = [];
-
-const MAX_EXACT_TASKS = 12;
-
-const explanations = {
-    brute: {
-        name: "Brute Force",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Consider every task one by one.",
-            "Try assigning the task to each available day before its deadline.",
-            "Also consider skipping the task.",
-            "Compare all possible schedules and keep the highest score."
-        ]
-    },
-
-    greedy: {
-        name: "Greedy Algorithm",
-        time: "O(n log n + nD)",
-        space: "O(n + D)",
-        steps: [
-            "Sort all tasks by priority from highest to lowest.",
-            "Select the highest-priority task.",
-            "Find the latest available day before its deadline.",
-            "Assign the task to that day.",
-            "Repeat until all tasks have been considered."
-        ]
-    },
-
-    dp: {
-        name: "Dynamic Programming",
-        time: "O(n × 2^n)",
-        space: "O(n × 2^n)",
-        steps: [
-            "Create a table representing subsets of tasks.",
-            "Start with an empty schedule and score zero.",
-            "Add an unscheduled task if its deadline permits.",
-            "Store the best schedule for each task subset.",
-            "Choose the subset with the highest priority score."
-        ]
-    },
-
-    backtracking: {
-        name: "Backtracking",
-        time: "O((D+1)^n)",
-        space: "O(n + D)",
-        steps: [
-            "Start with an empty schedule.",
-            "Try assigning a task to an available day.",
-            "Explore the remaining tasks recursively.",
-            "Undo a choice and explore another possibility.",
-            "Prune branches that cannot improve the best score."
-        ]
-    }
+const state = {
+  cities: [...defaultCities],
+  matrix: defaultMatrix.map((row) => [...row]),
+  startIndex: 0,
 };
 
-// =====================================
-// 2. HELPER FUNCTIONS
-// =====================================
+const form = document.getElementById("route-form");
+const citiesInput = document.getElementById("cities-input");
+const startCitySelect = document.getElementById("start-city");
+const matrixContainer = document.getElementById("matrix-container");
+const errorBox = document.getElementById("error-message");
+const resultsContainer = document.getElementById("results");
+const resetButton = document.getElementById("reset-btn");
 
-function getMaxDay() {
-    if (tasks.length === 0) return 0;
+const tabs = [...document.querySelectorAll(".tab-button")];
+const tabBar = document.getElementById("tab-bar");
+const algorithmOrder = ["brute-force", "greedy", "dynamic-programming", "backtracking"];
 
-    return Math.min(
-        tasks.length,
-        Math.max(...tasks.map(task => task.deadline))
-    );
+function setError(message) {
+  errorBox.textContent = message;
+  errorBox.classList.remove("hidden");
+  errorBox.classList.add("error");
 }
 
-function calculateScore(schedule) {
-    return schedule.reduce(
-        (sum, task) => sum + task.priority,
-        0
-    );
+function clearError() {
+  errorBox.textContent = "";
+  errorBox.classList.add("hidden");
+  errorBox.classList.remove("error");
 }
 
-function showMessage(message, type) {
-    const element = document.getElementById("message");
-
-    element.textContent = message;
-    element.className = "message " + type;
+function formatCityList(cities) {
+  return cities.map((city) => city.trim()).filter(Boolean);
 }
 
-// =====================================
-// 3. ADD TASK
-// =====================================
+function generateMatrix(cities, fallback) {
+  const next = cities.map((_, rowIndex) =>
+    cities.map((__, colIndex) => {
+      if (rowIndex === colIndex) return 0;
+      const existing = fallback?.[rowIndex]?.[colIndex];
+      if (typeof existing === "number" && !Number.isNaN(existing)) {
+        return existing;
+      }
+      return rowIndex === colIndex ? 0 : 10 + (rowIndex + colIndex) * 3;
+    })
+  );
+  return next;
+}
 
-document.getElementById("taskForm").addEventListener(
-    "submit",
-    function(event) {
-        event.preventDefault();
+function syncCitiesToMatrix() {
+  const cities = formatCityList(citiesInput.value.split(","));
 
-        const name = document.getElementById("taskName")
-            .value.trim();
+  if (cities.length < 2) {
+    return;
+  }
 
-        const deadlineValue =
-            document.getElementById("deadline").value;
+  const uniqueCities = [...new Set(cities)];
+  if (uniqueCities.length !== cities.length) {
+    return;
+  }
 
-        const priorityValue =
-            document.getElementById("priority").value;
+  if (cities.length > 7) {
+    setError("Please enter between 2 and 7 cities for a fast, interactive comparison.");
+    return;
+  }
 
-        const deadline = Number(deadlineValue);
-        const priority = Number(priorityValue);
+  const expanded = generateMatrix(cities, state.matrix);
+  state.cities = cities;
+  state.matrix = expanded;
+  state.startIndex = Math.min(state.startIndex, cities.length - 1);
+  renderStartOptions();
+  renderMatrix();
+  clearError();
+}
 
-        if (!name) {
-            showMessage("Please enter a task name.", "error");
-            return;
-        }
+function renderStartOptions() {
+  startCitySelect.innerHTML = state.cities
+    .map((city, index) => `<option value="${index}">${city}</option>`)
+    .join("");
+  startCitySelect.value = String(state.startIndex);
+}
 
-        if (
-            deadlineValue === "" ||
-            !Number.isSafeInteger(deadline) ||
-            deadline < 1
-        ) {
-            showMessage(
-                "Deadline must be a positive whole number.",
-                "error"
-            );
-            return;
-        }
+function renderMatrix() {
+  const headings = ["<th></th>", ...state.cities.map((city) => `<th>${city}</th>`)].join("");
+  const rows = state.matrix
+    .map((row, rowIndex) => {
+      const cells = row
+        .map((value, colIndex) => `
+          <td>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              data-row="${rowIndex}"
+              data-col="${colIndex}"
+              value="${Number(value)}"
+            />
+          </td>
+        `)
+        .join("");
+      return `<tr><th>${state.cities[rowIndex]}</th>${cells}</tr>`;
+    })
+    .join("");
 
-        if (
-            priorityValue === "" ||
-            !Number.isInteger(priority) ||
-            priority < 1 ||
-            priority > 10
-        ) {
-            showMessage(
-                "Priority must be between 1 and 10.",
-                "error"
-            );
-            return;
-        }
+  matrixContainer.innerHTML = `
+    <table class="matrix-table">
+      <thead>
+        <tr>${headings}</tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
 
-        if (
-            tasks.some(
-                task => task.name.toLowerCase() === name.toLowerCase()
-            )
-        ) {
-            showMessage("This task already exists.", "error");
-            return;
-        }
+function buildStateFromForm() {
+  const cityList = formatCityList(citiesInput.value.split(","));
 
-        tasks.push({
-            id: Date.now() + Math.random(),
-            name: name,
-            deadline: deadline,
-            priority: priority
-        });
+  if (cityList.length < 2) {
+    throw new Error("Please enter at least 2 cities.");
+  }
 
-        showMessage("Task added successfully!", "success");
+  const uniqueCities = [...new Set(cityList)];
+  if (uniqueCities.length !== cityList.length) {
+    throw new Error("City names must be unique.");
+  }
 
-        this.reset();
+  if (cityList.length > 7) {
+    throw new Error("Please enter between 2 and 7 cities for a fast interactive demo.");
+  }
 
-        displayTasks();
-        clearResults();
+  const startIndex = Number.parseInt(startCitySelect.value, 10);
+  if (Number.isNaN(startIndex) || startIndex < 0 || startIndex >= cityList.length) {
+    throw new Error("The start city must be one of the cities in the list.");
+  }
+
+  const matrix = cityList.map((_, rowIndex) =>
+    cityList.map((__, colIndex) => {
+      const input = document.querySelector(`input[data-row="${rowIndex}"][data-col="${colIndex}"]`);
+      const value = Number.parseFloat(input?.value ?? "0");
+      if (!Number.isFinite(value) || value < 0) {
+        throw new Error(`Travel time for ${cityList[rowIndex]} → ${cityList[colIndex]} must be a non-negative number.`);
+      }
+      return value;
+    })
+  );
+
+  for (let i = 0; i < cityList.length; i += 1) {
+    if (matrix[i][i] !== 0) {
+      throw new Error("The diagonal of the travel-time matrix must be 0 for every city.");
     }
-);
+  }
 
-// =====================================
-// 4. DISPLAY TASKS
-// =====================================
+  state.cities = cityList;
+  state.matrix = matrix;
+  state.startIndex = startIndex;
+  return { cities: cityList, matrix, startIndex };
+}
 
-function displayTasks() {
-    const list = document.getElementById("taskList");
+function formatRoute(routeIndices, cities) {
+  return routeIndices.map((index) => cities[index]).join(" → ");
+}
 
-    list.replaceChildren();
+function getBestRouteFromPermutations(matrix, startIndex) {
+  const citiesCount = matrix.length;
+  const otherCities = Array.from({ length: citiesCount }, (_, index) => index).filter((index) => index !== startIndex);
+  let bestCost = Infinity;
+  let bestRoute = [];
 
-    document.getElementById("taskCount").textContent =
-        "Total tasks: " + tasks.length;
-
-    if (tasks.length === 0) {
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
-
-        cell.colSpan = 4;
-        cell.className = "empty";
-        cell.textContent = "No tasks added yet.";
-
-        row.appendChild(cell);
-        list.appendChild(row);
-
-        return;
+  function permute(currentRoute, remaining, currentCost) {
+    if (remaining.length === 0) {
+      const returnCost = matrix[currentRoute[currentRoute.length - 1]][startIndex];
+      const totalCost = currentCost + returnCost;
+      if (totalCost < bestCost) {
+        bestCost = totalCost;
+        bestRoute = [...currentRoute, startIndex];
+      }
+      return;
     }
 
-    tasks.forEach(task => {
-        const row = document.createElement("tr");
-
-        const nameCell = document.createElement("td");
-        nameCell.textContent = task.name;
-
-        const deadlineCell = document.createElement("td");
-        deadlineCell.textContent = task.deadline;
-
-        const priorityCell = document.createElement("td");
-        priorityCell.textContent = task.priority;
-
-        const actionCell = document.createElement("td");
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className = "delete-btn";
-
-        deleteButton.addEventListener("click", function() {
-            tasks = tasks.filter(item => item.id !== task.id);
-
-            displayTasks();
-            clearResults();
-
-            showMessage("Task deleted.", "success");
-        });
-
-        actionCell.appendChild(deleteButton);
-
-        row.append(
-            nameCell,
-            deadlineCell,
-            priorityCell,
-            actionCell
-        );
-
-        list.appendChild(row);
+    remaining.forEach((city, index) => {
+      const nextRoute = [...currentRoute, city];
+      const nextCost = currentCost + matrix[currentRoute[currentRoute.length - 1]][city];
+      const nextRemaining = remaining.filter((_, itemIndex) => itemIndex !== index);
+      permute(nextRoute, nextRemaining, nextCost);
     });
+  }
+
+  permute([startIndex], otherCities, 0);
+
+  return {
+    cost: bestCost,
+    route: bestRoute,
+    complexity: "O(n!)",
+    label: "Brute Force",
+    steps: [
+      "Try every possible order of the remaining cities after the start point.",
+      "Compute the total travel time for each route and return to the start city.",
+      "Keep the ordering with the smallest total cost.",
+      "This guarantees an optimal answer, but the number of combinations grows quickly.",
+    ],
+  };
 }
 
-// =====================================
-// 5. CLEAR ALL TASKS
-// =====================================
+function getBestRouteGreedy(matrix, startIndex) {
+  const citiesCount = matrix.length;
+  const visited = new Set([startIndex]);
+  const orderedRoute = [startIndex];
+  let currentCity = startIndex;
+  let totalCost = 0;
 
-document.getElementById("clearBtn").addEventListener(
-    "click",
-    function() {
-        tasks = [];
+  while (visited.size < citiesCount) {
+    let bestNextCity = null;
+    let bestDistance = Infinity;
 
-        displayTasks();
-        clearResults();
-
-        showMessage("All tasks cleared.", "success");
-    }
-);
-
-// =====================================
-// 6. GREEDY ALGORITHM
-// =====================================
-
-function greedyAlgorithm() {
-    const sorted = [...tasks].sort((a, b) =>
-        b.priority - a.priority ||
-        a.deadline - b.deadline
-    );
-
-    const maxDay = getMaxDay();
-
-    const slots = Array(maxDay).fill(null);
-
-    for (const task of sorted) {
-
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = lastDay - 1; day >= 0; day--) {
-
-            if (slots[day] === null) {
-                slots[day] = {
-                    ...task,
-                    day: day + 1
-                };
-
-                break;
-            }
-        }
+    for (let city = 0; city < citiesCount; city += 1) {
+      if (visited.has(city)) continue;
+      const distance = matrix[currentCity][city];
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestNextCity = city;
+      }
     }
 
-    return slots.filter(Boolean);
+    if (bestNextCity === null) break;
+    totalCost += matrix[currentCity][bestNextCity];
+    visited.add(bestNextCity);
+    orderedRoute.push(bestNextCity);
+    currentCity = bestNextCity;
+  }
+
+  totalCost += matrix[currentCity][startIndex];
+  orderedRoute.push(startIndex);
+
+  return {
+    cost: totalCost,
+    route: orderedRoute,
+    complexity: "O(n²)",
+    label: "Greedy",
+    steps: [
+      "Select the closest unvisited city from the present location.",
+      "Repeat that choice until all cities have been visited.",
+      "Finish by returning to the starting city.",
+      "This is fast and easy to implement, but it can miss the true best route.",
+    ],
+  };
 }
 
-// =====================================
-// 7. BRUTE FORCE ALGORITHM
-// =====================================
+function getBestRouteDynamicProgramming(matrix, startIndex) {
+  const n = matrix.length;
+  const fullMask = (1 << n) - 1;
+  const dp = {};
+  const parent = {};
 
-function bruteForceAlgorithm() {
-    const maxDay = getMaxDay();
+  for (let city = 0; city < n; city += 1) {
+    if (city === startIndex) continue;
+    const mask = (1 << startIndex) | (1 << city);
+    dp[`${mask}|${city}`] = matrix[startIndex][city];
+    parent[`${mask}|${city}`] = startIndex;
+  }
 
-    let bestScore = 0;
-    let bestSchedule = [];
+  for (let mask = 0; mask < (1 << n); mask += 1) {
+    if (!(mask & (1 << startIndex))) continue;
 
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
+    for (let city = 0; city < n; city += 1) {
+      if (city === startIndex || !(mask & (1 << city))) continue;
+      const currentKey = `${mask}|${city}`;
+      if (!(currentKey in dp)) continue;
 
-    function solve(index, score) {
+      for (let nextCity = 0; nextCity < n; nextCity += 1) {
+        if (nextCity === startIndex || (mask & (1 << nextCity))) continue;
+        const nextMask = mask | (1 << nextCity);
+        const candidateCost = dp[currentKey] + matrix[city][nextCity];
+        const nextKey = `${nextMask}|${nextCity}`;
 
-        if (index === tasks.length) {
-
-            if (score > bestScore) {
-                bestScore = score;
-                bestSchedule = [...schedule];
-            }
-
-            return;
+        if (!(nextKey in dp) || candidateCost < dp[nextKey]) {
+          dp[nextKey] = candidateCost;
+          parent[nextKey] = `${mask}|${city}`;
         }
-
-        const task = tasks[index];
-
-        // Option 1: Skip this task
-        solve(index + 1, score);
-
-        // Option 2: Assign this task to an available day
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                solve(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
+      }
     }
+  }
 
-    solve(0, 0);
+  let bestCost = Infinity;
+  let bestEndCity = null;
+  for (let city = 0; city < n; city += 1) {
+    if (city === startIndex) continue;
+    const finalMask = fullMask;
+    const currentKey = `${finalMask}|${city}`;
+    if (!(currentKey in dp)) continue;
+    const totalCost = dp[currentKey] + matrix[city][startIndex];
+    if (totalCost < bestCost) {
+      bestCost = totalCost;
+      bestEndCity = city;
+    }
+  }
 
-    return bestSchedule;
+  if (bestEndCity === null) {
+    return { cost: Infinity, route: [startIndex], complexity: "O(n²·2ⁿ)", label: "Dynamic Programming" };
+  }
+
+  const route = [];
+  let routeMask = fullMask;
+  let currentCity = bestEndCity;
+  while (true) {
+    route.unshift(currentCity);
+    const prevState = parent[`${routeMask}|${currentCity}`];
+    if (prevState === undefined || prevState === startIndex) {
+      route.unshift(startIndex);
+      break;
+    }
+    const previousMask = Number.parseInt(prevState.split("|")[0], 10);
+    routeMask = previousMask;
+    currentCity = Number.parseInt(prevState.split("|")[1], 10);
+  }
+
+  const finalRoute = [...route];
+  finalRoute.push(startIndex);
+
+  return {
+    cost: bestCost,
+    route: finalRoute,
+    complexity: "O(n² · 2ⁿ)",
+    label: "Dynamic Programming",
+    steps: [
+      "Break the journey into smaller subproblems using subsets of visited cities.",
+      "Store the cheapest way to reach each city while visiting a specific group of stops.",
+      "Combine those subproblems to build the best complete route.",
+      "This finds the exact optimal route efficiently for moderate problem sizes.",
+    ],
+  };
 }
 
-// =====================================
-// 8. DYNAMIC PROGRAMMING ALGORITHM
-// =====================================
+function getBestRouteBacktracking(matrix, startIndex) {
+  const n = matrix.length;
+  const fullMask = (1 << n) - 1;
+  let bestCost = Infinity;
+  let bestRoute = [startIndex];
 
-function dpAlgorithm() {
-    const n = tasks.length;
-    const maxDay = getMaxDay();
+  function lowerBound(currentCity, visitedMask) {
+    let total = 0;
+    for (let city = 0; city < n; city += 1) {
+      if (city === currentCity || (visitedMask & (1 << city))) continue;
+      let minEdge = Infinity;
+      for (let nextCity = 0; nextCity < n; nextCity += 1) {
+        if (nextCity === city || (visitedMask & (1 << nextCity))) continue;
+        minEdge = Math.min(minEdge, matrix[city][nextCity]);
+      }
+      if (minEdge !== Infinity) total += minEdge;
+    }
+    return total;
+  }
 
-    const totalStates = 1 << n;
+  function dfs(currentCity, visitedMask, cost, path) {
+    if (cost >= bestCost) return;
 
-    const dp = new Array(totalStates).fill(null);
+    if (visitedMask === fullMask) {
+      const closingCost = cost + matrix[currentCity][startIndex];
+      if (closingCost < bestCost) {
+        bestCost = closingCost;
+        bestRoute = [...path, startIndex];
+      }
+      return;
+    }
 
-    dp[0] = {
-        score: 0,
-        schedule: []
+    const optimisticLowerBound = lowerBound(currentCity, visitedMask);
+    if (cost + optimisticLowerBound >= bestCost) {
+      return;
+    }
+
+    for (let nextCity = 0; nextCity < n; nextCity += 1) {
+      if (nextCity === startIndex || (visitedMask & (1 << nextCity))) continue;
+      const nextCost = cost + matrix[currentCity][nextCity];
+      dfs(nextCity, visitedMask | (1 << nextCity), nextCost, [...path, nextCity]);
+    }
+  }
+
+  dfs(startIndex, 1 << startIndex, 0, [startIndex]);
+
+  return {
+    cost: bestCost,
+    route: bestRoute,
+    complexity: "O(n! ) with pruning",
+    label: "Backtracking",
+    steps: [
+      "Build a partial route and keep only promising branches.",
+      "At each step, try a valid next city and add its travel time.",
+      "Use a lower-bound estimate to prune routes that cannot beat the current best answer.",
+      "When all cities are visited, close the loop back to the starting city.",
+    ],
+  };
+}
+
+function solveAlgorithms() {
+  try {
+    const { cities, matrix, startIndex } = buildStateFromForm();
+
+    const bruteForce = getBestRouteFromPermutations(matrix, startIndex);
+    const greedy = getBestRouteGreedy(matrix, startIndex);
+    const dynamicProgramming = getBestRouteDynamicProgramming(matrix, startIndex);
+    const backtracking = getBestRouteBacktracking(matrix, startIndex);
+
+    const resultMap = {
+      "brute-force": {
+        ...bruteForce,
+        description: "Exhaustive search inspects every possible ordering and picks the best one.",
+      },
+      greedy: {
+        ...greedy,
+        description: "The greedy method chases the shortest immediate move and repeats it.",
+      },
+      "dynamic-programming": {
+        ...dynamicProgramming,
+        description: "Dynamic programming stores the best solution for each subset of visited cities.",
+      },
+      backtracking: {
+        ...backtracking,
+        description: "Backtracking explores routes recursively and prunes branches that cannot improve the answer.",
+      },
     };
 
-    for (let mask = 0; mask < totalStates; mask++) {
+    const cards = algorithmOrder
+      .map((algorithmId) => {
+        const result = resultMap[algorithmId];
+        const routeText = formatRoute(result.route, cities);
+        const routeCost = `${result.cost.toFixed(0)} minutes`;
+        return `
+          <article class="result-card ${algorithmId === "brute-force" ? "is-visible" : ""}" data-card="${algorithmId}">
+            <h3>${result.label}</h3>
+            <p>${result.description}</p>
+            <div class="result-meta">
+              <div class="metric">
+                <span class="metric-label">Complexity</span>
+                <span class="metric-value">${result.complexity}</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Travel time</span>
+                <span class="metric-value">${routeCost}</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Route</span>
+                <span class="metric-value route-string">${routeText}</span>
+              </div>
+            </div>
+            <ol class="steps">
+              ${result.steps.map((step) => `<li>${step}</li>`).join("")}
+            </ol>
+          </article>
+        `;
+      })
+      .join("");
 
-        if (dp[mask] === null) continue;
-
-        // Count the tasks already selected
-        let day = 0;
-
-        for (let i = 0; i < n; i++) {
-            if (mask & (1 << i)) {
-                day++;
-            }
-        }
-
-        if (day >= maxDay) continue;
-
-        // Try adding every unused task
-        for (let i = 0; i < n; i++) {
-
-            if (mask & (1 << i)) continue;
-
-            const task = tasks[i];
-
-            if (task.deadline < day + 1) continue;
-
-            const nextMask = mask | (1 << i);
-
-            const newScore =
-                dp[mask].score + task.priority;
-
-            if (
-                dp[nextMask] === null ||
-                newScore > dp[nextMask].score
-            ) {
-
-                dp[nextMask] = {
-                    score: newScore,
-                    schedule: [
-                        ...dp[mask].schedule,
-                        {
-                            ...task,
-                            day: day + 1
-                        }
-                    ]
-                };
-            }
-        }
-    }
-
-    let best = {
-        score: 0,
-        schedule: []
-    };
-
-    for (const state of dp) {
-
-        if (
-            state !== null &&
-            state.score > best.score
-        ) {
-            best = state;
-        }
-    }
-
-    return best.schedule;
+    resultsContainer.innerHTML = cards;
+    switchActiveTab("brute-force");
+    clearError();
+  } catch (error) {
+    setError(error.message);
+  }
 }
 
-// =====================================
-// 9. BACKTRACKING ALGORITHM
-// =====================================
+function switchActiveTab(tabId) {
+  tabs.forEach((button) => {
+    const isActive = button.dataset.tab === tabId;
+    button.classList.toggle("is-active", isActive);
+  });
 
-function backtrackingAlgorithm() {
-    const maxDay = getMaxDay();
-
-    let bestScore = 0;
-    let bestSchedule = [];
-
-    const used = Array(maxDay).fill(false);
-    const schedule = [];
-
-    // Calculate remaining possible priority
-    const remaining = new Array(tasks.length + 1).fill(0);
-
-    for (let i = tasks.length - 1; i >= 0; i--) {
-        remaining[i] =
-            remaining[i + 1] + tasks[i].priority;
-    }
-
-    function search(index, score) {
-
-        // Prune branches that cannot beat the best score
-        if (score + remaining[index] <= bestScore) {
-            return;
-        }
-
-        if (index === tasks.length) {
-
-            bestScore = score;
-            bestSchedule = [...schedule];
-
-            return;
-        }
-
-        const task = tasks[index];
-
-        // Option 1: Skip task
-        search(index + 1, score);
-
-        // Option 2: Try available days
-        const lastDay = Math.min(task.deadline, maxDay);
-
-        for (let day = 0; day < lastDay; day++) {
-
-            if (!used[day]) {
-
-                used[day] = true;
-
-                schedule.push({
-                    ...task,
-                    day: day + 1
-                });
-
-                search(
-                    index + 1,
-                    score + task.priority
-                );
-
-                schedule.pop();
-                used[day] = false;
-            }
-        }
-    }
-
-    search(0, 0);
-
-    return bestSchedule;
+  const cards = document.querySelectorAll(".result-card");
+  cards.forEach((card) => {
+    card.classList.toggle("is-visible", card.dataset.card === tabId);
+  });
 }
 
-// =====================================
-// 10. DISPLAY ALGORITHM RESULT
-// =====================================
-
-function runAlgorithm(type) {
-
-    const resultDiv = document.getElementById("result");
-
-    if (tasks.length === 0) {
-        resultDiv.textContent =
-            "Please add tasks before running an algorithm.";
-        return;
-    }
-
-    if (
-        tasks.length > MAX_EXACT_TASKS &&
-        type !== "greedy"
-    ) {
-        resultDiv.textContent =
-            "Please use 12 or fewer tasks for this algorithm.";
-        return;
-    }
-
-    const info = explanations[type];
-
-    if (!info) return;
-
-    const start = performance.now();
-
-    const schedule = algorithms[type]();
-
-    const executionTime = performance.now() - start;
-
-    displayResult(
-        info,
-        schedule,
-        executionTime
-    );
-
-    // Highlight selected algorithm
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.algorithm === type
-        );
-    });
-}
-
-function algorithmsRunner(type) {
-    const methods = {
-        brute: bruteForceAlgorithm,
-        greedy: greedyAlgorithm,
-        dp: dpAlgorithm,
-        backtracking: backtrackingAlgorithm
-    };
-
-    return methods[type]();
-}
-
-// Convenient algorithm lookup
-const algorithms = {
-    brute: bruteForceAlgorithm,
-    greedy: greedyAlgorithm,
-    dp: dpAlgorithm,
-    backtracking: backtrackingAlgorithm
-};
-
-// =====================================
-// 11. RENDER RESULT
-// =====================================
-
-function displayResult(info, schedule, executionTime) {
-
-    const resultDiv = document.getElementById("result");
-
-    const score = calculateScore(schedule);
-
-    resultDiv.replaceChildren();
-
-    const header = document.createElement("div");
-    header.className = "result-header";
-
-    const title = document.createElement("h3");
-    title.textContent = info.name;
-
-    const subtitle = document.createElement("p");
-    subtitle.textContent =
-        "Your scheduling result is ready.";
-
-    header.append(title, subtitle);
-
-    const metrics = document.createElement("div");
-    metrics.className = "result-metrics";
-
-    const metricData = [
-        ["Total Priority", score],
-        ["Selected Tasks", schedule.length],
-        ["Execution Time", executionTime.toFixed(4) + " ms"]
-    ];
-
-    metricData.forEach(([label, value]) => {
-
-        const box = document.createElement("div");
-        box.className = "metric";
-
-        const name = document.createElement("span");
-        name.textContent = label;
-
-        const number = document.createElement("strong");
-        number.textContent = value;
-
-        box.append(name, number);
-        metrics.appendChild(box);
-    });
-
-    const explanation = document.createElement("div");
-    explanation.className = "explanation";
-
-    const explanationTitle = document.createElement("h4");
-    explanationTitle.textContent = "How This Algorithm Works";
-
-    const steps = document.createElement("ol");
-
-    info.steps.forEach(step => {
-        const item = document.createElement("li");
-        item.textContent = step;
-        steps.appendChild(item);
-    });
-
-    explanation.append(explanationTitle, steps);
-
-    const complexity = document.createElement("div");
-    complexity.className = "explanation";
-
-    const complexityTitle = document.createElement("h4");
-    complexityTitle.textContent = "Complexity Analysis";
-
-    const time = document.createElement("p");
-    time.textContent = "Time Complexity: " + info.time;
-
-    const space = document.createElement("p");
-    space.textContent = "Space Complexity: " + info.space;
-
-    complexity.append(complexityTitle, time, space);
-
-    const taskSection = document.createElement("div");
-    taskSection.className = "result-tasks";
-
-    const taskTitle = document.createElement("h4");
-    taskTitle.textContent = "Selected Tasks";
-
-    taskSection.appendChild(taskTitle);
-
-    if (schedule.length === 0) {
-        const empty = document.createElement("p");
-        empty.textContent = "No tasks scheduled.";
-        taskSection.appendChild(empty);
-    }
-
-    [...schedule]
-        .sort((a, b) => a.day - b.day)
-        .forEach(task => {
-
-            const row = document.createElement("div");
-            row.className = "result-task";
-
-            const taskName = document.createElement("span");
-            taskName.textContent =
-                "Day " + task.day + ": " + task.name;
-
-            const badge = document.createElement("span");
-            badge.className = "score-badge";
-            badge.textContent =
-                "Priority " + task.priority;
-
-            row.append(taskName, badge);
-
-            taskSection.appendChild(row);
-        });
-
-    resultDiv.append(
-        header,
-        metrics,
-        explanation,
-        complexity,
-        taskSection
-    );
-}
-
-// =====================================
-// 12. COMPARE ALL ALGORITHMS
-// =====================================
-
-document.getElementById("compareBtn").addEventListener(
-    "click",
-    compareAlgorithms
-);
-
-function compareAlgorithms() {
-
-    const output = document.getElementById("comparison");
-
-    output.replaceChildren();
-
-    if (tasks.length === 0) {
-        output.textContent = "Please add tasks first.";
-        return;
-    }
-
-    if (tasks.length > MAX_EXACT_TASKS) {
-        output.textContent =
-            "Please use 12 or fewer tasks for comparison.";
-        return;
-    }
-
-    const methods = [
-        ["brute", "Brute Force"],
-        ["greedy", "Greedy"],
-        ["dp", "Dynamic Programming"],
-        ["backtracking", "Backtracking"]
-    ];
-
-    const comparisonTitle = document.createElement("h3");
-    comparisonTitle.textContent = "Algorithm Comparison";
-
-    const grid = document.createElement("div");
-    grid.className = "comparison-grid";
-
-    const results = [];
-
-    methods.forEach(([type, name]) => {
-
-        const start = performance.now();
-
-        const schedule = algorithms[type]();
-
-        const elapsed = performance.now() - start;
-
-        results.push({
-            name: name,
-            score: calculateScore(schedule),
-            time: elapsed
-        });
-
-        const item = document.createElement("div");
-        item.className = "comparison-item";
-
-        const heading = document.createElement("h4");
-        heading.textContent = name;
-
-        const score = document.createElement("p");
-        score.textContent =
-            "Total Priority: " +
-            calculateScore(schedule);
-
-        const count = document.createElement("p");
-        count.textContent =
-            "Tasks Scheduled: " + schedule.length;
-
-        const runtime = document.createElement("p");
-        runtime.textContent =
-            "Execution Time: " + elapsed.toFixed(4) + " ms";
-
-        item.append(heading, score, count, runtime);
-
-        grid.appendChild(item);
-    });
-
-    const optimalScore = Math.max(
-        ...results
-            .filter(result =>
-                result.name !== "Greedy Algorithm"
-            )
-            .map(result => result.score)
-    );
-
-    const note = document.createElement("p");
-    note.className = "complexity-note";
-    note.textContent =
-        "Best score: " + optimalScore +
-        ". Greedy is a heuristic and may return a different score. " +
-        "Execution times are measured locally and may vary.";
-
-    output.append(comparisonTitle, grid, note);
-}
-
-// =====================================
-// 13. CLEAR OLD RESULTS
-// =====================================
-
-function clearResults() {
-
-    document.getElementById("result").innerHTML = `
-        <div class="empty-result">
-            <div class="empty-icon">📊</div>
-            <h3>No Results Yet</h3>
-            <p>Add tasks and select an algorithm to see results.</p>
-        </div>
-    `;
-
-    document.getElementById("comparison").textContent =
-        "Your comparison will appear here.";
-
-    document.querySelectorAll(".algorithm-btn").forEach(button => {
-        button.classList.remove("active");
-    });
-}
-
-// =====================================
-// 14. ALGORITHM BUTTON EVENTS
-// =====================================
-
-document.querySelectorAll(".algorithm-btn").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-        const type = this.dataset.algorithm;
-
-        runAlgorithm(type);
-    });
+tabBar.addEventListener("click", (event) => {
+  const button = event.target.closest(".tab-button");
+  if (!button) return;
+  switchActiveTab(button.dataset.tab);
 });
 
-// =====================================
-// 15. INITIAL DISPLAY
-// =====================================
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  solveAlgorithms();
+});
 
-displayTasks();
+resetButton.addEventListener("click", () => {
+  citiesInput.value = defaultCities.join(", ");
+  state.cities = [...defaultCities];
+  state.matrix = defaultMatrix.map((row) => [...row]);
+  state.startIndex = 0;
+  renderStartOptions();
+  renderMatrix();
+  solveAlgorithms();
+});
+
+citiesInput.addEventListener("input", () => {
+  syncCitiesToMatrix();
+});
+
+startCitySelect.addEventListener("change", () => {
+  state.startIndex = Number.parseInt(startCitySelect.value, 10) || 0;
+});
+
+matrixContainer.addEventListener("input", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  const row = Number.parseInt(target.dataset.row, 10);
+  const col = Number.parseInt(target.dataset.col, 10);
+  if (Number.isNaN(row) || Number.isNaN(col)) return;
+
+  const value = Number.parseFloat(target.value);
+  if (Number.isFinite(value) && value >= 0) {
+    state.matrix[row][col] = value;
+  }
+});
+
+renderStartOptions();
+renderMatrix();
+solveAlgorithms();

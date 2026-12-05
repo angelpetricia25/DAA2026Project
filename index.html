@@ -1,246 +1,112 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Smart Task Scheduler - Compare four algorithms for scheduling daily tasks.">
-    <title>Smart Task Scheduler | Algorithm Explorer</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive DAA project comparing delivery route optimization algorithms.">
+  <title>RouteWise | Smart Delivery Route Optimizer</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="navbar">
+    <a class="brand" href="#"><span class="brand-mark">R</span> routewise<span class="brand-dot">.</span></a>
+    <div class="nav-right"><span class="course-label">DESIGN & ANALYSIS OF ALGORITHMS</span><span class="status"><i></i> INTERACTIVE LAB</span></div>
+  </header>
 
-    <header class="hero">
-        <div class="brand">ALGORITHM EXPLORER</div>
-        <h1>Smart Task Scheduler</h1>
-        <p>Plan smarter. Prioritize better. Compare algorithms.</p>
-    </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">SMART LOGISTICS · DAA PROJECT</div>
+      <h1>Every stop.<br><em>One smarter route.</em></h1>
+      <p>Explore how different algorithmic strategies plan a delivery tour. Add destinations, run four approaches, and compare the route distance and efficiency.</p>
+      <a class="hero-link" href="#planner">Open route planner <span>↓</span></a>
+      <div class="hero-stats">
+        <div><b>4</b><span>ALGORITHMS</span></div><div><b>1</b><span>DELIVERY DEPOT</span></div><div><b>n</b><span>DESTINATIONS</span></div>
+      </div>
+    </section>
 
-    <main class="container">
+    <section class="problem-strip">
+      <div class="strip-icon">↗</div>
+      <div><b>The real-world problem</b><p>A delivery driver starts at a depot, visits every assigned destination exactly once, and returns to the depot. The goal is to minimize the total travel distance.</p></div>
+      <div class="problem-tag">TRAVELLING SALESPERSON PROBLEM</div>
+    </section>
 
-        <!-- Project Introduction -->
-        <section class="card intro">
-            <span class="tag">REAL-WORLD PROBLEM</span>
-            <h2>What is Smart Task Scheduler?</h2>
-            <p>
-                People have many tasks but limited time.
-                This application helps users schedule their daily
-                tasks based on deadlines and priority scores.
-            </p>
-            <p>
-                It compares four algorithmic approaches to find
-                a schedule that maximizes the total priority score.
-            </p>
-            <div class="objective">
-                <strong>Objective:</strong>
-                Complete as many valuable tasks as possible
-                without missing their deadlines.
+    <section id="planner" class="planner-section">
+      <div class="section-title"><div><div class="eyebrow">01 / INPUT</div><h2>Build your delivery map</h2><p>Use the sample locations or add your own destinations using simple map coordinates.</p></div><button class="text-button" id="resetBtn">↺ Reset sample</button></div>
+      <div class="planner-grid">
+        <div class="locations-panel panel">
+          <div class="panel-heading"><h3>Delivery locations</h3><span id="stopCount" class="count-pill">6 STOPS</span></div>
+          <div class="depot-row"><span class="pin depot-pin">D</span><div><b>Central Depot</b><small>Starting point · (0, 0)</small></div><span class="depot-label">DEPOT</span></div>
+          <div id="locationList" class="location-list"></div>
+          <div class="add-form">
+            <div class="form-title">Add a destination</div>
+            <div class="form-grid">
+              <label>Location name<input id="newName" type="text" placeholder="e.g. North Street"></label>
+              <label>X coordinate<input id="newX" type="number" min="-50" max="50" value="4"></label>
+              <label>Y coordinate<input id="newY" type="number" min="-50" max="50" value="5"></label>
             </div>
-        </section>
+            <button class="button outline full" id="addBtn">＋ Add destination</button>
+            <p class="hint">Coordinates are illustrative map positions, not live GPS coordinates.</p>
+          </div>
+        </div>
+        <div class="map-panel panel">
+          <div class="panel-heading"><h3>Delivery area</h3><span class="map-legend"><i class="legend-depot"></i> Depot <i class="legend-stop"></i> Destination</span></div>
+          <div class="map-wrap"><canvas id="mapCanvas" width="720" height="520" aria-label="Map showing depot and delivery destinations"></canvas></div>
+          <div class="map-foot"><span>SCHEMATIC COORDINATE MAP</span><span>Grid units · Euclidean distance</span></div>
+        </div>
+      </div>
+    </section>
 
-        <!-- Task Input -->
-        <section class="card">
-            <h2>01. Add Your Tasks</h2>
-            <p class="section-desc">
-                Enter the task name, deadline and priority.
-                Priority must be between 1 and 10.
-            </p>
+    <section class="run-section">
+      <div class="section-title"><div><div class="eyebrow">02 / EXECUTION</div><h2>Compare the algorithms</h2><p>Each method receives the same depot and destination coordinates.</p></div></div>
+      <div class="algorithm-intro">
+        <div><span class="alg-index">01</span><b>Brute Force</b><small>Try every possible visit order</small></div>
+        <div><span class="alg-index">02</span><b>Divide & Conquer</b><small>Split destinations into clusters</small></div>
+        <div><span class="alg-index">03</span><b>Dynamic Programming</b><small>Reuse subset solutions (Held–Karp)</small></div>
+        <div><span class="alg-index">04</span><b>Greedy</b><small>Visit the nearest unvisited stop</small></div>
+      </div>
+      <div class="run-bar"><div><b>Ready to optimize?</b><small>Brute force and exact DP are limited to keep the browser responsive.</small></div><button id="runBtn" class="button primary">Run all algorithms <span>→</span></button></div>
+      <p id="error" class="error" role="alert"></p>
+    </section>
 
-            <form id="taskForm">
-                <div class="form-grid">
-                    <div class="field">
-                        <label for="taskName">Task Name</label>
-                        <input
-                            type="text"
-                            id="taskName"
-                            placeholder="e.g. Complete assignment"
-                            maxlength="50"
-                            required
-                        >
-                    </div>
+    <section id="resultsSection" class="results-section">
+      <div class="section-title"><div><div class="eyebrow">03 / RESULTS</div><h2>Route performance</h2><p>Compare the total tour distance and the route selected by each approach.</p></div><span id="runStatus" class="result-status">AWAITING RUN</span></div>
+      <div id="resultCards" class="result-grid">
+        <article class="empty-result"><span>01</span><b>Brute Force</b><p>Run the algorithms to see its route and distance.</p></article>
+        <article class="empty-result"><span>02</span><b>Divide & Conquer</b><p>Run the algorithms to see its route and distance.</p></article>
+        <article class="empty-result"><span>03</span><b>Dynamic Programming</b><p>Run the algorithms to see its route and distance.</p></article>
+        <article class="empty-result"><span>04</span><b>Greedy</b><p>Run the algorithms to see its route and distance.</p></article>
+      </div>
+      <div class="best-banner" id="bestBanner" hidden></div>
+      <div class="route-visual panel">
+        <div class="panel-heading"><div><h3>Selected route visualization</h3><small id="routeCaption">The best route found will be highlighted here.</small></div><select id="routeSelect" aria-label="Choose algorithm route"><option value="0">Brute Force</option><option value="1">Divide & Conquer</option><option value="2">Dynamic Programming</option><option value="3">Greedy</option></select></div>
+        <div class="map-wrap result-map"><canvas id="routeCanvas" width="900" height="470"></canvas></div>
+        <div id="routeSequence" class="route-sequence">Run the algorithms to display the route sequence.</div>
+      </div>
+    </section>
 
-                    <div class="field">
-                        <label for="deadline">Deadline (Day)</label>
-                        <input
-                            type="number"
-                            id="deadline"
-                            placeholder="e.g. 2"
-                            min="1"
-                            step="1"
-                            required
-                        >
-                    </div>
+    <section class="learn-section">
+      <div class="eyebrow">04 / ALGORITHM EXPLAINER</div><h2>What happens behind the route?</h2>
+      <div class="explain-grid">
+        <article><div class="explain-top"><span>01</span><b>O(n!)</b></div><h3>Brute Force</h3><p>Generate every permutation of the destinations. Calculate each complete tour (depot → all stops → depot), then keep the shortest. It guarantees the optimal route but becomes impractical as the number of stops grows.</p><div class="code-line">Check all n! possible visit orders</div></article>
+        <article><div class="explain-top"><span>02</span><b>Heuristic</b></div><h3>Divide and Conquer</h3><p>Sort locations by their X coordinate, recursively split them into left and right clusters, solve each small cluster, then join the cluster routes. This is a practical divide-and-conquer heuristic; unlike brute force and exact DP, it does not guarantee the globally shortest tour.</p><div class="code-line">Split → solve clusters → concatenate</div></article>
+        <article><div class="explain-top"><span>03</span><b>O(n² · 2ⁿ)</b></div><h3>Dynamic Programming</h3><p>Held–Karp DP stores the minimum cost to reach a particular last stop after visiting a subset of destinations. It reuses overlapping subproblem results and finds an exact optimal tour.</p><div class="code-line">dp[mask][j] = min(dp[prev][i] + d(i,j))</div></article>
+        <article><div class="explain-top"><span>04</span><b>O(n²)</b></div><h3>Greedy</h3><p>Starting at the depot, repeatedly choose the nearest unvisited destination. After visiting every stop, return to the depot. It is fast and simple, but a locally nearest choice may not produce the globally shortest route.</p><div class="code-line">Choose nearest unvisited destination</div></article>
+      </div>
+      <div class="concept-note"><b>Important for your viva</b><p>Brute Force and Held–Karp Dynamic Programming return an optimal tour for the supported input sizes. Greedy and the divide-and-conquer clustering method are heuristics and may return longer tours. The divide-and-conquer method here is an explicitly labelled heuristic, not a claim that the general TSP has a simple exact divide-and-conquer solution.</p></div>
+    </section>
 
-                    <div class="field">
-                        <label for="priority">Priority (1–10)</label>
-                        <input
-                            type="number"
-                            id="priority"
-                            placeholder="e.g. 8"
-                            min="1"
-                            max="10"
-                            step="1"
-                            required
-                        >
-                    </div>
-                </div>
-
-                <button type="submit" class="primary-btn">
-                    + Add Task
-                </button>
-
-                <p id="message" class="message" role="status"></p>
-            </form>
-        </section>
-
-        <!-- Task List -->
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <h2>02. Your Task List</h2>
-                    <p class="section-desc">Tasks you've entered.</p>
-                </div>
-                <button id="clearBtn" class="danger-btn" type="button">
-                    Clear All
-                </button>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Deadline</th>
-                            <th>Priority</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="taskList">
-                        <tr>
-                            <td colspan="4" class="empty">
-                                No tasks added yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="task-count" id="taskCount">Total tasks: 0</p>
-        </section>
-
-        <!-- Algorithms -->
-        <section class="card">
-            <h2>03. Choose an Algorithm</h2>
-            <p class="section-desc">
-                Select an algorithm to calculate your best schedule.
-            </p>
-
-            <div class="algorithm-grid">
-                <button class="algorithm-btn" data-algorithm="brute">
-                    <span>01</span>
-                    Brute Force
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="greedy">
-                    <span>02</span>
-                    Greedy
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="dp">
-                    <span>03</span>
-                    Dynamic Programming
-                </button>
-
-                <button class="algorithm-btn" data-algorithm="backtracking">
-                    <span>04</span>
-                    Backtracking
-                </button>
-            </div>
-        </section>
-
-        <!-- Algorithm Results -->
-        <section class="card" id="resultSection">
-            <h2>04. Algorithm Results</h2>
-
-            <div id="result">
-                <div class="empty-result">
-                    <div class="empty-icon">📊</div>
-                    <h3>No Results Yet</h3>
-                    <p>Add tasks and select an algorithm to see results.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Comparison -->
-        <section class="card">
-            <h2>05. Compare All Algorithms</h2>
-            <p class="section-desc">
-                Run all four algorithms and compare their results.
-            </p>
-
-            <button id="compareBtn" class="compare-btn" type="button">
-                Compare All Algorithms
-            </button>
-
-            <div id="comparison">
-                <p class="empty">
-                    Your comparison will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- Algorithm Information -->
-        <section class="card">
-            <h2>06. Algorithm Complexity</h2>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Algorithm</th>
-                            <th>Time Complexity</th>
-                            <th>Space Complexity</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Brute Force</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Greedy</td>
-                            <td>O(n log n + nD)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                        <tr>
-                            <td>Dynamic Programming</td>
-                            <td>O(n × 2ⁿ)</td>
-                            <td>O(n × 2ⁿ)</td>
-                        </tr>
-                        <tr>
-                            <td>Backtracking</td>
-                            <td>O((D+1)ⁿ)</td>
-                            <td>O(n + D)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p class="complexity-note">
-                n = Number of tasks. D = Maximum scheduling day,
-                capped at n. Exhaustive algorithms are intended
-                for small inputs.
-            </p>
-        </section>
-
-    </main>
-
-    <footer>
-        <h3>Smart Task Scheduler</h3>
-        <p>Algorithm Explorer Project | HTML, CSS & JavaScript</p>
-    </footer>
-
-    <script src="script.js"></script>
+    <section class="complexity-section">
+      <div class="eyebrow">05 / ANALYSIS</div><h2>Complexity comparison</h2>
+      <div class="table-wrap"><table><thead><tr><th>Approach</th><th>Time complexity</th><th>Extra space</th><th>Optimal guarantee?</th></tr></thead><tbody>
+        <tr><td>Brute Force</td><td>O(n! · n)</td><td>O(n)</td><td><span class="yes">Yes</span></td></tr>
+        <tr><td>Divide & Conquer*</td><td>O(n log² n) approx.</td><td>O(n log n)</td><td><span class="no">No</span></td></tr>
+        <tr><td>Dynamic Programming</td><td>O(n² · 2ⁿ)</td><td>O(n · 2ⁿ)</td><td><span class="yes">Yes</span></td></tr>
+        <tr><td>Greedy</td><td>O(n²)</td><td>O(n)</td><td><span class="no">No</span></td></tr>
+      </tbody></table></div>
+      <p class="table-note">*Divide-and-conquer complexity is an approximate bound for this implementation's recursive sorting/splitting and cluster-level nearest-neighbour work; it is a heuristic, not an exact TSP algorithm. Timing values are browser-dependent and are provided for demonstration, not benchmarking.</p>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">R</span> routewise<span class="brand-dot">.</span></a><span>DAA Mini Project · Smart Delivery Route Optimizer</span><span>Plan smarter. Deliver better.</span></footer>
+  <script src="script.js"></script>
 </body>
 </html>

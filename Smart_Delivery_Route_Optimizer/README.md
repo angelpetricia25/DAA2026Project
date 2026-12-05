@@ -12,6 +12,7 @@ The website uses 2D illustrative coordinates and straight-line (Euclidean) dista
 `distance(A, B) = sqrt((Ax - Bx)^2 + (Ay - By)^2)`
 
 This is a teaching simulation. It does not use live maps, road networks, traffic, or GPS.
+
 ## 2. Files included
 - `index.html` — page structure and explanations
 - `style.css` — responsive interface styling

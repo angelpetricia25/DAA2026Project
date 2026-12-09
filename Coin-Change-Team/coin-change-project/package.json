@@ -1,0 +1,10 @@
+{
+  "name": "algorithm-explorer-coin-change",
+  "version": "2.0.0",
+  "description": "Coin change solved with brute force, greedy, dynamic programming and backtracking.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/algorithms.test.js"
+  },
+  "license": "MIT"
+}

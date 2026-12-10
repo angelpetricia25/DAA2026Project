@@ -3,69 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matchly – Driver–Rider Matching with Four Algorithms</title>
-<meta name="description" content="Match ride-hailing drivers to riders with brute force, greedy, dynamic programming and backtracking, and compare the results.">
-<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css">
+<title>Floodline: how much rainwater will your street hold?</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="logo" href="#top"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1300" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>Matchly</a>
-  <div class="links"><a href="#problem">Problem</a><a href="#planner">Planner</a><a href="#results">Results</a></div>
-</div></nav>
+<div class="prog" id="prog"></div>
+<header class="hero" id="top">
+<canvas id="rain" class="rain" aria-hidden="true"></canvas><div class="streaks"></div>
+<div class="pan p4"></div><div class="pan p1"></div><div class="pan p2"><i></i></div><div class="pan p3"><i></i></div>
+<svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q75 0 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 V60 H0Z" fill="rgba(56,189,248,.16)"/></svg>
+<svg class="wave b" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q75 8 150 34 T300 34 T450 34 T600 34 T750 34 T900 34 T1050 34 T1200 34 V60 H0Z" fill="rgba(56,189,248,.12)"/></svg>
+<nav>
+<a class="logo" href="#top"><i>&#9730;</i>Floodline</a>
+<div class="pill"><a href="#explore">Explorer</a><a href="#code">Code</a><a href="#compare">Comparison</a><a href="#growth">Growth</a></div>
+<a class="navbtn" href="#explore">Get started</a>
+</nav>
+<div class="hc">
+<span class="tag">Urban flood planning</span>
+<svg id="burst" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+<h1>Know what your street will hold</h1>
+<p class="lead">Enter the ground height along a road. Four algorithms work out how much rainwater pools in the dips, and all four agree on the answer.</p>
+<a class="btn" href="#explore">Try it on a street</a>
+</div>
+</header>
+<div class="tick" aria-hidden="true"><div id="tk"><span>Brute force: O(n&sup2;)</span><span>Divide and conquer: O(n log n)</span><span>Dynamic programming: O(n)</span><span>Greedy: O(n)</span><span>Chennai</span><span>Mumbai</span><span>Bengaluru</span><span>Flood-prone roads</span><span>Pump sizing</span></div></div>
 
-<div id="prog"></div>
-<header class="hero" id="top"><span class="blob b1"></span><span class="blob b2"></span><div class="wrap">
-  <div>
-    <h1>Match every rider with the <em>right driver</em>.</h1>
-    <p>Ride-hailing apps must pair waiting riders with nearby drivers so the total pickup distance is as short as possible. Matchly solves this with four algorithms and shows you which one wins, step by step.</p>
-    <div class="cta"><a class="btn" href="#planner">Start matching</a><a class="btn ghost" href="#problem">How it works</a></div>
-    <div class="stats"><div><b>4</b><span>algorithms compared</span></div><div><b>n!</b><span>possible pairings</span></div><div><b>Live</b><span>route map &amp; metrics</span></div></div>
-  </div>
-  <div class="mapbox" id="heroMap"></div>
-</div></header>
+<div class="wrap">
+<div class="grid3">
+<div class="glass rv"><h3>The problem</h3><p>Ground height is measured every metre along a street. After heavy rain, water fills every dip that has higher ground on both sides. How much water is that in total?</p></div>
+<div class="glass rv"><h3>Why it matters</h3><p>Chennai, Mumbai and Bengaluru plan pumps and storm drains for flood-prone roads. A pump that is too small leaves the road under water; one that is too big wastes money.</p></div>
+<div class="glass rv"><h3>What the program computes</h3><p>The water depth at every point, the total in centimetres and litres, and how long a pump takes to clear it. Each algorithm also reports how many steps it took.</p></div>
+</div>
 
-<section id="problem"><div class="wrap">
-  <div class="kicker">The Assignment Problem</div>
-  <h2>One driver per rider. Lowest total distance.</h2>
-  <div class="grid3">
-    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><h3>What the problem is</h3><p>There are n free drivers and n waiting riders. Each driver is a different distance from each rider. Give every rider exactly one driver, and every driver exactly one rider, to minimise the total distance driven to pickups.</p></div>
-    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><h3>Why it matters</h3><p>Apps like Uber, Ola and Rapido solve this thousands of times per minute. Shorter pickups mean faster rides for riders, less fuel for drivers and fewer idle cars. The same problem assigns delivery partners to orders and workers to tasks.</p></div>
-    <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/></svg></div><h3>What the program computes</h3><p>From your driver and rider coordinates it builds a distance table, then finds the pairing and total distance using brute force, greedy, dynamic programming and backtracking, and compares them.</p></div>
-  </div>
-</div></section>
+<section class="rv" id="explore">
+<h2>Street explorer</h2>
+<p><b>How to read it:</b> each bar is one point on the street. <b>Brown</b> is the ground height. <b>Blue</b> is rainwater trapped in a dip, which only happens where higher ground stands on both sides. Heights are in centimetres, one reading per metre.</p>
+<div class="explorer">
+<div class="glass">
+<label for="inp">Ground heights (separate with commas or spaces)</label>
+<textarea id="inp" spellcheck="false">3, 0, 2, 0, 4, 1, 3</textarea>
+<p class="hint">Use 3 to 60 numbers between 0 and 100000.</p>
+<div class="chips" id="chips"></div>
+<div class="two"><div><label for="wid">Road width (m)</label><input type="number" id="wid" value="6" step="any"></div><div><label for="pmp">Pump (litres/min)</label><input type="number" id="pmp" value="500" step="any"></div></div>
+<button class="btn sm" id="go">Calculate water</button>
+<div class="err" id="err" role="alert"></div>
+</div>
+<div class="glass">
+<div class="stats">
+<div class="stat"><b id="sCm">0</b><small>cm of water in total</small></div>
+<div class="stat"><b id="sL">0</b><small>litres per metre of width</small></div>
+<div class="stat agree"><b id="sA">-</b><small id="sAt">all four agree</small></div>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="ctl"><button class="tab" id="draw" aria-pressed="false">Draw heights</button><span class="keys" id="drawhint">Click Draw heights, then drag up or down on the street to set each point's ground height.</span></div>
+<div id="chart"></div>
+<div class="leg"><span><b style="background:#f08a4b"></b>Ground</span><span><b style="background:#38bdf8"></b>Trapped water</span><span><b style="background:#fbbf24"></b>Left wall level</span><span><b style="background:#a78bfa"></b>Right wall level</span><span>&#9650; point being checked</span></div>
+<div class="ctl"><button class="btn sm" id="play">Play</button><button class="tab" id="prev">Back</button><button class="tab" id="stp">Next</button><button class="tab" id="rst">Reset</button><button class="tab" id="fin">Finish</button><label>Speed <input type="range" id="spd" min="1" max="5" value="3"></label><button class="tab" id="pres" aria-pressed="false">Present</button><span id="shown"></span></div>
+<p class="keys">Keyboard: &larr; &rarr; step back and forward, Space plays or pauses, R resets.</p>
+<div class="say" id="say"></div>
+<div class="note" id="note" aria-live="polite"></div>
+<div class="prog2"><i id="pg"></i></div>
+<div class="pump" id="pumpOut"></div>
+</div>
+</div>
+<div class="glass panel" id="panel"></div>
+</section>
 
-<section id="planner"><div class="wrap">
-  <div class="kicker">Planner</div>
-  <h2>Enter your drivers and riders</h2>
-  <p style="margin-top:10px">One per line as <code>name, x, y</code> with coordinates in km. You need the same number of drivers and riders (1 to 8 each).</p>
-  <form id="f" novalidate>
-    <div class="planner">
-      <div><label for="dr">Drivers</label><textarea id="dr" spellcheck="false"></textarea></div>
-      <div><label for="ri">Riders</label><textarea id="ri" spellcheck="false"></textarea></div>
-    </div>
-    <div id="err" role="alert"></div>
-    <div class="bar">
-      <button class="btn" id="go" type="submit">Match drivers to riders</button>
-      <button class="btn ghost" id="sample" type="button">Load sample</button>
-      <div><label for="cnt" style="font-size:.8rem;margin:0 0 4px">Random size</label><input class="n" id="cnt" type="number" min="1" max="8" value="6"></div>
-      <button class="btn ghost" id="rand" type="button">Generate random</button>
-    </div>
-  </form>
-</div></section>
+<section class="rv" id="code">
+<h2>The four algorithms, side by side</h2>
+<p>This is the exact code the page runs. The counter <code>s</code> adds one for each loop step. Click a box to select that approach.</p>
+<div class="lay"><button class="tab" id="l4" aria-selected="true">Four across</button><button class="tab" id="l2" aria-selected="false">Two by two</button></div>
+<div class="codes" id="codes"></div>
+</section>
 
-<section id="results"><div class="wrap">
-  <div class="kicker">Results</div>
-  <h2>Compare the four approaches</h2>
-  <div id="res"><div class="empty">No results yet. Fill in the planner above and choose <b>Match drivers to riders</b>.</div></div>
-</div></section>
+<section class="rv" id="compare">
+<h2>Same answer, different amount of work</h2>
+<p>The step counts below are for your current street.</p>
+<div class="glass tw"><table id="tbl"></table></div>
+</section>
 
-<footer><div class="wrap">Matchly &middot; Algorithm Explorer project &middot; Assignment Problem solved with brute force, greedy, dynamic programming and backtracking.</div></footer>
+<section class="rv" id="growth">
+<h2>How the work grows with street length</h2>
+<p>Average steps on random streets of 5 to 60 points. Brute force climbs steeply; DP and greedy stay close to a straight line.</p>
+<div class="glass gbox"><div id="gchart"></div><div class="leg" id="gleg"></div></div>
+</section>
+<footer>Floodline: an algorithm explorer built with plain HTML, CSS and JavaScript.</footer>
+</div>
 
-<script src="js/bruteForce.js"></script>
-<script src="js/greedy.js"></script>
-<script src="js/dynamicProgramming.js"></script>
-<script src="js/backtracking.js"></script>
-<script src="js/main.js"></script>
+<script src="algorithms.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
